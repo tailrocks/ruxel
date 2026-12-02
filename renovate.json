@@ -101,17 +101,17 @@
       "enabled": false
     },
     {
-      "description": [
-        "Decline mr-boxington updates while upstream publishes only the v-prefixed v1.31.0 the mise backend cannot resolve (chain #167/#168/#169/#170 closed: identical 1-line version-only diffs, lockfile untouched, red renovate/artifacts + plan + generated-workflows). Remove when upstream publishes a resolvable release or the mise backend handles the v prefix."
-      ],
-      "matchManagers": [
-        "mise"
-      ],
-      "matchDepNames": [
-        "mr-boxington",
-        "jdx/mr-boxington"
-      ],
-      "enabled": false
+      "description": "Wait for mise's 24-hour release age before updating the Alint lockfile.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["github:asamarts/alint"],
+      "minimumReleaseAge": "1 day"
+    },
+    {
+      "description": "Use bare mr-boxington versions in mise.toml and honor mise's 24-hour release age policy.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["mr-boxington"],
+      "extractVersion": "^v?(?<version>[0-9]+[.][0-9]+[.][0-9]+)$",
+      "minimumReleaseAge": "1 day"
     }
   ]
 }
