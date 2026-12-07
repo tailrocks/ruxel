@@ -32,7 +32,7 @@ rumdl = "v0.3.6"
 # binaries only, so alint must publish one (as github:tailrocks/alint does).
 "github:tailrocks/alint" = "v0.23.0"
 jactionlint = "v2.7.1"
-shellcheck = "0.11.0"
+shellcheck = "0.12.0"
 # velnor-gen (tools release tag). velnor-gen refuses a tool that applies on the
 # runner OS without a prebuilt binary in mise.lock, and the release has no macOS
 # asset, so Linux takes the release asset and macOS builds that tag's commit
