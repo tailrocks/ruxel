@@ -103,7 +103,7 @@
     {
       "description": "Wait for mise's 24-hour release age before updating the Alint lockfile.",
       "matchManagers": ["mise"],
-      "matchDepNames": ["github:asamarts/alint"],
+      "matchDepNames": ["github:tailrocks/alint"],
       "minimumReleaseAge": "1 day"
     },
     {
