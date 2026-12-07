@@ -32,6 +32,46 @@
   ],
   "packageRules": [
     {
+      "description": "velnor-gen owns these generated workflows; update their source configuration instead of the generated files.",
+      "matchManagers": ["github-actions"],
+      "matchFileNames": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/rust-cache-trim.yml",
+        ".github/workflows/acceptance-local.yml"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "pin-helper owns both platform-specific velnor-gen pins in mise.toml.",
+      "matchManagers": ["mise"],
+      "matchFileNames": ["/^mise[.]toml$/"],
+      "matchDepNames": [
+        "github:tailrocks/velnor-new",
+        "cargo:https://github.com/tailrocks/velnor-new"
+      ],
+      "enabled": false
+    },
+    {
+      "description": [
+        "Maintainers advance both pklr commits manually. The fork provides evaluator APIs the default build needs, and the optional upstream commit tracks capability fixes ahead of a release (#99)."
+      ],
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchDatasources": [
+        "git-refs"
+      ],
+      "matchFileNames": [
+        "crates/ruxel-config/Cargo.toml"
+      ],
+      "matchPackageNames": [
+        "https://github.com/donbeave/pklr",
+        "https://github.com/jdx/pklr"
+      ],
+      "versioning": "npm",
+      "updatePinnedDependencies": false
+    },
+    {
       "matchDepNames": [
         "rust"
       ],
@@ -61,30 +101,17 @@
       "enabled": false
     },
     {
-      "description": [
-        "Decline the recurring jdx/mise workflow version bump (9th recreation closed as #150; chain #124/#136/#138/#139/#143/#144/#145/#148/#150): MISE_VERSION is hardcoded (2026.11.10) with velnor-gen tools metadata (tools-v0.1.116) and digest protection, so the bump path is a velnor-gen tools release, not a workflow edit."
-      ],
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchDepNames": [
-        "jdx/mise",
-        "jdx/mise-action"
-      ],
-      "enabled": false
+      "description": "Wait for mise's 24-hour release age before updating the Alint lockfile.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["github:tailrocks/alint"],
+      "minimumReleaseAge": "1 day"
     },
     {
-      "description": [
-        "Decline mr-boxington updates while upstream publishes only the v-prefixed v1.31.0 the mise backend cannot resolve (chain #167/#168/#169/#170 closed: identical 1-line version-only diffs, lockfile untouched, red renovate/artifacts + plan + generated-workflows). Remove when upstream publishes a resolvable release or the mise backend handles the v prefix."
-      ],
-      "matchManagers": [
-        "mise"
-      ],
-      "matchDepNames": [
-        "mr-boxington",
-        "jdx/mr-boxington"
-      ],
-      "enabled": false
+      "description": "Use bare mr-boxington versions in mise.toml and honor mise's 24-hour release age policy.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["mr-boxington"],
+      "extractVersion": "^v?(?<version>[0-9]+[.][0-9]+[.][0-9]+)$",
+      "minimumReleaseAge": "1 day"
     }
   ]
 }
