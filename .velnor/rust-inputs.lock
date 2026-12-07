@@ -1,3 +1,5 @@
+.	ruxel-guard	crates/ruxel-guard/Cargo.toml
+.	ruxel-proto	crates/ruxel-proto/Cargo.toml
 Cargo.toml	ruxel	crates/ruxel/Cargo.toml
 Cargo.toml	ruxel-acceptance-cache	crates/ruxel-acceptance-cache/Cargo.toml
 Cargo.toml	ruxel-acceptance-control	crates/ruxel-acceptance-control/Cargo.toml
@@ -47,6 +49,7 @@ crates/ruxel-agent/src/modules/filesystem/xfs.rs	ruxel-acceptance-xfs	crates/rux
 schema/ruxel/Core.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/Debian.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/Linux.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
+schema/ruxel/Postgres.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/Storage.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/Systemd.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/Workflow.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
