@@ -213,6 +213,60 @@ url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.
 url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832664"
 provenance = "github-attestations"
 
+[tools."github:tailrocks/alint"."platforms.linux-x64"]
+checksum = "sha256:e0613063107e04bfdaac207a3ef68fd255122ec1ea8bf7b8bd04d10ff34b52b6"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832853"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.linux-x64-baseline"]
+checksum = "sha256:e0613063107e04bfdaac207a3ef68fd255122ec1ea8bf7b8bd04d10ff34b52b6"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832853"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.linux-x64-musl"]
+checksum = "sha256:e0613063107e04bfdaac207a3ef68fd255122ec1ea8bf7b8bd04d10ff34b52b6"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832853"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:e0613063107e04bfdaac207a3ef68fd255122ec1ea8bf7b8bd04d10ff34b52b6"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832853"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.macos-arm64"]
+checksum = "sha256:c402f884f61f4b2bceead0c532b6c46a5c94ffff7cad236f1042640f3bb3e4b6"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832596"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.macos-x64"]
+checksum = "sha256:616facdfae83a4dd0a6f832d581d300bc5565cfb34b72ca3e0e3eb1e2a02c6f0"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832733"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.macos-x64-baseline"]
+checksum = "sha256:616facdfae83a4dd0a6f832d581d300bc5565cfb34b72ca3e0e3eb1e2a02c6f0"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832733"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.windows-x64"]
+checksum = "sha256:d1c1eb65e31d9d7a84c2f8e7ef0f9fe3c667172043c6de708a5333eb993c9bd1"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-pc-windows-msvc.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832783"
+provenance = "github-attestations"
+
+[tools."github:tailrocks/alint"."platforms.windows-x64-baseline"]
+checksum = "sha256:d1c1eb65e31d9d7a84c2f8e7ef0f9fe3c667172043c6de708a5333eb993c9bd1"
+url = "https://github.com/tailrocks/alint/releases/download/v0.23.0/alint-v0.23.0-x86_64-pc-windows-msvc.tar.gz"
+url_api = "https://api.github.com/repos/tailrocks/alint/releases/assets/834832783"
+provenance = "github-attestations"
+
 [[tools."github:bnjbvr/cargo-machete"]]
 version = "0.10.1"
 backend = "github:bnjbvr/cargo-machete"
