@@ -486,7 +486,7 @@ repository_ids = { repository = "1404951382" }
 version = "2.0.1"
 backend = "packslip:github.com/jdx/mr-boxington"
 specifiers = ["2.0.1"]
-unsupported_platforms = ["macos-x64"]
+unsupported_platforms = ["macos-x64", "macos-x64-baseline"]
 
 [tools.mr-boxington."platforms.linux-arm64"]
 checksum = "sha256:faec27e9d539c047f0d6ac3e659acb73d156b9be3b42171201b3c5d752887bd7"
@@ -506,7 +506,19 @@ url = "https://github.com/jdx/mr-boxington/releases/download/v2.0.1/mbx-x86_64-u
 signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
 repository_ids = { repository = "1340721957" }
 
+[tools.mr-boxington."platforms.linux-x64-baseline"]
+checksum = "sha256:60e618def0d8d9ebabf91dfadc344d165f23d23365e22488a3cf39a92bd62a7b"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.0.1/mbx-x86_64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
 [tools.mr-boxington."platforms.linux-x64-musl"]
+checksum = "sha256:e05794a84b9c8d7a246733ff3af49e51217a6b2f7ef50eb5685620d416e65047"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.0.1/mbx-x86_64-unknown-linux-musl.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
+[tools.mr-boxington."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:e05794a84b9c8d7a246733ff3af49e51217a6b2f7ef50eb5685620d416e65047"
 url = "https://github.com/jdx/mr-boxington/releases/download/v2.0.1/mbx-x86_64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
@@ -519,6 +531,12 @@ signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/re
 repository_ids = { repository = "1340721957" }
 
 [tools.mr-boxington."platforms.windows-x64"]
+checksum = "sha256:211edbc30120a4b392a663eebc22842ba2dd2511e773e0e95d1aa0ce3d7345df"
+url = "https://github.com/jdx/mr-boxington/releases/download/v2.0.1/mbx-x86_64-pc-windows-msvc.zip"
+signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
+repository_ids = { repository = "1340721957" }
+
+[tools.mr-boxington."platforms.windows-x64-baseline"]
 checksum = "sha256:211edbc30120a4b392a663eebc22842ba2dd2511e773e0e95d1aa0ce3d7345df"
 url = "https://github.com/jdx/mr-boxington/releases/download/v2.0.1/mbx-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/mr-boxington/.github/workflows/release.yml"
