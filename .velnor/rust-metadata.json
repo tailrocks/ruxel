@@ -528,6 +528,10 @@
               "source": "crates/ruxel-config/tests/workflow_track_a.rs",
               "requires_features": false
             }
+          ],
+          "features": [
+            "dual-evaluator",
+            "pklr-upstream-path"
           ]
         },
         {
@@ -743,6 +747,9 @@
               "source": "crates/ruxel-engine/tests/valid_corpus.rs",
               "requires_features": false
             }
+          ],
+          "features": [
+            "pure"
           ]
         },
         {
