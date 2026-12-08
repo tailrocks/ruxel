@@ -73,6 +73,32 @@ fn pkl_slots(lock: &DocumentMut) -> Result<Vec<(String, String)>> {
     Ok(slots)
 }
 
+/// The supported linux-x64 musl platform must remain reachable through
+/// mise.lock, and its slot must keep pointing at the Alpine artifact.
+fn validate_pkl_musl_slots(lock: &DocumentMut) -> Result {
+    let slots = pkl_slots(lock)?;
+    let mut has_linux_x64_musl = false;
+    for (slot, url) in slots {
+        has_linux_x64_musl |= slot == "platforms.linux-x64-musl";
+        if slot.contains("musl") && !url.contains("alpine") {
+            return Err(format!(
+                "mise.lock pkl slot {slot} points at {url}; a musl slot must pin the alpine asset, never the glibc binary"
+            )
+            .into());
+        }
+        if slot == "platforms.linux-arm64-musl" {
+            return Err(format!(
+                "mise.lock pins {slot} at {url}, but apple/pkl 0.33.0 ships no alpine aarch64 asset; the slot must carry no entry while the verifier refuses the platform"
+            )
+            .into());
+        }
+    }
+    if !has_linux_x64_musl {
+        return Err("mise.lock has no pkl platforms.linux-x64-musl slot".into());
+    }
+    Ok(())
+}
+
 /// The dual-evaluator lint entry: velnor-gen renders every `[[lint]]`
 /// as a job that runs on every ready pull request with no file
 /// selection, so the check reruns on any change — including
@@ -119,20 +145,30 @@ mod dual_evaluator_corpus;
 #[test]
 fn no_pkl_musl_slot_pins_a_glibc_asset() -> Result {
     let lock = committed("mise.lock")?;
-    for (slot, url) in pkl_slots(&lock)? {
-        if slot.contains("musl") && !url.contains("alpine") {
-            return Err(format!(
-                "mise.lock pkl slot {slot} points at {url}; a musl slot must pin the alpine asset, never the glibc binary"
-            )
-            .into());
-        }
-        if slot == "platforms.linux-arm64-musl" {
-            return Err(format!(
-                "mise.lock pins {slot} at {url}, but apple/pkl 0.33.0 ships no alpine aarch64 asset; the slot must carry no entry while the verifier refuses the platform"
-            )
-            .into());
-        }
-    }
+    validate_pkl_musl_slots(&lock)
+}
+
+#[test]
+fn removing_the_supported_linux_x64_musl_slot_fails_the_contract() -> Result {
+    let mut lock = committed("mise.lock")?;
+    let tools = lock
+        .get_mut("tools")
+        .and_then(Item::as_table_mut)
+        .ok_or("mise.lock has no tools table")?;
+    let pkl = tools
+        .get_mut("pkl")
+        .and_then(Item::as_array_of_tables_mut)
+        .and_then(|tables| tables.get_mut(0))
+        .ok_or("mise.lock has no [[tools.pkl]] entry")?;
+    pkl.remove("platforms.linux-x64-musl")
+        .ok_or("fixture mise.lock has no linux-x64-musl pkl slot")?;
+
+    let error = validate_pkl_musl_slots(&lock).expect_err("missing supported slot must fail");
+    assert!(
+        error
+            .to_string()
+            .contains("no pkl platforms.linux-x64-musl slot")
+    );
     Ok(())
 }
 
@@ -156,7 +192,7 @@ fn the_dual_evaluator_check_reruns_when_the_cargo_config_changes() -> Result {
 /// unsupported-platform cases validate exactly the script changes an
 /// unmapped lane would skip.
 #[test]
-fn the_rust_test_lane_reruns_when_the_verifier_script_changes() -> Result {
+fn the_rust_test_lane_covers_the_verifier_and_lockfile() -> Result {
     let config = committed(".velnor/rust-ci.toml")?;
     let mappings = config
         .get("inputs")
@@ -185,11 +221,13 @@ fn the_rust_test_lane_reruns_when_the_verifier_script_changes() -> Result {
     if globs.is_empty() {
         return Err("no [[inputs]] entry runs the ruxel-config tests".into());
     }
-    if !dual_evaluator_corpus::input_covers(&globs, "tools/verify-pkl-artifact") {
-        return Err(format!(
-            "the ruxel-config test lane must declare tools/verify-pkl-artifact an input; declared: {globs:?}"
-        )
-        .into());
+    for path in ["tools/verify-pkl-artifact", "mise.lock"] {
+        if !dual_evaluator_corpus::input_covers(&globs, path) {
+            return Err(format!(
+                "the ruxel-config test lane must declare {path} an input; declared: {globs:?}"
+            )
+            .into());
+        }
     }
     Ok(())
 }

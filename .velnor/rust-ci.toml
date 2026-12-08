@@ -156,6 +156,12 @@ packages = ["ruxel-config"]
 glob = "tools/verify-pkl-artifact"
 packages = ["ruxel-config"]
 
+# The verify_pkl_artifact_wiring test reads mise.lock to check that the
+# verifier's platform URLs and checksums match the pinned Pkl artifacts.
+[[inputs]]
+glob = "mise.lock"
+packages = ["ruxel-config"]
+
 # libblkid build scripts feed the static ruxel-agent binary (mise run agent).
 [[inputs]]
 glob = "tools/build-libblkid"
