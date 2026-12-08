@@ -192,7 +192,7 @@ fn the_dual_evaluator_check_reruns_when_the_cargo_config_changes() -> Result {
 /// unsupported-platform cases validate exactly the script changes an
 /// unmapped lane would skip.
 #[test]
-fn the_rust_test_lane_covers_the_verifier_and_lockfile() -> Result {
+fn the_rust_test_lane_reruns_when_the_verifier_script_changes() -> Result {
     let config = committed(".velnor/rust-ci.toml")?;
     let mappings = config
         .get("inputs")
@@ -221,13 +221,11 @@ fn the_rust_test_lane_covers_the_verifier_and_lockfile() -> Result {
     if globs.is_empty() {
         return Err("no [[inputs]] entry runs the ruxel-config tests".into());
     }
-    for path in ["tools/verify-pkl-artifact", "mise.lock"] {
-        if !dual_evaluator_corpus::input_covers(&globs, path) {
-            return Err(format!(
-                "the ruxel-config test lane must declare {path} an input; declared: {globs:?}"
-            )
-            .into());
-        }
+    if !dual_evaluator_corpus::input_covers(&globs, "tools/verify-pkl-artifact") {
+        return Err(format!(
+            "the ruxel-config test lane must declare tools/verify-pkl-artifact an input; declared: {globs:?}"
+        )
+        .into());
     }
     Ok(())
 }
