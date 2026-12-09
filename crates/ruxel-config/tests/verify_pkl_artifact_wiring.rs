@@ -73,6 +73,32 @@ fn pkl_slots(lock: &DocumentMut) -> Result<Vec<(String, String)>> {
     Ok(slots)
 }
 
+/// The supported linux-x64 musl platform must remain reachable through
+/// mise.lock, and its slot must keep pointing at the Alpine artifact.
+fn validate_pkl_musl_slots(lock: &DocumentMut) -> Result {
+    let slots = pkl_slots(lock)?;
+    let mut has_linux_x64_musl = false;
+    for (slot, url) in slots {
+        has_linux_x64_musl |= slot == "platforms.linux-x64-musl";
+        if slot.contains("musl") && !url.contains("alpine") {
+            return Err(format!(
+                "mise.lock pkl slot {slot} points at {url}; a musl slot must pin the alpine asset, never the glibc binary"
+            )
+            .into());
+        }
+        if slot == "platforms.linux-arm64-musl" {
+            return Err(format!(
+                "mise.lock pins {slot} at {url}, but apple/pkl 0.33.0 ships no alpine aarch64 asset; the slot must carry no entry while the verifier refuses the platform"
+            )
+            .into());
+        }
+    }
+    if !has_linux_x64_musl {
+        return Err("mise.lock has no pkl platforms.linux-x64-musl slot".into());
+    }
+    Ok(())
+}
+
 /// The dual-evaluator lint entry: velnor-gen renders every `[[lint]]`
 /// as a job that runs on every ready pull request with no file
 /// selection, so the check reruns on any change — including
@@ -119,20 +145,30 @@ mod dual_evaluator_corpus;
 #[test]
 fn no_pkl_musl_slot_pins_a_glibc_asset() -> Result {
     let lock = committed("mise.lock")?;
-    for (slot, url) in pkl_slots(&lock)? {
-        if slot.contains("musl") && !url.contains("alpine") {
-            return Err(format!(
-                "mise.lock pkl slot {slot} points at {url}; a musl slot must pin the alpine asset, never the glibc binary"
-            )
-            .into());
-        }
-        if slot == "platforms.linux-arm64-musl" {
-            return Err(format!(
-                "mise.lock pins {slot} at {url}, but apple/pkl 0.33.0 ships no alpine aarch64 asset; the slot must carry no entry while the verifier refuses the platform"
-            )
-            .into());
-        }
-    }
+    validate_pkl_musl_slots(&lock)
+}
+
+#[test]
+fn removing_the_supported_linux_x64_musl_slot_fails_the_contract() -> Result {
+    let mut lock = committed("mise.lock")?;
+    let tools = lock
+        .get_mut("tools")
+        .and_then(Item::as_table_mut)
+        .ok_or("mise.lock has no tools table")?;
+    let pkl = tools
+        .get_mut("pkl")
+        .and_then(Item::as_array_of_tables_mut)
+        .and_then(|tables| tables.get_mut(0))
+        .ok_or("mise.lock has no [[tools.pkl]] entry")?;
+    pkl.remove("platforms.linux-x64-musl")
+        .ok_or("fixture mise.lock has no linux-x64-musl pkl slot")?;
+
+    let error = validate_pkl_musl_slots(&lock).expect_err("missing supported slot must fail");
+    assert!(
+        error
+            .to_string()
+            .contains("no pkl platforms.linux-x64-musl slot")
+    );
     Ok(())
 }
 

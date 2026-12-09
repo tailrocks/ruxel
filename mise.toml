@@ -14,25 +14,25 @@ rust = { version = "1.100.1", profile = "minimal", components = [
   "x86_64-unknown-linux-gnu",
   "x86_64-unknown-linux-musl",
 ], mr_boxington = true }
-cargo-binstall = "1.28.0"
+cargo-binstall = "1.29.0"
 "aqua:nextest-rs/nextest/cargo-nextest" = "0.9.151"
 "github:bnjbvr/cargo-machete" = "v0.10.1"
 # cargo-deny publishes no x86_64-apple-darwin asset, so on Intel macOS the
 # aqua prebuilt cannot resolve; that platform builds cargo-deny from crates.io
 # source (the `cargo:` backend) instead of failing `mise install --locked`.
-"aqua:EmbarkStudios/cargo-deny" = { version = "0.22.1", os = ["linux", "windows", "macos/arm64"] }
-"cargo:cargo-deny" = { version = "0.22.1", os = ["macos/x64"] }
+"aqua:EmbarkStudios/cargo-deny" = { version = "0.22.3", os = ["linux", "windows", "macos/arm64"] }
+"cargo:cargo-deny" = { version = "0.22.3", os = ["macos/x64"] }
 "aqua:rust-cross/cargo-zigbuild" = "0.24.1"
 zig = "0.17.1"
-hk = "2.14.0"
+hk = "2.15.0"
 gitleaks = "8.30.1"
-rumdl = "v0.3.6"
+rumdl = "v0.3.11"
 # Repository policy (.alint.yml): the generated Alint job installs this pin.
 # A cargo backend is refused here: the CI tools cache holds prebuilt
 # binaries only, so alint must publish one (as github:tailrocks/alint does).
 "github:tailrocks/alint" = "v0.23.0"
-jactionlint = "2.6.0"
-shellcheck = "0.11.0"
+jactionlint = "v2.7.1"
+shellcheck = "0.12.0"
 # velnor-gen (tools release tag). velnor-gen refuses a tool that applies on the
 # runner OS without a prebuilt binary in mise.lock, and the release has no macOS
 # asset, so Linux takes the release asset and macOS builds that tag's commit
