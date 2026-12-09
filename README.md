@@ -152,6 +152,17 @@ successful execution reports changes; in plan mode, selected potential
 operations also produce `3`. Internal errors return `1`. Other
 reserved codes are defined in `crates/ruxel/src/exit.rs`.
 
+## Design
+
+The design documents explain the reasoning and the rules behind the language
+and the engine:
+
+- [Workflow language](docs/design/workflow-language.md)
+- [Idempotency and verification](docs/design/idempotency-and-verification.md)
+- [Pkl authoring and pklr](docs/design/pkl-authoring-and-pklr.md)
+- [Blocks and non-goals](docs/design/blocks-and-non-goals.md)
+- [Execution model](docs/design/execution-model.md)
+
 ## Development
 
 Install hooks with `mise exec -- hk install --mise`. See
