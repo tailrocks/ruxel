@@ -45,8 +45,10 @@ Source: `crates/ruxel-engine/src/runtime/scheduler.rs` and
   The script runs on the named host, and the stage's hosts read the result.
   `FetchSecret` delegates the same way.
 - `set_fact` values persist per host across plays.
-- A value read at run time can appear only in `File.content`. See the kinds of
-  text in [workflow language](workflow-language.md).
+- A value read at run time can appear only in the sinks that accept it
+  (`File.content`, `Mount.src`, `Notice.message`,
+  `PendingRestartNotice.output`). See the kinds of text in
+  [workflow language](workflow-language.md).
 - A secret travels from the controller's store to the agent only at apply
   time. `plan`, `check` and `diff` resolve lookups in synthetic mode.
 

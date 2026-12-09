@@ -77,8 +77,10 @@ Every text field is `Static` unless its documentation says otherwise. A
 `Static` string is known before the run and contains no NUL. Two other kinds
 carry reserved prefixes that `Static` rejects:
 
-- A run-time value (`currentHost`, `Capture.stdout()`) is allowed only in
-  `File.content`. It is filled in on the host.
+- A run-time value (`currentHost`, `Capture.stdout()`) is allowed only in the
+  sinks that accept it: `File.content`, `Mount.src` (for example a captured
+  device UUID), `Notice.message` and `PendingRestartNotice.output`. It is
+  filled in on the host.
 - A secret (`core.fnox(...)`, `core.onePassword(...)`) is allowed in
   `File.content` and in the `environment` of a `Command` or `Script`. The
   controller resolves it at apply time. A secret is a `SecretText`, not a

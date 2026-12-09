@@ -46,8 +46,11 @@ How `creates` behaves, from `crates/ruxel-agent/src/modules/command.rs` and
 - When a watched step changed (`onChangeOf`), the command runs even if the
   path exists.
 - In `check` and `diff`, a command with `creates` and a missing path reports a
-  pending change. A command without `creates` reports no change, because what
-  it would do is unknown.
+  pending change. A workflow `Command` or `Script` without `creates` also
+  reports a pending change under the default `changes = "always"`: lowering
+  attaches the change rule and counts the agent's check-mode `skipped` result
+  as changed. Only `changes = "never"` or a `creates` marker lets such a step
+  read as converged.
 - `creates` is not supported together with `become_user`.
 
 The language has no `removes`, `unless` or `onlyIf` field. A guard on live
