@@ -100,3 +100,11 @@ entries were compiled. This is a deny list only: the invoking environment is
 still responsible for target admission and its own allow policy. Check and diff connect and inspect remote state. Only operate on explicitly authorized targets, and use isolated fixtures
 for development. Never commit real credentials, host identities, or sensitive
 captures to this public repository.
+
+## Design documents
+
+- [Workflow language](design/workflow-language.md)
+- [Idempotency and verification](design/idempotency-and-verification.md)
+- [Pkl authoring and pklr](design/pkl-authoring-and-pklr.md)
+- [Blocks and non-goals](design/blocks-and-non-goals.md)
+- [Execution model](design/execution-model.md)
