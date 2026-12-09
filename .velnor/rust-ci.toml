@@ -210,7 +210,7 @@ kind = "mise-task"
 id = "dual-evaluator"
 name = "Dual evaluator"
 task = "dual-evaluator"
-tools = ["rust"]
+tools = ["rust", "mr-boxington"]
 timeout_minutes = 20
 
 # Acceptance local moved to .velnor/workflows.toml: [[lint]] cannot
