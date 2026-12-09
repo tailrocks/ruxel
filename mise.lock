@@ -189,9 +189,9 @@ backend = "cargo:cargo-deny"
 specifiers = ["0.22.1"]
 
 [[tools."cargo:https://github.com/tailrocks/velnor-new"]]
-version = "rev:a22b919fcaf6dff14918081570c2602120e7ff1c"
+version = "rev:a9c2264ef598f31626bd4043dd04e09bcbe15a2a"
 backend = "cargo:https://github.com/tailrocks/velnor-new"
-specifiers = ["rev:a22b919fcaf6dff14918081570c2602120e7ff1c"]
+specifiers = ["rev:a9c2264ef598f31626bd4043dd04e09bcbe15a2a"]
 
 [tools."cargo:https://github.com/tailrocks/velnor-new".options]
 crate = "velnor-gen"
