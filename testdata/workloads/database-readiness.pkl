@@ -1,0 +1,43 @@
+// Disposable staging only. Replace the documentation address and example
+// scratch XFS UUID in a private copy. See docs/production-readiness-2026-12-12.md.
+amends "modulepath:/ruxel/Workflow.pkl"
+import "modulepath:/ruxel/Linux.pkl" as linux
+import "modulepath:/ruxel/Postgres.pkl" as postgres
+import "modulepath:/ruxel/Storage.pkl" as storage
+import "modulepath:/ruxel/Systemd.pkl" as systemd
+
+name = "ruxel/database-readiness"
+
+stages {
+  new Stage {
+    title = "Exercise one disposable database host"
+    hosts {
+      new Host { name = "db-staging"; address = "192.0.2.42" }
+    }
+    steps {
+      new linux.Sysctl {
+        name = "vm.swappiness"
+        value = "10"
+        path = "/etc/sysctl.d/99-ruxel-readiness.conf"
+      }
+      new storage.Mount {
+        src = "UUID=01234567-89ab-4cde-8012-3456789abcde"
+        path = "/mnt/ruxel-readiness"
+        opts = "noatime"
+      }
+      new systemd.Service {
+        name = "postgresql@16-main"
+        enabled = true
+        running = true
+      }
+      new postgres.Database {
+        name = "ruxel_readiness"
+        owner = "postgres"
+        becomeUser = "postgres"
+        loginUser = "postgres"
+        loginDb = "postgres"
+        loginPort = 5432
+      }
+    }
+  }
+}
