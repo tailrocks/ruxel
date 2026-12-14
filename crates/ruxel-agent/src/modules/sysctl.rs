@@ -855,7 +855,7 @@ fn rewrite_file(current: &[u8], name: &str, value: &str) -> (Vec<u8>, bool) {
     // empty segment after a trailing newline is not a line of its own
     // and is dropped, the way `str::lines` ends the file.
     let mut lines: Vec<&[u8]> = current.split(|byte| *byte == b'\n').collect();
-    if !current.is_empty() && lines.last() == Some(&&[][..]) {
+    if lines.last() == Some(&&[][..]) {
         lines.pop();
     }
     for raw in lines {

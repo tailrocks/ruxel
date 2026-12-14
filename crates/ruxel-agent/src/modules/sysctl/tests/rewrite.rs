@@ -26,6 +26,14 @@ fn rewrites_existing_key_or_appends_missing_key() {
         super::super::rewrite_file(b"# keep\n", "net.test", "new"),
         (b"# keep\nnet.test=new\n".to_vec(), true)
     );
+    assert_eq!(
+        super::super::rewrite_file(b"", "net.test", "new"),
+        (b"net.test=new\n".to_vec(), true)
+    );
+    assert_eq!(
+        super::super::rewrite_file(b"\n", "net.test", "new"),
+        (b"\nnet.test=new\n".to_vec(), true)
+    );
     // The blanks inside the value are part of it: the file holds
     // another value, so the entry is rewritten with the requested one.
     assert_eq!(
