@@ -13,6 +13,7 @@ pub(crate) use apt_request::PackageRequest;
 pub(crate) struct SystemState {
     packages: Option<HashMap<String, String>>,
     units: Option<HashMap<String, UnitState>>,
+    instance_enablement: HashMap<String, bool>,
     /// Run state a check-mode task predicted but did not perform. A later
     /// task of the same run judges against the state the run will leave
     /// behind: the reload handler a start's change queues runs after the
@@ -129,7 +130,7 @@ impl SystemState {
     pub(crate) fn unit(&mut self, name: &str) -> Result<UnitState, String> {
         self.ensure_units()?;
         let units = self.units.as_ref().ok_or("units not initialized")?;
-        Ok(units
+        let mut unit = units
             .get(name)
             .or_else(|| {
                 (!name.contains('.'))
@@ -138,11 +139,27 @@ impl SystemState {
                     .and_then(|qualified| units.get(qualified))
             })
             .copied()
-            .unwrap_or_default())
+            .unwrap_or_default();
+        let qualified = unit_key(name);
+        if is_template_instance(&qualified) {
+            unit.enabled = self.instance_enabled(qualified)?;
+        }
+        Ok(unit)
+    }
+
+    fn instance_enabled(&mut self, unit: String) -> Result<bool, String> {
+        if let Some(enabled) = self.instance_enablement.get(&unit) {
+            return Ok(*enabled);
+        }
+        let state = systemctl(&["show", "--property=UnitFileState", "--value", "--", &unit])?;
+        let enabled = state.trim() == "enabled";
+        self.instance_enablement.insert(unit, enabled);
+        Ok(enabled)
     }
 
     pub(crate) fn invalidate_units(&mut self) {
         self.units = None;
+        self.instance_enablement.clear();
     }
 
     /// The unit state a task judges against: the run state an earlier
@@ -222,6 +239,12 @@ fn unit_key(name: &str) -> String {
     } else {
         format!("{name}.service")
     }
+}
+
+fn is_template_instance(unit: &str) -> bool {
+    unit.rsplit_once('.')
+        .and_then(|(stem, _)| stem.split_once('@'))
+        .is_some_and(|(template, instance)| !template.is_empty() && !instance.is_empty())
 }
 
 fn systemctl(args: &[&str]) -> Result<String, String> {

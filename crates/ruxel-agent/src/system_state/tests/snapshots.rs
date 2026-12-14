@@ -40,6 +40,17 @@ fn parses_batched_policy_and_systemd_snapshots() {
 }
 
 #[test]
+fn only_a_named_instance_of_a_template_is_an_instance() {
+    assert!(is_template_instance("postgresql@16-main.service"));
+    assert!(is_template_instance("getty@tty1.service"));
+    assert!(is_template_instance("backup@daily.timer"));
+    assert!(!is_template_instance("postgresql@.service"));
+    assert!(!is_template_instance("@x.service"));
+    assert!(!is_template_instance("postgresql.service"));
+    assert!(!is_template_instance("postgresql@16-main"));
+}
+
+#[test]
 fn single_threaded_snapshot_lookup_scale() {
     use std::fmt::Write as _;
     let mut source = String::new();
