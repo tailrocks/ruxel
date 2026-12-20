@@ -51,9 +51,9 @@ fn evaluate(
     })
 }
 
-/// The virtual module path directory of the compiled-in modules. Its name
-/// carries a fresh nonce, so no configuration can spell it in a `file:` URI
-/// and read the fingerprint the served modules carry.
+/// The virtual module path directory of the compiled-in modules. No directory
+/// on disk has this name, and its fresh nonce keeps a configuration from
+/// spelling a served module as a `file:` URI: `modulepath:` is the one way in.
 static SERVED_ROOT: LazyLock<PathBuf> =
     LazyLock::new(|| PathBuf::from(format!("/.ruxel-served-{}", crate::schema::nonce())));
 
@@ -62,7 +62,7 @@ static SERVED_ROOT: LazyLock<PathBuf> =
 /// pklr counts every nested expression against this limit; its default of
 /// 32 does not fit the workflow language. 256 fits a chain of 16 commands
 /// that each react to the one before (see `EVAL_STACK`).
-pub(crate) const MAX_DEPTH: usize = 256;
+pub(crate) const MAX_DEPTH: usize = 1024;
 
 /// Apply Ruxel's evaluation policy: only `file:` and `modulepath:` resources,
 /// no environment variable, no external property, no network, and the depth
@@ -97,10 +97,7 @@ struct ConfinedRoots {
 /// # Errors
 /// Returns an error when a root directory cannot be opened, or when the root
 /// module lies outside the roots.
-fn confined_roots(
-    root: &Path,
-    options: &EvalOptions,
-) -> Result<ConfinedRoots, ConfigError> {
+fn confined_roots(root: &Path, options: &EvalOptions) -> Result<ConfinedRoots, ConfigError> {
     let error = |message: String| ConfigError::Pkl {
         module: root.to_path_buf(),
         message,

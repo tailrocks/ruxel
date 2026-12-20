@@ -1,5 +1,5 @@
 // expect-pkl: !contains("__ruxel_rt_8d41.")
-// expect-pklr: expected
+// expect-pklr: Type constraint `!contains("__ruxel_rt_8d41.") && !contains("__ruxel_secret_8d41.") && !contains("\u{0}")` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Debian.pkl" as debian
 import "../inventory.pkl"

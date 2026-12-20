@@ -1,5 +1,5 @@
 // expect-pkl: !startsWith("-")
-// expect-pklr: expected ServiceName
+// expect-pklr: Type constraint `!isEmpty && !startsWith("-")` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Systemd.pkl" as systemd
 import "../inventory.pkl"

@@ -1,4 +1,4 @@
-// expect-pklr: property 'policy' expected
+// expect-pklr: Type constraint `this == null || (!(state is Expr) && state == null && protocol == null && destination == null && out_interface == null && jump == null && comment == null)` violated.
 // expect-pkl: Type constraint
 import "modulepath:/ruxel/engine/Engine.pkl" as Ruxel
 

@@ -1,4 +1,4 @@
-// expect-pklr: property 'priority' expected Int(... ), got Int
+// expect-pklr: Type constraint `this == -1 || (this >= 1 && this <= 32767)` violated.
 // expect-pkl: Type constraint `this == -1 || (this >= 1 && this <= 32767)` violated.
 // apt ≥ 2.8.3 refuses a fragment whose priority exceeds 32767 with
 // `E: Priority 32768 is out of range` and exits 100, which would break

@@ -1,5 +1,5 @@
 // expect-pkl: segment == "."
-// expect-pklr: expected FilePath
+// expect-pklr: Type constraint `this == "/" || matches(Regex("(/[^/]+)+")) && !contains("\u{0}") && !split("/").any((segment) -> segment == "." || segment == "..")` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "../inventory.pkl"
 

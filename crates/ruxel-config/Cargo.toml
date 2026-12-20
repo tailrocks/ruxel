@@ -30,10 +30,13 @@ blake3.workspace = true
 ruxel-guard = { path = "../ruxel-guard", version = "0.1.0" }
 rustix.workspace = true
 
-# jdx/pklr v7.0.1 plus one change that upstream lacks: a public
-# `Evaluator::eval_file_json_blocking`. Without it a host with its own
-# `EvalCapabilities` cannot get the JSON that `pkl eval -f json` renders.
-pklr = { git = "https://github.com/donbeave/pklr", rev = "b57e4529e5268b573a60e754d463a4f09251c286", version = "=7.0.1", default-features = false, features = ["native-io", "miette-diagnostics"] }
+# jdx/pklr v7.0.1 plus two changes that upstream lacks, on the branch
+# `ruxel/v7.0.1` of donbeave/pklr: a public
+# `Evaluator::eval_file_json_blocking` (the only way to get Pkl's JSON from an
+# evaluator with its own `EvalCapabilities`), and `new` on a union type alias
+# without a default refused, as Pkl refuses it. Drop the fork once a jdx/pklr
+# release has both.
+pklr = { git = "https://github.com/donbeave/pklr", rev = "f52c5c0e0806b2c55ae653f631086388e6403a23", version = "=7.0.1", default-features = false, features = ["native-io", "miette-diagnostics"] }
 serde.workspace = true
 serde_json.workspace = true
 toml = "1.2.1"

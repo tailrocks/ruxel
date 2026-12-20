@@ -1,5 +1,5 @@
 // expect-pkl: this != "all"
-// expect-pklr: expected HostName
+// expect-pklr: Type constraint `matches(Regex("[a-z0-9][a-z0-9-]*")) && this != "localhost" && this != "all"` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Linux.pkl" as linux
 import "../inventory.pkl"

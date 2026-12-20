@@ -45,10 +45,14 @@ fn symlinked_intermediate_inheritance_is_an_error()
 /// during evaluation, and during rendering, where a converter runs.
 #[cfg(unix)]
 #[test]
-fn pkl_cannot_catch_and_hide_a_refused_read() -> std::result::Result<(), Box<dyn std::error::Error>> {
+fn pkl_cannot_catch_and_hide_a_refused_read() -> std::result::Result<(), Box<dyn std::error::Error>>
+{
     let fixture = Fixture::new()?;
     std::fs::write(fixture.0.join("outside.pkl"), "value = \"outside\"")?;
-    std::os::unix::fs::symlink(fixture.0.join("outside.pkl"), fixture.root().join("link.pkl"))?;
+    std::os::unix::fs::symlink(
+        fixture.0.join("outside.pkl"),
+        fixture.root().join("link.pkl"),
+    )?;
     let root = TemplateRoot::open(&fixture.root())?;
     for read in [
         r#"import("link.pkl").value"#,
@@ -66,7 +70,9 @@ fn pkl_cannot_catch_and_hide_a_refused_read() -> std::result::Result<(), Box<dyn
             fixture.write("main.pkl", &source)?;
             let result = root.evaluate(Path::new("main.pkl"));
             assert!(
-                result.as_ref().is_err_and(|error| error.to_string().contains("Refusing to read")),
+                result
+                    .as_ref()
+                    .is_err_and(|error| error.to_string().contains("Refusing to read")),
                 "accepted {source}: {result:?}"
             );
         }
@@ -74,17 +80,21 @@ fn pkl_cannot_catch_and_hide_a_refused_read() -> std::result::Result<(), Box<dyn
     Ok(())
 }
 
-/// The compiled-in modules sit beneath a virtual directory. No `file:` URI
-/// reaches it: its name is not known to Pkl code.
+/// The compiled-in modules sit beneath a virtual directory. A guessed `file:`
+/// URI does not reach it.
 #[test]
-fn served_modules_have_no_guessable_file_path() -> std::result::Result<(), Box<dyn std::error::Error>> {
+fn served_modules_have_no_guessable_file_path()
+-> std::result::Result<(), Box<dyn std::error::Error>> {
     let fixture = Fixture::new()?;
     let root = TemplateRoot::open(&fixture.root())?;
     for uri in [
         "file:/.ruxel-served/ruxel/engine/Engine.pkl",
         "file:/ruxel/engine/Engine.pkl",
     ] {
-        fixture.write("main.pkl", &format!("output {{ value = read(\"{uri}\").text }}"))?;
+        fixture.write(
+            "main.pkl",
+            &format!("output {{ value = read(\"{uri}\").text }}"),
+        )?;
         assert!(root.evaluate(Path::new("main.pkl")).is_err(), "read {uri}");
     }
     Ok(())

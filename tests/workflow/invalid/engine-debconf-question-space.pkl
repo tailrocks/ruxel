@@ -1,4 +1,4 @@
-// expect-pklr: property 'question' expected QuestionName, got String
+// expect-pklr: Type constraint `!isEmpty && matches(Regex(#"[^ \t\n\x0B\f\r]+"#))` violated.
 // expect-pkl: Expected value of type `String(!isEmpty && matches(Regex(#"[^ \t\n\x0B\f\r]+"#)))|Expr`, but got a different `String`.
 // The selection is written as one field of `package question type
 // value`: whitespace in the question shifts the fields after it, so the

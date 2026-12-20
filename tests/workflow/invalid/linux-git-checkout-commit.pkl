@@ -1,5 +1,5 @@
 // expect-pkl: [0-9a-f]{40}|[0-9a-f]{64}
-// expect-pklr: expected CommitSha
+// expect-pklr: Type constraint `matches(Regex("[0-9a-f]{40}|[0-9a-f]{64}"))` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Linux.pkl" as linux
 import "../inventory.pkl"

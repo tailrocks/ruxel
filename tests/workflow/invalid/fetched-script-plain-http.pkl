@@ -1,5 +1,5 @@
 // expect-pkl: isHttpsUrl(this)
-// expect-pklr: expected HttpsUrl
+// expect-pklr: Type constraint `isHttpsUrl(this)` violated.
 // Only https fetches: a plain-http URL would run whatever the network
 // answers, so the download refuses one.
 amends "modulepath:/ruxel/Workflow.pkl"

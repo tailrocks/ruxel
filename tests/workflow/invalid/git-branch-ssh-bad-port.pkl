@@ -1,5 +1,5 @@
 // expect-pkl: isSshGitUrl(this)
-// expect-pklr: expected SshGitUrl
+// expect-pklr: Type constraint `isSshGitUrl(this)` violated.
 // An SSH URL's port is digits: a port the agent cannot dial reaches no
 // machine, so the checkout refuses it.
 amends "modulepath:/ruxel/Workflow.pkl"

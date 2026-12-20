@@ -1,5 +1,5 @@
 // expect-pkl: Type constraint `!isEmpty && matches(Regex(#"[^ \t\n\x0B\f\r]+"#))` violated.
-// expect-pklr: property 'question' expected QuestionName, got String
+// expect-pklr: Type constraint `!isEmpty && matches(Regex(#"[^ \t\n\x0B\f\r]+"#))` violated.
 // The question is one nonempty, whitespace-free token: the selection is
 // written as the four fields `package question type value` on one line,
 // and whitespace in the question would push the fields after it out of

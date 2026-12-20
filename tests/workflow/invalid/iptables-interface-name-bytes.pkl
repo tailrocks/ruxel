@@ -1,4 +1,4 @@
-// expect-pklr: expected InterfaceName
+// expect-pklr: Type constraint `!isEmpty && length < 16 && isAscii(this) && !contains("/") && !contains(":") && !hasWhitespace(this) && this != "." && this != ".." && !endsWith("+")` violated.
 // expect-pkl: Type constraint
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Linux.pkl" as linux

@@ -18,11 +18,13 @@ Evidence has three grades:
 
 ## Evaluator version and policy
 
-- Ruxel uses [jdx/pklr](https://github.com/jdx/pklr) v7.0.1 plus one change,
+- Ruxel uses [jdx/pklr](https://github.com/jdx/pklr) v7.0.1 plus two changes,
   from `donbeave/pklr`, pinned by revision in `crates/ruxel-config/Cargo.toml`
-  and `Cargo.lock`. The change makes `Evaluator::eval_file_json_blocking`
-  public: without it, a host with its own `EvalCapabilities` cannot get the
-  JSON that `pkl eval -f json` renders.
+  and `Cargo.lock`:
+  - `Evaluator::eval_file_json_blocking` is public. Without it, a host with its
+    own `EvalCapabilities` cannot get the JSON that `pkl eval -f json` renders.
+  - `new` on a union type alias without a `*` default is refused, as Pkl
+    refuses it.
 - The evaluator reads only `file:` and `modulepath:` resources. It receives no
   environment variables, no external properties and no network. `https:` and
   `package://` imports, `env:` reads and `import*` and `read*` globs are

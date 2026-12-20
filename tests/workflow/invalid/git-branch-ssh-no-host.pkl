@@ -1,5 +1,5 @@
 // expect-pkl: isSshGitUrl(this)
-// expect-pklr: expected SshGitUrl
+// expect-pklr: Type constraint `isSshGitUrl(this)` violated.
 // An SSH URL names its host: an empty authority reaches no machine, so
 // the checkout refuses a URL with nothing between the user and the path.
 amends "modulepath:/ruxel/Workflow.pkl"

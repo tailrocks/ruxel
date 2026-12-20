@@ -1,5 +1,5 @@
 // expect-pkl: Type constraint `matches(Regex(#"(/etc/sysctl
-// expect-pklr: expected SysctlFile
+// expect-pklr: Type constraint `matches(Regex(#"(/etc/sysctl\.conf|/(etc|usr/lib|usr/local/lib)/sysctl\.d/[^/]+\.conf)"#))` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Debian.pkl" as debian
 import "modulepath:/ruxel/Linux.pkl" as linux

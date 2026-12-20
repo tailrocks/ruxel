@@ -2,11 +2,7 @@ use super::confined::{Confined, Root};
 use crate::ConfigError;
 use pklr::Error;
 use rustix::fs::{Mode, OFlags};
-use std::{
-    fs::File,
-    path::Path,
-    sync::Arc,
-};
+use std::{fs::File, path::Path, sync::Arc};
 
 /// A template module directory selected once and retained by descriptor.
 #[derive(Debug)]

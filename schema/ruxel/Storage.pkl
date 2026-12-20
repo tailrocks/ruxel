@@ -24,6 +24,11 @@ module Storage
 
 import "modulepath:/ruxel/Core.pkl" as core
 
+/// pklr 7.0.1 loads only the members of an import that a type names, and
+/// does not count a parent class: without this, the step classes below lose
+/// `core.Step`.
+function stepParent(step: core.Step): core.Step = step
+
 // The typealiases and functions below are copied from Core.pkl; keep them in
 // sync — pklr cannot share typealiases across modules, and would silently
 // drop the constraints of a dotted alias such as `core.Static`.

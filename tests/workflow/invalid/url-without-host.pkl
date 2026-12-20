@@ -1,5 +1,5 @@
 // expect-pkl: isHttpsUrl(this)
-// expect-pklr: expected HttpsUrl
+// expect-pklr: Type constraint `isHttpsUrl(this)` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Linux.pkl" as linux
 import "../inventory.pkl"

@@ -1,5 +1,5 @@
 // expect-pkl: Expected value of type `OneLine|SecretAnswer`, but got a different `String`.
-// expect-pklr: property 'value' expected OneLine|SecretAnswer, got String
+// expect-pklr: Type constraint `!contains("\n") && !contains("\r")` violated.
 // A static answer carries no line break: `debconf-set-selections` reads
 // one selection per line, so a break would write a second selection and
 // every apply would fail at the runtime check. The refusal belongs at
