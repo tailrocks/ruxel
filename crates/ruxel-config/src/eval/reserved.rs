@@ -54,8 +54,8 @@ const RESERVED: &[&str] = &[
 
 /// Refuse a module that declares a reserved name: after `function`, `name`
 /// followed by `=` or `:` (a property or a typed parameter, which can hold a
-/// lambda), `name` alone between `(` or `,` and `)`, `,` or `in` (an untyped
-/// parameter, or a `for` variable), before `->` (the parameter of an object
+/// lambda), `name` alone between `(`, `{` or `,` and `)`, `,` or `in` (an
+/// untyped parameter, or a `for` variable), before `->` (the parameter of an object
 /// body), or after `as` or `class`. A backtick name is the same identifier.
 pub(super) fn check(tokens: &[Token], module: &str) -> Result<()> {
     let tokens: Vec<&Token> = tokens
@@ -74,11 +74,13 @@ pub(super) fn check(tokens: &[Token], module: &str) -> Result<()> {
             }
             TokenKind::Ident(name) if RESERVED.contains(&name.as_str()) => {
                 let next = tokens.get(index + 1).map(|next| &next.kind);
-                let bound = matches!(previous, Some(TokenKind::LParen | TokenKind::Comma))
-                    && matches!(
-                        next,
-                        Some(TokenKind::RParen | TokenKind::Comma | TokenKind::KwIn)
-                    );
+                let bound = matches!(
+                    previous,
+                    Some(TokenKind::LParen | TokenKind::LBrace | TokenKind::Comma)
+                ) && matches!(
+                    next,
+                    Some(TokenKind::RParen | TokenKind::Comma | TokenKind::KwIn)
+                );
                 let named = matches!(
                     previous,
                     Some(TokenKind::KwFunction | TokenKind::KwAs | TokenKind::KwClass)

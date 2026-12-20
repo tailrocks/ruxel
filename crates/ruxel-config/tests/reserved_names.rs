@@ -39,6 +39,8 @@ fn a_declaration_of_a_called_name_is_refused() -> Result {
         "local function k(every) = every",
         "local m = new Mixin { matches -> this }",
         "local n = new Mixin { a, contains -> this }",
+        "local o = new Mixin { matches, a -> this }",
+        "local p = new Mixin { a, any, b -> this }",
     ];
     for (index, declaration) in in_object.iter().enumerate() {
         let name = format!("object-{index}");
