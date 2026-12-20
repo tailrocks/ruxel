@@ -37,7 +37,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- A configuration module may not declare a name that a constraint of the served schema calls (`matches`, `contains`, `toList`, `isHttpsUrl`, `isBetween` and the rest of the list in `crates/ruxel-config/src/eval/reserved.rs`) with `function`, `name =` or `name:`. Under pklr, such a declaration in a workflow, an amended object or a recipe class would replace the schema's check.
+- A configuration module may not declare a name that a constraint of the served schema calls (`matches`, `contains`, `toList`, `isHttpsUrl`, `isBetween` and the rest of the list in `crates/ruxel-config/src/eval/reserved.rs`): not as a function, a property, a parameter, a `for` variable, an alias or a class. A data key of that name is refused too. Under pklr, such a declaration in a workflow, an amended object or a recipe class would replace the schema's check.
 - The official Pkl evaluator is pinned in `mise.toml` and `mise.lock` (`pkl = 0.33.0`): the workflow corpus is checked under it beside pklr, the evaluator the binary serves, and the dual-evaluator test fails loudly when the evaluator is missing. `mise run install` provisions it, and the CI job that runs the test installs the same pin beside its own tools, so the corpus is checked under both evaluators on a clean runner.
 - The agent reads the timer units as well as the services, so a timer's enablement is known and converges: a second apply reports no change.
 - A timer's boot delay and repeat interval must be whole numbers of milliseconds: a delay or interval that is a fraction of one — even by half a nanosecond — is refused with the sentence the other invalid delays get, rather than rounded to the millisecond next to it.

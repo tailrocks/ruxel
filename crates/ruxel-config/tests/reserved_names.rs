@@ -33,6 +33,10 @@ fn a_declaration_of_a_called_name_is_refused() -> Result {
         "local matches = (_r) -> true",
         "local contains: Any = (_t) -> false",
         "local function isHttpsUrl(_s: String): Boolean = true",
+        "local f = (matches) -> matches",
+        "local g = (a, contains) -> a",
+        "local h = (x) -> new Listing { for (any in List(1)) { any } }",
+        "local function k(every) = every",
     ];
     for (index, declaration) in in_object.iter().enumerate() {
         let name = format!("object-{index}");

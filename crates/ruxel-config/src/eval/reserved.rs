@@ -47,15 +47,17 @@ const RESERVED: &[&str] = &[
     "tokens",
 ];
 
-/// Refuse a module that declares a reserved name: `function name`, or `name`
-/// followed by `=` or `:` (a property or parameter, which can hold a lambda).
-/// A backtick name is the same identifier.
+/// Refuse a module that declares a reserved name: after `function`, `name`
+/// followed by `=` or `:` (a property or a typed parameter, which can hold a
+/// lambda), `name` alone between `(` or `,` and `)`, `,` or `in` (an untyped
+/// parameter, or a `for` variable), or after `as` or `class`. A backtick name
+/// is the same identifier.
 pub(super) fn check(tokens: &[Token], module: &str) -> Result<()> {
     let tokens: Vec<&Token> = tokens
         .iter()
         .filter(|token| token.kind != TokenKind::DocComment)
         .collect();
-    let mut previous = None;
+    let mut previous: Option<&TokenKind> = None;
     for (index, token) in tokens.iter().enumerate() {
         match &token.kind {
             TokenKind::InterpolatedString(parts) => {
@@ -66,10 +68,18 @@ pub(super) fn check(tokens: &[Token], module: &str) -> Result<()> {
                 }
             }
             TokenKind::Ident(name) if RESERVED.contains(&name.as_str()) => {
-                let declared = previous == Some(&TokenKind::KwFunction)
-                    || tokens.get(index + 1).is_some_and(|next| {
-                        matches!(next.kind, TokenKind::Equals | TokenKind::Colon)
-                    });
+                let next = tokens.get(index + 1).map(|next| &next.kind);
+                let bound = matches!(previous, Some(TokenKind::LParen | TokenKind::Comma))
+                    && matches!(
+                        next,
+                        Some(TokenKind::RParen | TokenKind::Comma | TokenKind::KwIn)
+                    );
+                let named = matches!(
+                    previous,
+                    Some(TokenKind::KwFunction | TokenKind::KwAs | TokenKind::KwClass)
+                );
+                let declared =
+                    named || matches!(next, Some(TokenKind::Equals | TokenKind::Colon)) || bound;
                 if declared {
                     return Err(Error::Eval(format!(
                         "{module}:{}: `{name}` is a name the schema's constraints call, so a \
@@ -88,7 +98,10 @@ pub(super) fn check(tokens: &[Token], module: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{collections::BTreeSet, path::Path};
+    use std::{
+        collections::{BTreeMap, BTreeSet},
+        path::Path,
+    };
 
     type Outcome = std::result::Result<(), Box<dyn std::error::Error>>;
 
@@ -135,40 +148,128 @@ mod tests {
         }
     }
 
-    fn scan(directory: &Path, found: &mut BTreeSet<String>) -> Outcome {
+    /// The tokens with the ones inside string interpolations in place.
+    fn flatten(tokens: &[Token]) -> Vec<Token> {
+        let mut flat = Vec::new();
+        for token in tokens {
+            if let TokenKind::InterpolatedString(parts) = &token.kind {
+                for part in parts {
+                    if let StringPart::Tokens(nested) = part {
+                        flat.extend(flatten(nested));
+                    }
+                }
+            } else if token.kind != TokenKind::DocComment {
+                flat.push(token.clone());
+            }
+        }
+        flat
+    }
+
+    /// What each module-level function calls without a receiver.
+    fn helper_calls(tokens: &[Token]) -> BTreeMap<String, BTreeSet<String>> {
+        let mut bodies = BTreeMap::new();
+        let mut open: Option<(String, usize)> = None;
+        let mut depth = 0_usize;
+        for (index, token) in tokens.iter().enumerate() {
+            match token.kind {
+                TokenKind::LBrace => depth += 1,
+                TokenKind::RBrace => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+            let starts_declaration = matches!(
+                token.kind,
+                TokenKind::KwConst
+                    | TokenKind::KwLocal
+                    | TokenKind::KwHidden
+                    | TokenKind::KwFixed
+                    | TokenKind::KwTypeAlias
+                    | TokenKind::KwClass
+                    | TokenKind::KwFunction
+                    | TokenKind::KwOpen
+                    | TokenKind::KwAbstract
+                    | TokenKind::At
+            );
+            if depth == 0 && starts_declaration {
+                if let Some((name, start)) = open.take() {
+                    let mut calls = BTreeSet::new();
+                    bare_calls(&tokens[start..index], &mut calls);
+                    bodies.insert(name, calls);
+                }
+                if let (
+                    TokenKind::KwFunction,
+                    Some(Token {
+                        kind: TokenKind::Ident(name),
+                        ..
+                    }),
+                ) = (&token.kind, tokens.get(index + 1))
+                {
+                    open = Some((name.clone(), index + 2));
+                }
+            }
+        }
+        if let Some((name, start)) = open {
+            let mut calls = BTreeSet::new();
+            bare_calls(&tokens[start..], &mut calls);
+            bodies.insert(name, calls);
+        }
+        bodies
+    }
+
+    fn schema_files(directory: &Path, files: &mut Vec<Vec<Token>>) -> Outcome {
         for entry in std::fs::read_dir(directory)? {
             let path = entry?.path();
             if path.is_dir() {
-                scan(&path, found)?;
-                continue;
-            }
-            let tokens = pklr::lexer::lex_named(&std::fs::read_to_string(&path)?, "schema")?;
-            let tokens: Vec<Token> = tokens
-                .into_iter()
-                .filter(|token| token.kind != TokenKind::DocComment)
-                .collect();
-            for index in 0..tokens.len() {
-                let alias = index > 2 && tokens[index - 3].kind == TokenKind::KwTypeAlias;
-                if tokens[index].kind == TokenKind::Colon
-                    || alias && tokens[index - 1].kind == TokenKind::Equals
-                {
-                    let skip = usize::from(tokens[index].kind == TokenKind::Colon);
-                    type_calls(&tokens[index + skip..], found);
-                }
+                schema_files(&path, files)?;
+            } else {
+                let tokens = pklr::lexer::lex_named(&std::fs::read_to_string(&path)?, "schema")?;
+                files.push(flatten(&tokens));
             }
         }
         Ok(())
     }
 
+    /// Every name a constraint calls, directly or through the module-level
+    /// functions it calls.
+    fn scan(tokens: &[Token], found: &mut BTreeSet<String>) {
+        let mut calls = BTreeSet::new();
+        for index in 0..tokens.len() {
+            let alias = index > 2 && tokens[index - 3].kind == TokenKind::KwTypeAlias;
+            if tokens[index].kind == TokenKind::Colon
+                || alias && tokens[index - 1].kind == TokenKind::Equals
+            {
+                let skip = usize::from(tokens[index].kind == TokenKind::Colon);
+                type_calls(&tokens[index + skip..], &mut calls);
+            }
+        }
+        let bodies = helper_calls(tokens);
+        let mut pending: Vec<String> = calls.iter().cloned().collect();
+        while let Some(name) = pending.pop() {
+            for called in bodies.get(&name).into_iter().flatten() {
+                if calls.insert(called.clone()) {
+                    pending.push(called.clone());
+                }
+            }
+        }
+        found.extend(calls);
+    }
+
     /// A constraint that calls a new name must add it to the list.
     #[test]
     fn every_name_a_schema_constraint_calls_is_reserved() -> Outcome {
+        let mut files = Vec::new();
+        schema_files(&schema_directory(), &mut files)?;
         let mut found = BTreeSet::new();
-        scan(
-            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schema/ruxel"),
-            &mut found,
-        )?;
-        for known in ["matches", "toList", "isHttpsUrl", "isBetween"] {
+        for tokens in &files {
+            scan(tokens, &mut found);
+        }
+        for known in [
+            "matches",
+            "toList",
+            "isHttpsUrl",
+            "isBetween",
+            "isIpv4",
+            "isPort",
+        ] {
             assert!(found.contains(known), "the scan missed {known}: {found:?}");
         }
         let missing: Vec<&String> = found
@@ -176,6 +277,38 @@ mod tests {
             .filter(|name| !RESERVED.contains(&name.as_str()))
             .collect();
         assert!(missing.is_empty(), "not reserved: {missing:?}");
+        Ok(())
+    }
+
+    fn schema_directory() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schema/ruxel")
+    }
+
+    /// An exact copy of a served module is exempt from the name check, which
+    /// is sound only while it behaves like the original wherever it sits: the
+    /// served modules reach each other by `modulepath:` and read nothing.
+    #[test]
+    fn served_modules_import_only_by_module_path_and_read_nothing() -> Outcome {
+        let mut files = Vec::new();
+        schema_files(&schema_directory(), &mut files)?;
+        if files.is_empty() {
+            return Err("no schema modules found".into());
+        }
+        for tokens in &files {
+            for uri in pklr::parser::collect_imports(tokens) {
+                assert!(
+                    uri.starts_with("modulepath:/ruxel/") || uri.starts_with("pkl:"),
+                    "{uri}"
+                );
+            }
+            assert!(!tokens.iter().any(|token| matches!(
+                token.kind,
+                TokenKind::KwRead
+                    | TokenKind::KwReadOrNull
+                    | TokenKind::KwReadGlob
+                    | TokenKind::KwImportStar
+            )));
+        }
         Ok(())
     }
 }
