@@ -80,22 +80,58 @@ fn pkl_cannot_catch_and_hide_a_refused_read() -> std::result::Result<(), Box<dyn
     Ok(())
 }
 
-/// The compiled-in modules sit beneath a virtual directory. A guessed `file:`
-/// URI does not reach it.
+/// Set in the child process that only reports its served root.
+const REPORT_SERVED_ROOT: &str = "RUXEL_TEST_REPORT_SERVED_ROOT";
+
+/// The served root of another process of this binary.
+fn served_root_of_another_process() -> std::result::Result<String, Box<dyn std::error::Error>> {
+    let (_, module) = module_path!().split_once("::").ok_or("no crate name")?;
+    let output = std::process::Command::new(std::env::current_exe()?)
+        .arg("--exact")
+        .arg(format!(
+            "{module}::served_modules_have_no_guessable_file_path"
+        ))
+        .arg("--nocapture")
+        .env(REPORT_SERVED_ROOT, "1")
+        .output()?;
+    let stdout = String::from_utf8(output.stdout)?;
+    let (_, rest) = stdout
+        .split_once("served-root=")
+        .ok_or_else(|| format!("the child reported no served root: {stdout}"))?;
+    Ok(rest
+        .lines()
+        .next()
+        .ok_or("an empty served root")?
+        .to_owned())
+}
+
+/// The compiled-in modules sit beneath a virtual directory. A `file:` URI
+/// reaches them only through its exact name, which no other process shares,
+/// so a configuration cannot guess it.
 #[test]
 fn served_modules_have_no_guessable_file_path()
 -> std::result::Result<(), Box<dyn std::error::Error>> {
+    let own = super::super::super::SERVED_ROOT.display().to_string();
+    if std::env::var_os(REPORT_SERVED_ROOT).is_some() {
+        println!("served-root={own}");
+        return Ok(());
+    }
     let fixture = Fixture::new()?;
     let root = TemplateRoot::open(&fixture.root())?;
-    for uri in [
-        "file:/.ruxel-served/ruxel/engine/Engine.pkl",
-        "file:/ruxel/engine/Engine.pkl",
-    ] {
+    let read = |directory: &str| -> std::io::Result<_> {
         fixture.write(
             "main.pkl",
-            &format!("output {{ value = read(\"{uri}\").text }}"),
+            &format!(
+                "output {{ value = read(\"file:{directory}/ruxel/engine/Engine.pkl\").text }}"
+            ),
         )?;
-        assert!(root.evaluate(Path::new("main.pkl")).is_err(), "read {uri}");
+        Ok(root.evaluate(Path::new("main.pkl")))
+    };
+    // The URI form does reach the module, under this process's own name.
+    assert!(read(&own)?.is_ok(), "read beneath {own}");
+    let other = served_root_of_another_process()?;
+    for directory in [other.as_str(), "/.ruxel-served", ""] {
+        assert!(read(directory)?.is_err(), "read beneath {directory:?}");
     }
     Ok(())
 }

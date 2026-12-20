@@ -17,8 +17,8 @@ import "modulepath:/ruxel/Core.pkl" as core
 function stepParent(step: core.Step): core.Step = step
 
 // The typealiases and functions below repeat the ones in Core.pkl: pklr
-// cannot share typealiases across modules, and would silently drop the
-// constraints of a dotted alias such as `core.Static`. Keep the copies in
+// would silently drop the constraints of a dotted alias such as
+// `core.Static` in a parameter or return type. Keep the copies in
 // sync with Core.pkl. `PackageSelector` and `OneLine` below are Debian's
 // own: Core.pkl has no counterpart for them.
 
@@ -33,10 +33,7 @@ function stepParent(step: core.Step): core.Step = step
 /// No NUL either: no path, argument or name can hold one.
 typealias Static = String(!contains("__ruxel_rt_8d41.") && !contains("__ruxel_secret_8d41.") && !contains("\u{0}"))
 
-/// A list of `Static` texts. The constraint is on the whole list because
-/// pklr does not check the elements of a `Listing`, and properties of this
-/// type need an explicit `= new {}` default, which pklr does not supply for a
-/// constrained `Listing` typealias.
+/// A list of `Static` texts, constrained as a whole list.
 typealias StaticList = Listing<String>(!toList().any((a) -> a.contains("__ruxel_rt_8d41.") || a.contains("__ruxel_secret_8d41.") || a.contains("\u{0}")))
 
 /// `https://`, a host name, IPv4 address or bracketed IPv6 address, an

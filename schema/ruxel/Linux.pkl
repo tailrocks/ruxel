@@ -17,8 +17,8 @@ import "modulepath:/ruxel/Core.pkl" as core
 function stepParent(step: core.Step): core.Step = step
 
 // The typealiases and functions below are copied from Core.pkl; keep them in
-// sync — pklr cannot share typealiases across modules, and would silently
-// drop the constraints of a dotted alias such as `core.Static`.
+// sync — pklr would silently drop the constraints of a dotted alias such as
+// `core.Static` in a parameter or return type.
 
 /// Text known before the run. Run-time values (`currentHost`,
 /// `Capture.stdout()`) are allowed only in `File.content`; secrets
