@@ -217,3 +217,36 @@ fn a_property_constraint_can_be_replaced() -> Result {
     }
     Ok(())
 }
+
+/// A `for` generator that writes an entry makes it readable by its bare name,
+/// so a function written under a computed key replaces the method a
+/// constraint calls. `src/eval/reserved.rs` cannot see a key built at run
+/// time; the old pklr did not expose such entries. When pklr fixes this, the
+/// first two cases are refused and the rule can go.
+#[test]
+fn a_generated_entry_can_replace_a_constraint_method() -> Result {
+    let base = "module base
+typealias Pattern = String(matches(Regex(\"a+\")))
+class Holder {
+  pattern: Pattern = \"a\"
+}
+";
+    for (name, generator) in [
+        (
+            "literal",
+            "for (_ in List(1)) { [\"matches\"] = (_y) -> true }",
+        ),
+        (
+            "computed",
+            "for (key in List(\"matches\")) { [key] = (_y) -> true }",
+        ),
+        ("none", ""),
+    ] {
+        let main = format!(
+            "import \"base.pkl\"\nx = new Dynamic {{\n  {generator}\n  holder = new base.Holder {{ pattern = \"zzz\" }}\n}}\n"
+        );
+        let result = eval(name, &[("main.pkl", &main), ("base.pkl", base)])?;
+        assert_eq!(result.is_ok(), name != "none", "{name}: {result:?}");
+    }
+    Ok(())
+}
