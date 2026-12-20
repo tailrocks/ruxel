@@ -19,7 +19,7 @@ complete platform coverage.
   same way to their source directory. Its module path serves the compiled-in
   modules under `modulepath:/ruxel/`, followed by the `--module-path`
   directories. Evaluation runs on its own thread with a 64 MiB stack and a
-  pklr depth limit of 256.
+  pklr depth limit of 1024.
 - `schema/ruxel/` holds every served module: the workflow language
   (`Core.pkl`, which `Workflow.pkl` extends and recipes and inventories
   extend directly; the layer modules `Linux.pkl`, `Systemd.pkl`,

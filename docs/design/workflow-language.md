@@ -154,7 +154,8 @@ configuration values. Use `ruxel config dump <file>` to read the message.
 | A run-time value or secret in a `Static` field | a type error on `Static`, `StaticList` or `Arguments` |
 
 Rules that compare several fields are sentences thrown by `Lowering.pkl`, not
-type constraints, because pklr does not name a violated constraint.
+type constraints: a violated constraint prints its source text, and a sentence
+says what to change.
 
 ## Module layers
 

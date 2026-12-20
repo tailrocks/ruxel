@@ -6,7 +6,7 @@
 //! symlinks (including one swapped in while evaluation runs) cannot reach a
 //! file outside the roots.
 
-use pklr::{Error, EvalCapabilities, Result};
+use pklr::{Error, Result};
 use rustix::fs::{Mode, OFlags};
 use std::{
     fs::File,
@@ -261,7 +261,7 @@ impl Confined {
 
 /// `path` with `.` and `..` resolved lexically, as roots and candidates are
 /// compared.
-fn normalize(path: &Path) -> PathBuf {
+pub(super) fn normalize(path: &Path) -> PathBuf {
     let mut normal = PathBuf::new();
     for component in path.components() {
         match component {
@@ -275,79 +275,14 @@ fn normalize(path: &Path) -> PathBuf {
     normal
 }
 
-fn not_found(path: &Path) -> Error {
+pub(super) fn not_found(path: &Path) -> Error {
     Error::Io(path.into(), std::io::ErrorKind::NotFound.into())
 }
 
-fn refused(what: &str) -> Error {
+pub(super) fn refused(what: &str) -> Error {
     Error::Eval(format!(
         "{what} is not available while evaluating Ruxel configuration"
     ))
-}
-
-/// Host IO for configuration evaluation: confined file reads, no
-/// environment, no network, no writes.
-#[derive(Debug)]
-pub(crate) struct Resources(pub(crate) std::sync::Arc<Confined>);
-
-impl EvalCapabilities for Resources {
-    fn read_to_string(&mut self, path: &Path) -> Result<String> {
-        String::from_utf8(self.read_bytes(path)?).map_err(|_| {
-            Error::Io(
-                path.into(),
-                std::io::Error::new(std::io::ErrorKind::InvalidData, "not UTF-8"),
-            )
-        })
-    }
-
-    fn read_bytes(&mut self, path: &Path) -> Result<Vec<u8>> {
-        self.0.read(path)?.ok_or_else(|| not_found(path))
-    }
-
-    fn path_exists(&mut self, path: &Path) -> Result<bool> {
-        Ok(self.0.open(path)?.is_some())
-    }
-
-    fn canonicalize(&mut self, path: &Path) -> Result<PathBuf> {
-        self.0.identity(path)
-    }
-
-    fn create_dir_all(&mut self, _: &Path) -> Result<()> {
-        Err(refused("Writing files"))
-    }
-
-    fn write_atomic(&mut self, _: &Path, _: &[u8]) -> Result<()> {
-        Err(refused("Writing files"))
-    }
-
-    fn remove_file(&mut self, _: &Path) -> Result<()> {
-        Err(refused("Removing files"))
-    }
-
-    fn read_env(&mut self, _: &str) -> Result<Option<String>> {
-        Ok(None)
-    }
-
-    fn fetch_text(&mut self, url: &str) -> Result<String> {
-        Err(refused(&format!("Network access (`{url}`)")))
-    }
-
-    fn fetch_bytes(&mut self, url: &str) -> Result<Vec<u8>> {
-        Err(refused(&format!("Network access (`{url}`)")))
-    }
-
-    fn temp_dir(&mut self, _: &str) -> Result<PathBuf> {
-        Err(refused("A temporary directory"))
-    }
-
-    /// Resource globs (`read*`) are unavailable, like module globs: listing
-    /// by pathname could not be tied to the pinned root descriptors.
-    fn glob(&mut self, base: &Path, pattern: &str) -> Result<Vec<PathBuf>> {
-        Err(refused(&format!(
-            "The resource glob `{pattern}` in `{}`",
-            base.display()
-        )))
-    }
 }
 
 #[cfg(test)]

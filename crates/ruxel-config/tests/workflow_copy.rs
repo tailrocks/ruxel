@@ -86,8 +86,10 @@ fn copies_of_the_language_modules_are_refused() -> Result {
             .err()
             .ok_or_else(|| format!("{name}: admitted"))?
             .to_string();
+        // The served type refuses the copy's value during evaluation, as Pkl
+        // does, before admission walks the classes.
         assert!(
-            error.contains("comes from a copy of a ruxel layer module"),
+            error.contains("Expected value of type `Core#Host`, but got type `Core#Host`"),
             "{name}: {error}"
         );
     }

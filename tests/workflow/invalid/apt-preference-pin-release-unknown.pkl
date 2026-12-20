@@ -1,4 +1,4 @@
-// expect-pklr: property 'pin' expected PreferencePin, got String
+// expect-pklr: Type constraint `matches(Regex(#"((?i:version|origin)\s+\S+|(?i:release)\s+(([anvcol]=[^,=\s]([^,=]*[^,=\s])?)(,[anvcol]=[^,=\s]([^,=]*[^,=\s])?)*|([1-9][0-9]*:)?[0-9][A-Za-z0-9.+~-]*))"#))` violated.
 // expect-pkl: Type constraint `matches(Regex(#"((?i:version|origin)\s+\S+|(?i:release)\s+(([anvcol]=[^,=\s]([^,=]*[^,=\s])?)(,[anvcol]=[^,=\s]([^,=]*[^,=\s])?)*|([1-9][0-9]*:)?[0-9][A-Za-z0-9.+~-]*))"#))` violated.
 // apt_preferences(5) documents the release attributes a=, n=, v=, c=,
 // o= and l=; a condition on any other letter is discarded by apt and the

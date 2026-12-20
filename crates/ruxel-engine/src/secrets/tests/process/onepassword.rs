@@ -116,7 +116,7 @@ fn op_fields_with_cli_selector_syntax_are_refused_before_op_runs() {
     let instance = resolver(&op, &op);
     // A field is passed to `op item get --fields`, which parses `,` as a
     // list separator and `=` as `label=`/`type=` selectors, so a legal
-    // OpLabel like "API,key" would fetch unintended fields.
+    // label like "API,key" would fetch unintended fields.
     let refusal = "may not contain a comma or an equals sign: `op item get --fields` reads them as selectors, so it would fetch unintended fields";
     for field in ["API,key", "label=Password"] {
         assert_eq!(

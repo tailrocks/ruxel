@@ -41,7 +41,9 @@ fn refuses(name: &str) -> Result {
         return Err("the type admits the name".into());
     };
     let message = error.to_string();
-    assert!(message.contains("DebconfPackage"), "{message}");
+    // Pkl reports the failed constraint and the property, not the alias.
+    assert!(message.contains("Type constraint"), "{message}");
+    assert!(message.contains("property 'package'"), "{message}");
     assert!(!message.contains("unsupported package"), "{message}");
     drop(std::fs::remove_dir_all(&directory));
     Ok(())

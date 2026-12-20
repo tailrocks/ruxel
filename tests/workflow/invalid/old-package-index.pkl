@@ -1,5 +1,5 @@
 // expect-pkl: Cannot find type `PackageIndex` in module `Debian`.
-// expect-pklr: Cannot instantiate unresolved type `debian.PackageIndex`.
+// expect-pklr: Cannot find type `PackageIndex` in module `debian`.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Debian.pkl" as debian
 import "../inventory.pkl"

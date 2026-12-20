@@ -1,5 +1,5 @@
 // expect-pkl: contains("\u{0}")
-// expect-pklr: expected Arguments
+// expect-pklr: Type constraint `!toList().any((a) -> a.contains("__ruxel_rt_8d41.") || a.contains("__ruxel_secret_8d41.") || a.contains("\u{0}"))` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "../inventory.pkl"
 

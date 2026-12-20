@@ -1,5 +1,5 @@
 // expect-pkl: !contains("\n") && !contains("\r")
-// expect-pklr: expected SysctlValue
+// expect-pklr: Type constraint `!contains("\n") && !contains("\r") && !contains("\u{0}")` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Linux.pkl" as linux
 import "../inventory.pkl"

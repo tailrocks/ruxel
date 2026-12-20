@@ -1,4 +1,4 @@
-// expect-pklr: property 'priority' expected Int(... ), got Int
+// expect-pklr: Type constraint `this == -1 || (this >= 1 && this <= 32767)` violated.
 // expect-pkl: Type constraint `this == -1 || (this >= 1 && this <= 32767)` violated.
 // The `Pin-Priority:` value: apt refuses a pin with no usable priority
 // (`E: No priority (or zero) specified for pin`), which would break every

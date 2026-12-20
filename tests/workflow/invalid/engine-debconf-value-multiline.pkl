@@ -1,4 +1,4 @@
-// expect-pklr: property 'value' expected OneLine, got String
+// expect-pklr: Type constraint `!contains("\n") && !contains("\r")` violated.
 // expect-pkl: Expected value of type `String(!contains("\n") && !contains("\r"))|Expr`, but got a different `String`.
 // A selection is one line on the standard input of
 // debconf-set-selections: a literal answer with a line break would write

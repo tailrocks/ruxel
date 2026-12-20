@@ -6,18 +6,16 @@
 /// limitation behind it:
 ///
 /// - P3: expressions nest at most `max_depth` levels deep, 32 by default, and
-///   every `let`, `else if`, call and lambda counts. ruxel asks for 256.
+///   every `let`, `else if`, call and lambda counts. ruxel asks for 1024.
 /// - P5: `outer.` resolves wrongly inside a constraint, so engine objects are
 ///   built by constructor functions whose inputs are parameters.
 /// - P10: a nullable object property set at construction is still null in
 ///   the class's own defaults, so derived values live in methods.
-/// - P11: a recursive module function is undefined inside a lambda, so
-///   recursion goes through class methods (`Walker`, `Identity`).
+/// - P11: a `local` function cannot find itself, so recursion goes through
+///   class methods (`Walker`, `Identity`).
 /// - P12: `==` on some objects, such as hosts from an inventory module, does
 ///   not finish, so steps and hosts are compared by strings.
 /// - P13: `.keys` on any object returns its property names.
-/// - G16: a broken type constraint is reported without naming it, so rules
-///   between fields are plain sentences thrown from here.
 module Lowering
 
 import "modulepath:/ruxel/Core.pkl" as core
@@ -48,9 +46,9 @@ function config(stages: Listing<core.Stage>, workflowFingerprint: String, workfl
     languageFingerprint = fingerprintOf(workflowFingerprint, servedFingerprint)
   }
 
-/// pklr does not check the classes of list elements, so a stage or host
-/// built from a copy of a layer module is refused here, like a copied
-/// step in `Walker`.
+/// A stage or host built from a copy of a layer module is refused, like a
+/// copied step in `Walker`. The element types of the served listings refuse
+/// one first; this is the check of the lowering itself.
 function copiedClasses(stages: List<Any>): String? =
   if (stages.any((s) -> !(s is core.Stage))) copyMessage("stage")
   else if (stages.any((s) -> s.hosts.toList().any((h) -> !(h is core.Host)))) copyMessage("host")
@@ -972,7 +970,7 @@ function withInherited(q: Placed, extra: List<String>): Placed =
   new Placed { step = q.step; id = q.id; watches = q.watches; reads = q.reads; inherited = q.inherited + extra; written = q.written; scope = q.scope }
 
 /// Expands recipes in place. A class, because pklr cannot call a recursive
-/// module function inside a lambda (P11). Official Pkl, unlike pklr, lets a
+/// `local` function (P11). Official Pkl, unlike pklr, lets a
 /// class body reference only const module members, so every module member
 /// this class calls is `const`.
 class Walker {
@@ -1040,7 +1038,8 @@ function problemsAt(ix: StageIndex, i: Int): List<String> =
   List(settings(ix.steps[i]), recipeDeps(ix, i), missingDeps(ix, i), silentDeps(ix, i), missingCaptures(ix, i), conflicts(ix, i), nested(ix, i), linesOverwritten(ix, i), absentFloor(ix, i), keyringModes(ix, i), sysctlFiles(ix, i), sysctlValues(ix, i), sysctlShadow(ix, i), groupRels(ix, i), shellRels(ix, i), homeRels(ix, i), homeRemovals(ix, i), customSpoolRels(ix, i), fileIdentities(ix, i), packageVersions(ix, i), holdConflicts(ix, i), preferenceConflicts(ix, i), pinUpgradeClashes(ix, i), preferencePlanning(ix, i), indexPlanning(ix, i), repositoryPlanning(ix, i)).flatMap((x) -> x)
 
 /// Rules between fields of one step. Plain sentences rather than type
-/// constraints: pklr reports a broken constraint without naming it (G16).
+/// constraints: a violated constraint prints its source text, a sentence says
+/// what to change.
 function settings(s: core.Step): List<String> =
   if (s is systemd.Service && !s.restartOnChangeOf.isEmpty && !s.reloadOnChangeOf.isEmpty)
     List("'\(name(s))' has both restartOnChangeOf and reloadOnChangeOf; a service takes restart triggers or reload triggers, not both")
@@ -1108,8 +1107,7 @@ function settings(s: core.Step): List<String> =
     List("'\(name(s))': a password's answer is a secret (debian.secretAnswer(…)), never static text; a literal password would be committed to the workflow and printed in the clear")
   else if (s is debian.DebconfEntry && s.type == "boolean" && !(s.value is debian.SecretAnswer) && s.value != "true" && s.value != "false")
     List("'\(name(s))': a boolean answer is \"true\" or \"false\", not \"\(s.value)\"; debconf frontends read those two strings alone")
-  // `pklr` does not check the elements of a `Listing`, so the names of the
-  // groups of an account are checked here: each one must be a user or group
+  // The names of the groups of an account: each one must be a user or group
   // name, with no NUL and no run-time value in it.
   else if (s is linux.User && !badAccountNames(s.group, s.groups).isEmpty)
     List("'\(name(s))': \"\(badAccountNames(s.group, s.groups.toList()).first)\" is not a user or group name")
@@ -1154,8 +1152,7 @@ function settings(s: core.Step): List<String> =
     List("'\(name(s))': state = \"absent\" is rejected for the root group: the superuser's primary group is the host's to keep")
   // A volume group step declares the full device set and never extends, so
   // `allowExtend = true` has no lowering: it would silently `vgextend` an
-  // existing group. Each device is a by-id path in normal form (pklr does
-  // not check the elements of a `Listing`, so the shape is checked here).
+  // existing group. Each device is a by-id path in normal form.
   else if (s is storage.VolumeGroup && s.allowExtend)
     List("'\(name(s))': allowExtend is true; a volume group step never extends an existing group — declare the full device set and keep allowExtend = false")
   else if (s is storage.VolumeGroup && storageDeviceProblem(s.devices.toList()) != null)
@@ -1178,8 +1175,8 @@ const function postgresApplies(s: core.Step): Boolean =
     || s is postgres.Privilege || s is postgres.PendingRestartNotice || s is postgres.PgHbaFile
 
 /// Rules between the fields of the PostgreSQL steps. Plain sentences rather
-/// than type constraints: pklr reports a broken constraint without naming it
-/// (G16). One branch of `settings`, so the chain there stays shallow (P3).
+/// than type constraints, as in `settings`. One branch of it, so the chain
+/// there stays shallow (P3).
 function postgresSettings(s: core.Step): List<String> =
   if (s is postgres.Role && s.roleAttrFlags != null && !validRoleAttrFlags(s.roleAttrFlags))
     List("'\(name(s))': role attribute flags \"\(s.roleAttrFlags)\" are outside the closed surface; use SUPERUSER, NOSUPERUSER, CREATEDB, NOCREATEDB, CREATEROLE, NOCREATEROLE, INHERIT, NOINHERIT, LOGIN, NOLOGIN, REPLICATION, NOREPLICATION, BYPASSRLS or NOBYPASSRLS, separated by commas or spaces, without opposites")
@@ -1332,9 +1329,8 @@ function badPriv(s: postgres.Privilege): String =
 const local selector = Regex(#"([a-z0-9][a-z0-9+.-]+)(:([a-z0-9][a-z0-9-]*))?(=(([1-9][0-9]*:)?[0-9][A-Za-z0-9.+~-]*))?"#)
 
 /// The names of an account that are not user or group names: the group the
-/// account belongs to, and the other groups it belongs to. `pklr` does not
-/// check the elements of a `Listing`, so they are checked here; a step
-/// that states no supplementary groups has none to check.
+/// account belongs to, and the other groups it belongs to. A step that
+/// states no supplementary groups has none to check.
 const local function badAccountNames(group: String?, groups: Listing<String>?): List<String> =
   ((if (group == null) List() else List(group)) + (if (groups == null) List() else groups.toList()))
     .filter((n) -> !isAccountName(n))
@@ -3234,8 +3230,8 @@ function captureRefs(text: String): List<String> =
 /// Steps are never compared with `==` (P12).
 function key(s: core.Step): String = identity.key(s)
 
-/// A class, like `Walker`: pklr cannot recurse through a module function
-/// inside a lambda (P11). Settings are encoded with `fields`, so no two
+/// A class, like `Walker`: pklr cannot call a recursive `local` function
+/// (P11). Settings are encoded with `fields`, so no two
 /// different settings print alike.
 class Identity {
   function key(s: core.Step): String =
@@ -3268,11 +3264,11 @@ local identity = new Identity {}
 
 /// Canonical key order for a fingerprint: declaration order is an accident
 /// of authoring, so the same mapping written in another order must
-/// fingerprint alike. pklr has no `sort`, so this is an insertion sort; the
+/// fingerprint alike. An insertion sort written by hand; the
 /// keys are validated (`EnvKey` is `[A-Za-z_][A-Za-z0-9_]*`), so plain
 /// string comparison is the one order both evaluators agree on. A class,
-/// like `Walker`: pklr cannot recurse through a module function inside a
-/// lambda (P11); every module member it calls is `const`, which official Pkl
+/// like `Walker`, because pklr cannot call a recursive `local` function
+/// (P11); every module member it calls is `const`, which official Pkl
 /// requires of a class body.
 class KeyOrder {
   function canonical(keys: List<String>): List<String> =
@@ -3293,7 +3289,7 @@ class KeyOrder {
       List(key) + sorted
     else List(sorted.first) + this.insert(key, this.tail(sorted))
 
-  /// pklr has no `drop`; the tail is rebuilt by position.
+  /// The tail of the list, rebuilt by position.
   function tail(sorted: List<String>): List<String> =
     positions(sorted).filter((i) -> i > 0).map((i) -> sorted[i])
 }
@@ -4692,9 +4688,8 @@ function mount(_src: String, _path: String, _fstype: String, _opts: String): eng
 }
 
 /// The first device of the set that is not an absolute path in normal form
-/// (`Storage.pkl` keeps `devices` a whole-list `StaticList`, because pklr
-/// does not check the elements of a `Listing`). `null` when every device is
-/// one.
+/// (`Storage.pkl` types `devices` as a `StaticList`, which says nothing about
+/// paths). `null` when every device is one.
 const function storageDeviceProblem(devices: List<String>): String? =
   let (bad = devices.filter((d) -> !isStorageDevice(d)))
   if (bad.isEmpty) null else "device \"\(bad.first)\" is not an absolute path in normal form; name the by-id path, such as /dev/disk/by-id/usb-Serial-0:0"
@@ -4746,8 +4741,7 @@ const function trackAApplies(s: core.Step): Boolean =
     || s is core.Notice || s is linux.GitBranch
 
 /// Rules between the fields of Track A's steps. Plain sentences rather
-/// than type constraints: pklr reports a broken constraint without naming
-/// it (G16). One branch of `settings`.
+/// than type constraints, as in `settings`. One branch of it.
 function trackASettings(s: core.Step): List<String> =
   if (s is core.EnsureLine && (s.line.contains("\n") || s.line.contains("\r")))
     List("'\(name(s))': the line is more than one line; a line break would write a second entry into \(s.path), so keep the line to one line")
@@ -4900,7 +4894,7 @@ function gitBranchCheckout(_repo: String, _dest: String, _version: String, _acce
 
 local placeholder = Regex(#"__ruxel_rt_8d41\.([A-Za-z0-9_.]+?)__"#)
 local knownPlaceholder = Regex(#"inventoryHost|vars\.ruxel_address|results\.capture_[0-9a-f]{32}\.stdout"#)
-/// One regex for both, because pklr has no `sortBy` to order two match lists:
+/// One regex for both, so one scan yields both kinds in the order they stand:
 /// a match carries group 1 when it is a run-time value, group 2 when it is a
 /// secret. The payloads are disjoint (`[A-Za-z0-9_.]` cannot spell a secret
 /// encoding), so one scan cannot take a placeholder of one kind for the
@@ -5063,7 +5057,7 @@ const function codePointOffset(text: String, utf16Offset: Int): Int =
 /// separator only between two lookups, so a leading, doubled or trailing
 /// separator is a forged encoding, refused as malformed rather than lowered
 /// to a lookup plus arbitrary static text. A class, like `Walker`: pklr
-/// cannot recurse through a module function inside a lambda (P11); every
+/// cannot call a recursive `local` function (P11); every
 /// module member it calls is `const`, which official Pkl requires of a class
 /// body.
 class SecretParser {
@@ -5143,12 +5137,10 @@ const function atom(_exprs: List<engine.Expr>, _rest: String): Atom =
 const local parser = new SecretParser {}
 const malformed: String = "File content contains a malformed secret reference"
 
-/// Lowering re-validates everything it decodes with the same sentences the
-/// store functions use in Core: a forged `SecretText.parts` that fits the
-/// length-prefixed shape still cannot smuggle an illegal key, format,
-/// reference, label or separator past the decode. The types are the first
-/// layer, the store functions the second; this is the third, because pklr
-/// skips the first two on function parameters.
+/// Lowering re-validates everything it decodes: a forged `SecretText.parts`
+/// that fits the length-prefixed shape never passed a store function. It
+/// does not smuggle an illegal key, format, reference, label or separator
+/// past the decode.
 const function fnoxKeyValidated(key: String): String =
   if (key.matches(Regex("[A-Z][A-Z0-9_]{1,127}"))) key
   else throw("fnox key \"\(key)\" is malformed: uppercase letters, digits and underscores only, starting with a letter, 2 to 128 characters")

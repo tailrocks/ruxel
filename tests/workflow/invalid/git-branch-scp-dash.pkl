@@ -1,5 +1,5 @@
 // expect-pkl: isSshGitUrl(this)
-// expect-pklr: expected SshGitUrl
+// expect-pklr: Type constraint `isSshGitUrl(this)` violated.
 // An SCP-style URL starts with its user: a leading dash reads as a flag
 // to the Git agent, which refuses every repository beginning with one,
 // so the checkout refuses it first.

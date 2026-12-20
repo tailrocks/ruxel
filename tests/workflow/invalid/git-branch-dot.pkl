@@ -1,5 +1,5 @@
 // expect-pkl: BranchName
-// expect-pklr: expected BranchName
+// expect-pklr: Type constraint `matches(Regex("[A-Za-z0-9._/-]+")) && !contains("..") && !startsWith("/") && !startsWith("-") && !endsWith("/") && !contains("//") && this != "." && !startsWith("./") && !endsWith("/.") && !contains("/./") && !endsWith(".lock") && !this.split("/").toList().any((c) -> c.startsWith(".") || c.endsWith("."))` violated.
 // A branch name has no leading-dot component: git check-ref-format
 // refuses one, so the agent could never resolve it and the name is
 // refused first.

@@ -24,9 +24,14 @@ module Storage
 
 import "modulepath:/ruxel/Core.pkl" as core
 
+/// pklr 7.0.1 loads only the members of an import that a type names, and
+/// does not count a parent class: without this, the step classes below lose
+/// `core.Step`.
+function stepParent(step: core.Step): core.Step = step
+
 // The typealiases and functions below are copied from Core.pkl; keep them in
-// sync — pklr cannot share typealiases across modules, and would silently
-// drop the constraints of a dotted alias such as `core.Static`.
+// sync — pklr would silently drop the constraints of a dotted alias such as
+// `core.Static` in a parameter or return type.
 
 /// Text known before the run. Run-time values (`currentHost`,
 /// `Capture.stdout()`) are allowed only in `File.content` and in
@@ -39,10 +44,7 @@ import "modulepath:/ruxel/Core.pkl" as core
 /// No NUL either: no path, argument or name can hold one.
 typealias Static = String(!contains("__ruxel_rt_8d41.") && !contains("__ruxel_secret_8d41.") && !contains("\u{0}"))
 
-/// A list of `Static` texts. The constraint is on the whole list because
-/// pklr does not check the elements of a `Listing`, and properties of this
-/// type need an explicit `= new {}` default, which pklr does not supply for a
-/// constrained `Listing` typealias.
+/// A list of `Static` texts, constrained as a whole list.
 typealias StaticList = Listing<String>(!toList().any((a) -> a.contains("__ruxel_rt_8d41.") || a.contains("__ruxel_secret_8d41.") || a.contains("\u{0}")))
 
 /// An absolute path in normal form: no empty, `.` or `..` segments and no

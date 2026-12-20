@@ -32,10 +32,7 @@ open module Core
 /// No NUL either: no path, argument or name can hold one.
 typealias Static = String(!contains("__ruxel_rt_8d41.") && !contains("__ruxel_secret_8d41.") && !contains("\u{0}"))
 
-/// A list of `Static` texts. The constraint is on the whole list because
-/// pklr does not check the elements of a `Listing`, and properties of this
-/// type need an explicit `= new {}` default, which pklr does not supply for a
-/// constrained `Listing` typealias.
+/// A list of `Static` texts, constrained as a whole list.
 typealias StaticList = Listing<String>(!toList().any((a) -> a.contains("__ruxel_rt_8d41.") || a.contains("__ruxel_secret_8d41.") || a.contains("\u{0}")))
 
 /// An absolute path in normal form: no empty, `.` or `..` segments and no
@@ -270,62 +267,6 @@ class CurrentHost {
 /// underscores, 2 to 128 characters in all.
 typealias FnoxKey = String(matches(Regex("[A-Z][A-Z0-9_]{1,127}")))
 
-/// A 1Password vault, item, field or section label: any non-empty text but a
-/// `/`, which separates the parts of a reference, a newline, NUL, the
-/// reserved secret and run-time prefixes, and `\u{1e}`/`\u{1f}`, which the
-/// secret reference encoding reserves (see `SecretText`).
-typealias OpLabel = String(isOpLabel(this))
-
-/// One `op://` reference: `op://<vault>/<item>/<field>`, or with a section,
-/// `op://<vault>/<item>/<section>/<field>`, each part an `OpLabel`. A query
-/// (`?…`) names an attribute of a field, not a value, and is refused.
-///
-/// The parts of a reference are separated by `/`, so a dot is an ordinary
-/// character of a label there: `op://Vault/Item/API.Password` names the
-/// field labeled `API.Password`. The CLI's `--fields` selector, which the
-/// structured `onePassword` uses, reads a dot as its section separator; a
-/// reference is not that selector.
-///
-/// `split` drops the trailing empty piece, so a reference that ends with `/`
-/// would read as if it named one part less and pass; such a reference is
-/// refused, like one with an empty part.
-typealias OpReference = String(isOpReference(this))
-
-const local function isOpLabel(label: String): Boolean =
-  !label.isEmpty
-    && !label.contains("/")
-    && !label.contains("\n")
-    && !label.contains("\u{0}")
-    && !label.contains("\u{1e}")
-    && !label.contains("\u{1f}")
-    && !label.contains("__ruxel_secret_8d41.")
-    && !label.contains("__ruxel_rt_8d41.")
-
-const local function isOpReference(r: String): Boolean =
-  r.startsWith("op://") && !r.contains("?") && (
-    let (rest = r.substring(5, r.length))
-    let (parts = rest.split("/"))
-    !rest.endsWith("/") && (parts.length == 3 || parts.length == 4)
-      && parts.every((p) -> isOpLabel(p))
-      && !hasReferenceSelectorSyntax(parts.last)
-      && (parts.length != 4 || !hasReferenceSelectorSyntax(parts[2])))
-
-/// The 1Password CLI parses `,` as a field-list separator and `=` as a
-/// selector, in a `--fields` selector and in a reference alike. A dot is
-/// not among them: it is the section separator of the `--fields` selector,
-/// and the parts of a reference are separated by `/`, so a dot is an
-/// ordinary character of a label there.
-const local function hasReferenceSelectorSyntax(label: String): Boolean =
-  label.contains(",") || label.contains("=")
-
-/// The 1Password CLI parses `,` as a field-list separator, `=` as a
-/// selector and `.` as the section separator. Only a field reaches
-/// `--fields`; a section-qualified field is written as `section.field`, so a
-/// dot inside a field or section reads as a different selector than the
-/// author named.
-const local function hasFieldSelectorSyntax(field: String): Boolean =
-  field.contains(",") || field.contains("=") || field.contains(".")
-
 /// The formats `fnoxGenerated` creates a missing key in: 16 or 32 hex
 /// characters, 32 bytes base64-encoded, or 32 letters and digits.
 typealias GeneratedFormat = "hex16"|"hex32"|"base64-32"|"alnum32"
@@ -363,13 +304,13 @@ class SecretText {
 
 /// Reads one value from the controller's fnox store. Evaluation names the
 /// key; the store is read at apply time only.
-function fnox(key: FnoxKey): SecretText = new SecretText { parts = "f" + sized(fnoxKeyChecked(key)) }
+function fnox(key: FnoxKey): SecretText = new SecretText { parts = "f" + sized(key) }
 
 /// Like `fnox`, but `apply` creates the key, in this format, when it is
 /// missing: once per run, before any secret is resolved, under the fnox write
 /// lock. `plan`, `check` and `diff` never generate.
 function fnoxGenerated(key: FnoxKey, format: GeneratedFormat): SecretText =
-  new SecretText { parts = "g" + sized(fnoxKeyChecked(key)) + sized(generatedFormatChecked(format)) }
+  new SecretText { parts = "g" + sized(key) + sized(format) }
 
 /// Reads one field of one 1Password item. Vault and field are always named:
 /// no lookup defaults either. A `section` selects a field inside a section;
@@ -380,9 +321,9 @@ function fnoxGenerated(key: FnoxKey, format: GeneratedFormat): SecretText =
 /// Pkl has no optional function parameters, so the optional part of the read
 /// is the last argument, an options object: `new OnePasswordOptions {}`
 /// reads a field outside any section, `new { section = "…" }` one inside.
-/// (A bare `new {}` works under official Pkl but not under pklr, which
-/// cannot type an entirely empty anonymous amend.)
-function onePassword(vault: OpLabel, item: OpLabel, field: OpLabel, options: OnePasswordOptions): SecretText =
+/// (A bare `new {}` works under official Pkl but not under pklr, where an
+/// argument written that way is a `Dynamic`, which has no `section`.)
+function onePassword(vault: String, item: String, field: String, options: OnePasswordOptions): SecretText =
   new SecretText {
     parts = "o" + sized(opLabelChecked("vault", vault)) + sized(opLabelChecked("item", item))
       + sized(if (options.section == null) null else opSectionChecked(options.section))
@@ -390,37 +331,32 @@ function onePassword(vault: OpLabel, item: OpLabel, field: OpLabel, options: One
   }
 
 /// The optional half of a 1Password read: the section the field lives in.
-/// A plain `String?`, checked by `onePassword` itself: pklr mishandles a
-/// nullable typealias with a constraint as a property type of a class an
-/// author amends (`new { section = "…" }`).
+/// A plain `String?`, checked by `onePassword` itself: under pklr an argument
+/// written `new { section = "…" }` is a `Dynamic`, so a constraint on this
+/// property would never run for it.
 class OnePasswordOptions {
   section: String? = null
 }
 
 /// Reads the 1Password value one `op://` reference names.
-function onePasswordReference(reference: OpReference): SecretText =
+function onePasswordReference(reference: String): SecretText =
   new SecretText { parts = "r" + sized(referenceChecked(reference)) }
 
-// pklr does not check a function parameter's type constraint, so each store
-// function checks its arguments itself, with a sentence that names the
-// argument; official Pkl rejects the same call at the signature.
-const local function fnoxKeyChecked(key: String): String =
-  if (key.matches(Regex("[A-Z][A-Z0-9_]{1,127}"))) key
-  else throw("fnox key \"\(key)\" is malformed: uppercase letters, digits and underscores only, starting with a letter, 2 to 128 characters")
+// pklr looks up what a parameter constraint calls in the calling module: a
+// call through a module that amends this one fails with `unknown method` for a
+// helper function. So the 1Password functions take `String` and check their
+// arguments here, with a sentence that names the argument.
 
-const local function generatedFormatChecked(format: String): String =
-  if (List("hex16", "hex32", "base64-32", "alnum32").contains(format)) format
-  else throw("fnoxGenerated format \"\(format)\" is not one of hex16, hex32, base64-32 or alnum32")
-
+/// The one rule of a `join` separator that `Static` does not carry.
 const local function separatorChecked(separator: String): String =
-  if (separator.contains("__ruxel_secret_8d41.") || separator.contains("__ruxel_rt_8d41."))
-    throw("join separator \"\(separator)\" carries a secret or run-time value; the text between two joined secrets is static text only")
-  else if (separator.contains("\u{0}"))
-    throw("join separator contains NUL; use text without a NUL")
-  else if (separator.contains("\u{1f}") || separator.contains("\u{1e}"))
+  if (separator.contains("\u{1f}") || separator.contains("\u{1e}"))
     throw("join separator contains \\u{1f} or \\u{1e}, which the secret reference encoding reserves; use another character")
   else separator
 
+/// A 1Password vault, item, field or section label: any non-empty text but a
+/// `/`, which separates the parts of a reference, a newline, NUL, the
+/// reserved secret and run-time prefixes, and `\u{1e}`/`\u{1f}`, which the
+/// secret reference encoding reserves (see `SecretText`).
 const local function opLabelChecked(what: String, label: String): String =
   if (label.contains("__ruxel_secret_8d41.") || label.contains("__ruxel_rt_8d41."))
     throw("1Password \(what) \"\(label)\" carries a secret or run-time value; a selector is static text only")
@@ -433,7 +369,7 @@ const local function opLabelChecked(what: String, label: String): String =
 
 /// A field reaches `op item get --fields`, which parses `,` as a list
 /// separator, `=` as `label=`/`type=` selectors and `.` as the section
-/// separator, so a legal `OpLabel` like `API,key` or `API.Password` would
+/// separator, so a legal label like `API,key` or `API.Password` would
 /// fetch a different selector than the author named. The optional section
 /// and the field form that one selector; vault and item are separate
 /// arguments and carry no such rule.
@@ -453,6 +389,11 @@ const local function opSectionChecked(section: String): String =
     throw("1Password section \"\(section)\" may not contain a dot: `op item get --fields` reads a dot as the section separator, so it would fetch a different selector than the author named")
   else opLabelChecked("section", section)
 
+/// The parts of one `op://` reference: `op://<vault>/<item>/<field>`, or with
+/// a section, `op://<vault>/<item>/<section>/<field>`. A query (`?…`) names an
+/// attribute of a field, not a value, and has no parts. `split` drops the
+/// trailing empty piece, so a reference that ends with `/` would read as if it
+/// named one part less; it has no parts either.
 const local function referenceParts(reference: String): List<String> =
   if (reference.startsWith("op://") && !reference.contains("?")) (
     let (rest = reference.substring(5, reference.length))
@@ -479,7 +420,6 @@ const local function opReferenceLabelChecked(what: String, label: String): Strin
 const local function referenceChecked(reference: String): String =
   let (parts = referenceParts(reference))
   if (parts.length == 3 || parts.length == 4) referenceLabelsChecked(reference, parts)
-  else if (isOpReference(reference)) reference
   else throw("\"\(reference)\" is not an op:// reference: op://<vault>/<item>/<field>, or with a section op://<vault>/<item>/<section>/<field>, and no `?`")
 
 /// One length-prefixed string of the secret reference encoding: `f` for fnox
@@ -542,10 +482,9 @@ class File extends Step {
   /// secrets (`core.fnox(…)`, `core.onePassword(…)`, `SecretText.join`),
   /// which are resolved on the host, never on the controller.
   ///
-  /// The secret functions are reached through an import of Core, not
-  /// through the workflow's own module: under pklr, a call through
-  /// `module.fnox(…)` from inside a step duplicates every play in the
-  /// lowered configuration. Import Core as `core` and call `core.fnox(…)`.
+  /// Inside a step, call the secret functions through an import of Core
+  /// (`core.fnox(…)`) or through `module.`: official Pkl does not show
+  /// inherited members inside nested objects.
   content: String
   /// A file whose content holds a secret must be `0600` or narrower (no
   /// permission for group or other): a wider mode with secret content is
@@ -674,10 +613,9 @@ abstract class Action extends Step {
   /// capture. A secret value marks the step sensitive: it is redacted from
   /// output and never recorded.
   ///
-  /// The secret functions are reached through an import of Core, not
-  /// through the workflow's own module: under pklr, a call through
-  /// `module.fnox(…)` from inside a step duplicates every play in the
-  /// lowered configuration. Import Core as `core` and call `core.fnox(…)`.
+  /// Inside a step, call the secret functions through an import of Core
+  /// (`core.fnox(…)`) or through `module.`: official Pkl does not show
+  /// inherited members inside nested objects.
   ///
   /// No explicit `= new {}` default: pklr cannot amend a `Mapping` whose
   /// value type is a union with a `String` branch through an explicit
@@ -689,8 +627,8 @@ abstract class Action extends Step {
 /// read. All-digit names are refused, since both treat a numeric key as a
 /// UID, so such a name could select a different account. `Postgres.pkl`
 /// carries the same constraint under the same name — keep them in sync;
-/// pklr cannot share typealiases across modules, and would silently drop
-/// the constraints of a dotted alias.
+/// pklr would silently drop the constraints of a dotted alias in a
+/// parameter or return type.
 typealias BecomeUser = Static(matches(Regex("^[A-Za-z0-9_.][A-Za-z0-9_.-]*$")) && !matches(Regex("^[0-9]+$")))
 
 /// A change is reported unless the output contains this text. Set exactly

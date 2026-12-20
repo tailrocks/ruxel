@@ -1,4 +1,4 @@
-// expect-pklr: expected ChainName
+// expect-pklr: Type constraint `!isEmpty && length <= 28 && isAscii(this) && !startsWith("-") && !startsWith("!") && !hasWhitespace(this) && this != "DROP" && this != "ACCEPT" && this != "REJECT" && this != "LOG" && this != "RETURN" && this != "QUEUE"` violated.
 // expect-pkl: Type constraint
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Linux.pkl" as linux

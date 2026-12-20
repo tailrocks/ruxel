@@ -6,21 +6,21 @@ fn user_groups_and_volume_pvs_are_lists_or_expressions() -> Result {
         ("User", "name = \"fixture\"", "groups"),
         ("VolumeGroup", "vg = \"fixture\"", "pvs"),
     ] {
-        for value in [r#""one,two""#, "42", "Listing(\"one\", 2)"] {
+        for value in [r#""one,two""#, "42", "new Listing { \"one\"; 2 }"] {
             assert!(
                 evaluate(&format!("new R.{class} {{ {base}; {field} = {value} }}")).is_err(),
                 "{class} {value}"
             );
         }
         for value in [
-            r#"Listing("one", "two")"#,
+            r#"new Listing { "one"; "two" }"#,
             r#"new R.Ref { path { "vars"; "values" } }"#,
         ] {
             evaluate(&format!("new R.{class} {{ {base}; {field} = {value} }}"))?;
         }
     }
-    assert!(evaluate(r#"new R.VolumeGroup { vg = "fixture"; pvs = Listing() }"#).is_err());
-    evaluate(r#"new R.User { name = "fixture"; groups = Listing() }"#)?;
+    assert!(evaluate(r#"new R.VolumeGroup { vg = "fixture"; pvs = new Listing {} }"#).is_err());
+    evaluate(r#"new R.User { name = "fixture"; groups = new Listing {} }"#)?;
     Ok(())
 }
 

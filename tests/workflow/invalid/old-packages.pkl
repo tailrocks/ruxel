@@ -1,5 +1,5 @@
 // expect-pkl: Cannot find type `Packages` in module `Debian`.
-// expect-pklr: Cannot instantiate unresolved type `debian.Packages`.
+// expect-pklr: Cannot find type `Packages` in module `debian`.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Debian.pkl" as debian
 import "../inventory.pkl"

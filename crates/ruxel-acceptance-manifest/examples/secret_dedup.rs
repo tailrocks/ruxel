@@ -25,12 +25,12 @@ fn config(compare_with_fixture: bool) -> String {
     let alpha = if compare_with_fixture {
         format!("literal(\"{ALPHA}\")")
     } else {
-        "ref(new {\"vars\"; \"alpha\"})".to_owned()
+        "ref(new Listing {\"vars\"; \"alpha\"})".to_owned()
     };
     let beta = if compare_with_fixture {
         format!("literal(\"{BETA}\")")
     } else {
-        "ref(new {\"vars\"; \"beta\"})".to_owned()
+        "ref(new Listing {\"vars\"; \"beta\"})".to_owned()
     };
     format!(
         r#"

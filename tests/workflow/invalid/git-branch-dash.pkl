@@ -1,5 +1,5 @@
 // expect-pkl: BranchName
-// expect-pklr: expected BranchName
+// expect-pklr: Type constraint `matches(Regex("[A-Za-z0-9._/-]+")) && !contains("..") && !startsWith("/") && !startsWith("-") && !endsWith("/") && !contains("//") && this != "." && !startsWith("./") && !endsWith("/.") && !contains("/./") && !endsWith(".lock") && !this.split("/").toList().any((c) -> c.startsWith(".") || c.endsWith("."))` violated.
 // A branch never starts with a dash: the Git agent refuses every version
 // beginning with one as a flag-like positional, so such a checkout could
 // never run and the name is refused first.

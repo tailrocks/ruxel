@@ -23,10 +23,14 @@ fn parsed_module_inventory_covers_import_forms() -> Result<(), Box<dyn std::erro
         (r#"value = "import(\"fake.pkl\")""#, vec![]),
     ] {
         let tokens = pklr::lexer::lex(source)?;
-        let module = pklr::parser::parse_named(&tokens, source, "fixture.pkl")?;
+        pklr::parser::parse_named(&tokens, source, "fixture.pkl")?;
+        let references = pklr::parser::collect_imports(&tokens);
+        let globbed = expected.iter().any(|(_, glob)| *glob);
+        let expected: Vec<_> = expected.iter().map(|(uri, _)| *uri).collect();
+        assert_eq!(references, expected, "{source}");
         assert_eq!(
-            module.module_references().collect::<Vec<_>>(),
-            expected,
+            super::capabilities::has_glob_import(&tokens),
+            globbed,
             "{source}"
         );
     }

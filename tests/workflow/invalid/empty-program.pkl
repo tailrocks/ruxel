@@ -1,5 +1,5 @@
 // expect-pkl: !toList().first.isEmpty
-// expect-pklr: expected Arguments
+// expect-pklr: Type constraint `!isEmpty && !toList().first.isEmpty` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "../inventory.pkl"
 

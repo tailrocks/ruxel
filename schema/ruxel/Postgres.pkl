@@ -13,10 +13,15 @@ module Postgres
 
 import "modulepath:/ruxel/Core.pkl" as core
 
+/// pklr 7.0.1 loads only the members of an import that a type names, and
+/// does not count a parent class: without this, the step classes below lose
+/// `core.Step`.
+function stepParent(step: core.Step): core.Step = step
+
 // The `Static`, `StaticList`, `AbsolutePath` and `FilePath` typealiases
-// below are copied from Core.pkl; keep them in sync — pklr cannot share
-// typealiases across modules, and would silently drop the constraints of a
-// dotted alias such as `core.Static`. `Port`, `Name` and `Privileges` below
+// below are copied from Core.pkl; keep them in sync — pklr would silently
+// drop the constraints of a dotted alias such as `core.Static` in a
+// parameter or return type. `Port`, `Name` and `Privileges` below
 // are Postgres's own: `Core.pkl` has no counterpart for them.
 
 /// Text known before the run. Run-time values (`currentHost`,
@@ -30,10 +35,7 @@ import "modulepath:/ruxel/Core.pkl" as core
 /// No NUL either: no path, argument or name can hold one.
 typealias Static = String(!contains("__ruxel_rt_8d41.") && !contains("__ruxel_secret_8d41.") && !contains("\u{0}"))
 
-/// A list of `Static` texts. The constraint is on the whole list because
-/// pklr does not check the elements of a `Listing`, and properties of this
-/// type need an explicit `= new {}` default, which pklr does not supply for a
-/// constrained `Listing` typealias.
+/// A list of `Static` texts, constrained as a whole list.
 typealias StaticList = Listing<String>(!toList().any((a) -> a.contains("__ruxel_rt_8d41.") || a.contains("__ruxel_secret_8d41.") || a.contains("\u{0}")))
 
 /// An absolute path in normal form: no empty, `.` or `..` segments and no
@@ -50,8 +52,8 @@ typealias Port = Int(isBetween(1, 65535))
 /// An OS account the agent becomes to run the operation, such as
 /// `postgres` for peer authentication over the Unix-domain socket. The
 /// copy in `Core.pkl` (`BecomeUser`) and the engine's own carry the same
-/// constraint — keep them in sync; pklr cannot share typealiases across
-/// modules, and would silently drop the constraints of a dotted alias.
+/// constraint — keep them in sync; pklr would silently drop the constraints
+/// of a dotted alias in a parameter or return type.
 /// All-digit names are refused: `runuser` and `getent passwd` treat a
 /// numeric key as a UID, so such a name could select a different account.
 typealias BecomeUser = Static(matches(Regex("^[A-Za-z0-9_.][A-Za-z0-9_.-]*$")) && !matches(Regex("^[0-9]+$")))
@@ -282,9 +284,9 @@ class PgHbaFile extends core.Step {
   fixed group = "postgres"
 }
 
-/// The access methods `renderPgHba` accepts. pklr does not check a function
-/// parameter's type constraint, so the render checks the method itself, with
-/// this sentence.
+/// The access methods `renderPgHba` accepts. `PgHbaRule.method` is `Static`
+/// text, so the render checks it against this list, with a sentence that
+/// names every accepted method.
 const local validMethods = List("trust", "reject", "md5", "password", "scram-sha-256", "gss", "sspi", "ident", "peer", "pam", "ldap", "radius", "cert", "oauth")
 
 /// Whether the text would split a `pg_hba.conf` column or smuggle another
@@ -302,11 +304,10 @@ function longMemberProblem(_kind: String, _column: String): List<String> =
   if (long.isEmpty) List()
   else List("pg_hba \(_kind) \"\(_column)\" names \"\(long.first)\" (\(long.first.length) characters); PostgreSQL truncates identifiers past 63 bytes, so name it shorter")
 
-/// The problems of the rule the file carries, if any: its columns checked
-/// the way the type constraints cannot — pklr does not check the elements
-/// of the listing the caller passes, so the render checks every rule
-/// itself, with a sentence that names the rule. Pure, so the lowering can
-/// check a file built any other way with the same sentences.
+/// The problems of the rule the file carries, if any: the checks the types of
+/// `PgHbaRule` do not express, each with a sentence that names the rule.
+/// Pure, so the lowering can check a file built any other way with the same
+/// sentences.
 function ruleProblems(_rule: PgHbaRule): List<String> =
   let (longDb = longMemberProblem("database", _rule.database))
   let (longUser = if (isStatic(_rule.user)) longMemberProblem("user", staticText(_rule.user)) else List())

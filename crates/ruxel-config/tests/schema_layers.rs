@@ -4,8 +4,9 @@ use std::path::Path;
 
 /// Every layer module copies the Core typealiases (and the functions
 /// `HttpsUrl` needs) that its fields use, because pklr drops the constraints
-/// of a type reached through a dotted import such as `core.Static`. This
-/// pins each copy to Core's text, so none can drift.
+/// of a type reached through a dotted import such as `core.Static` on a
+/// parameter or return type. This pins each copy to Core's text, so none can
+/// drift.
 const POSTGRES_COPIES: &[&str] = &[
     "Static",
     "StaticList",

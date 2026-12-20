@@ -1,4 +1,4 @@
-// expect-pklr: expected Destination
+// expect-pklr: Type constraint `isDestination(this)` violated.
 // expect-pkl: Type constraint
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Linux.pkl" as linux

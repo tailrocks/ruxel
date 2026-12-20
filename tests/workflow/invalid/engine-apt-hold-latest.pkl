@@ -1,4 +1,4 @@
-// expect-pklr: property 'hold' expected Flag?(... ), got Boolean
+// expect-pklr: Type constraint `this != true || state != "latest"` violated.
 // expect-pkl: Type constraint `this != true || state != "latest"` violated.
 // A held package is never upgraded: the Engine surface refuses the pair
 // at admission, as the Debian lowering does — a configuration written

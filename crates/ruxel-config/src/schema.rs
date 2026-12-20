@@ -120,7 +120,7 @@ fn with_fingerprint(fingerprint: &str) -> Vec<(&'static str, String)> {
 }
 
 /// 128 unpredictable bits, so no file can anticipate this process's nonce.
-fn nonce() -> String {
+pub(crate) fn nonce() -> String {
     let mut seed = [0_u8; 16];
     let read = std::fs::File::open("/dev/urandom")
         .and_then(|mut random| std::io::Read::read_exact(&mut random, &mut seed));

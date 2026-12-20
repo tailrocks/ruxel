@@ -1,5 +1,5 @@
 // expect-pkl: Type constraint `matches(Regex(#"[a-z0-9][a-z0-9+.-]+(\*|:([a-z0-9][a-z0-9-]*))?"#))` violated.
-// expect-pklr: property 'package' expected PackageSelector, got String
+// expect-pklr: Type constraint `matches(Regex(#"[a-z0-9][a-z0-9+.-]+(\*|:([a-z0-9][a-z0-9-]*))?"#))` violated.
 // A `PackageSelector` names the packages a preference applies to: a name,
 // a name with an architecture or a trailing glob. It carries no version, so
 // the `=version` form of a package step is refused here.

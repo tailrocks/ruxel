@@ -44,7 +44,8 @@ recipe module has `extends "modulepath:/ruxel/Core.pkl"` and a class that
 ## Consequences
 
 - A layer module repeats the Core typealiases it uses, because pklr drops the
-  constraints of an alias reached through a dotted import.
+  constraints of an alias reached through a dotted import on a parameter or
+  return type.
   `crates/ruxel-config/tests/schema_layers.rs` pins each copy to the text in
   Core.
 - Changing a name is a change to every caller. The language is pre-1.0, so a

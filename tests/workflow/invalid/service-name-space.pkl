@@ -1,5 +1,5 @@
 // expect-pkl: x[0-9a-f]{2}
-// expect-pklr: expected ServiceName
+// expect-pklr: Type constraint `length <= 255 && matches(Regex(#"([A-Za-z0-9:_.@-]|\\x[0-9a-f]{2})+"#)) && (!contains(".") && length <= 247 || endsWith(".service") && length > 8) && !startsWith("@") && !endsWith("@") && !contains("@.service")` violated.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Systemd.pkl" as systemd
 import "../inventory.pkl"
