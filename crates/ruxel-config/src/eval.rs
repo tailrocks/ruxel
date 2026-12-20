@@ -23,11 +23,10 @@ pub struct EvalOptions {
     pub root_dir: Option<PathBuf>,
 }
 
-/// Stack size of the thread every evaluation runs on. pklr recurses natively:
-/// at a depth of 256 an unoptimized build needs about 16 MiB, an optimized
-/// build under 1 MiB. Callers' threads have less (2 MiB for tokio workers and
-/// test threads), so evaluation never runs on them. Only the pages the
-/// evaluation touches are committed.
+/// Stack size of the thread every evaluation runs on. Callers' threads have
+/// less (2 MiB for tokio workers and test threads), so evaluation never runs
+/// on them; pklr moves a deep evaluation to a larger stack of its own. Only
+/// the pages the evaluation touches are committed.
 const EVAL_STACK: usize = 64 * 1024 * 1024;
 
 /// Evaluate `path` with imports and `file:` resources confined to `files`,
@@ -61,9 +60,10 @@ static SERVED_ROOT: LazyLock<PathBuf> =
 
 /// The depth limit Ruxel applies to its evaluator.
 ///
-/// pklr counts every nested expression against this limit; its default of
-/// 32 does not fit the workflow language. 256 fits a chain of 16 commands
-/// that each react to the one before (see `EVAL_STACK`).
+/// pklr counts every nested expression against this limit, and its default
+/// does not fit the workflow language. 1024 fits a chain of 16 commands that
+/// each react to the one before; a runaway recursion still ends with pklr's
+/// depth error.
 pub(crate) const MAX_DEPTH: usize = 1024;
 
 /// Apply Ruxel's evaluation policy: only `file:` and `modulepath:` resources,

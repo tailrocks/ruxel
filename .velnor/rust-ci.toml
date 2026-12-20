@@ -28,7 +28,7 @@ registry = "sparse+https://crates-mirror.velnor-system.svc.cluster.local/index/"
 cainfo = "/opt/velnor/crates-mirror/ca-bundle.pem"
 
 # Cargo.lock pins pklr from a public git repository at a full commit
-# (donbeave/pklr, a jdx/pklr release plus one change). Declaring it lets the
+# (donbeave/pklr, a jdx/pklr release plus two changes). Declaring it lets the
 # base caches save and the pull-request deltas work.
 [public_sources]
 git = ["https://github.com/donbeave/pklr"]
