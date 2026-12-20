@@ -53,7 +53,7 @@
     },
     {
       "description": [
-        "Maintainers advance both pklr commits manually. The fork provides evaluator APIs the default build needs, and the optional upstream commit tracks capability fixes ahead of a release (#99)."
+        "Maintainers advance the pklr commit manually: it is a jdx/pklr release plus the changes that release still lacks."
       ],
       "matchManagers": [
         "cargo"
@@ -65,8 +65,7 @@
         "crates/ruxel-config/Cargo.toml"
       ],
       "matchPackageNames": [
-        "https://github.com/donbeave/pklr",
-        "https://github.com/jdx/pklr"
+        "https://github.com/donbeave/pklr"
       ],
       "versioning": "npm",
       "updatePinnedDependencies": false

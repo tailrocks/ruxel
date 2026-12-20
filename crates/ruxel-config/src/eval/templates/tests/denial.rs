@@ -1,29 +1,6 @@
 use super::*;
 
 #[test]
-fn provider_denial_survives_evaluator_fallbacks() {
-    struct Denied;
-    impl ModuleSource for Denied {
-        fn identity(&mut self, _: &Path) -> Result<PathBuf> {
-            Err(Error::Eval("synthetic denial".into()))
-        }
-        fn exists(&mut self, _: &Path) -> Result<bool> {
-            Err(Error::Eval("synthetic denial".into()))
-        }
-        fn read(&mut self, _: &Path) -> Result<String> {
-            Err(Error::Eval("synthetic denial".into()))
-        }
-    }
-    let mut evaluator = pklr::Evaluator::new();
-    evaluator.set_module_source(Denied);
-    let error = evaluator.eval_source_json_blocking(
-        "output { value = \"otherwise valid\" }",
-        Path::new("main.pkl"),
-    );
-    assert!(error.is_err());
-}
-
-#[test]
 fn missing_inheritance_is_an_error() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let fixture = Fixture::new()?;
     let root = TemplateRoot::open(&fixture.root())?;
@@ -64,32 +41,53 @@ fn symlinked_intermediate_inheritance_is_an_error()
     Ok(())
 }
 
+/// A refused read fails the evaluation even when Pkl code catches the error:
+/// during evaluation, and during rendering, where a converter runs.
+#[cfg(unix)]
 #[test]
-fn rendering_cannot_catch_and_hide_module_provider_denial() {
-    struct DenyReads;
-    impl ModuleSource for DenyReads {
-        fn identity(&mut self, path: &Path) -> Result<PathBuf> {
-            Ok(path.into())
-        }
-        fn exists(&mut self, _: &Path) -> Result<bool> {
-            Ok(true)
-        }
-        fn read(&mut self, _: &Path) -> Result<String> {
-            Err(Error::Eval("rendering-only denial".into()))
+fn pkl_cannot_catch_and_hide_a_refused_read() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    let fixture = Fixture::new()?;
+    std::fs::write(fixture.0.join("outside.pkl"), "value = \"outside\"")?;
+    std::os::unix::fs::symlink(fixture.0.join("outside.pkl"), fixture.root().join("link.pkl"))?;
+    let root = TemplateRoot::open(&fixture.root())?;
+    for read in [
+        r#"import("link.pkl").value"#,
+        r#"read("link.pkl").text"#,
+        r#"read("file:/etc/hosts").text"#,
+    ] {
+        for source in [
+            format!(
+                "import \"pkl:test\" as test\noutput {{ value = test.catchOrNull(() -> {read}) ?? \"fallback\" }}"
+            ),
+            format!(
+                "import \"pkl:test\" as test\noutput {{\n  value = \"visible\"\n  renderer = new JsonRenderer {{\n    converters {{ [String] = (s) -> test.catchOrNull(() -> {read}) ?? s }}\n  }}\n}}"
+            ),
+        ] {
+            fixture.write("main.pkl", &source)?;
+            let result = root.evaluate(Path::new("main.pkl"));
+            assert!(
+                result.as_ref().is_err_and(|error| error.to_string().contains("Refusing to read")),
+                "accepted {source}: {result:?}"
+            );
         }
     }
-    let source = r#"import "pkl:test" as test
-output {
-  value = "visible"
-  renderer = new JsonRenderer {
-    converters { [String] = (s) -> test.catchOrNull(() -> import("dependency.pkl").value) ?? s }
-  }
-}"#;
-    let mut evaluator = pklr::Evaluator::new();
-    evaluator.set_module_source(DenyReads);
-    assert!(evaluator.eval_source(source, Path::new("main.pkl")).is_ok());
-    let error = evaluator.eval_source_json_blocking(source, Path::new("main.pkl"));
-    assert!(error.is_err_and(|error| error.to_string().contains("rendering-only denial")));
+    Ok(())
+}
+
+/// The compiled-in modules sit beneath a virtual directory. No `file:` URI
+/// reaches it: its name is not known to Pkl code.
+#[test]
+fn served_modules_have_no_guessable_file_path() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    let fixture = Fixture::new()?;
+    let root = TemplateRoot::open(&fixture.root())?;
+    for uri in [
+        "file:/.ruxel-served/ruxel/engine/Engine.pkl",
+        "file:/ruxel/engine/Engine.pkl",
+    ] {
+        fixture.write("main.pkl", &format!("output {{ value = read(\"{uri}\").text }}"))?;
+        assert!(root.evaluate(Path::new("main.pkl")).is_err(), "read {uri}");
+    }
+    Ok(())
 }
 
 #[cfg(unix)]

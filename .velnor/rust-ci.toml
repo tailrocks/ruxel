@@ -27,12 +27,11 @@ runner = "ubuntu-26.04-scale-set"
 registry = "sparse+https://crates-mirror.velnor-system.svc.cluster.local/index/"
 cainfo = "/opt/velnor/crates-mirror/ca-bundle.pem"
 
-# Cargo.lock pins pklr from public git repositories at full commits: the
-# default dependency from jdx/pklr and ruxel-config's feature-gated upstream
-# path from donbeave/pklr (a fork of it). Declaring them lets the base caches
-# save and the pull-request deltas work.
+# Cargo.lock pins pklr from a public git repository at a full commit
+# (donbeave/pklr, a jdx/pklr release plus one change). Declaring it lets the
+# base caches save and the pull-request deltas work.
 [public_sources]
-git = ["https://github.com/donbeave/pklr", "https://github.com/jdx/pklr"]
+git = ["https://github.com/donbeave/pklr"]
 
 # The repository holds a single Cargo workspace rooted at `.`: every
 # crate (ruxel, the acceptance tools, control-flow assertions, the HTTP

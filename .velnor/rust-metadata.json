@@ -136,22 +136,9 @@
               "kind": "normal",
               "manifest": null,
               "features": [
-                "eval-core",
                 "native-io",
                 "miette-diagnostics"
               ]
-            },
-            {
-              "name": "pklr",
-              "kind": "normal",
-              "manifest": null,
-              "features": [
-                "eval-core",
-                "native-io",
-                "miette-diagnostics"
-              ],
-              "optional": true,
-              "rename": "pklr-upstream"
             },
             {
               "name": "rustix",
@@ -530,8 +517,7 @@
             }
           ],
           "features": [
-            "dual-evaluator",
-            "pklr-upstream-path"
+            "dual-evaluator"
           ]
         },
         {
@@ -1710,7 +1696,7 @@
     "crates/ruxel-acceptance-runtime/Cargo.toml": "26f2d86a775ab8a04cd52cf24833610530e3a5c5574b2f058a931c80f4ba62e5",
     "crates/ruxel-acceptance-xfs/Cargo.toml": "22d585e7fa64684c92b372e2bc5682904311b0d1bf3369d18c0926bab700d4e2",
     "crates/ruxel-agent/Cargo.toml": "76424627cc49cb4e34651123efd71e2c69a6f0ed46babf867965e6992595ebce",
-    "crates/ruxel-config/Cargo.toml": "6b041475c3efc318c5bfc6b54918eab6494a07c82de83d4beac6232ab59078ff",
+    "crates/ruxel-config/Cargo.toml": "1d429122c1d0e2e6fa82ffd670af4fb2e51d8cc8b7eddef4924f7e1d9b4a985a",
     "crates/ruxel-control-flow-assertions/Cargo.toml": "caa901f9a678baca12af5a45470f4746dda6713fb6a76a64da16cf83c7f968d3",
     "crates/ruxel-engine/Cargo.toml": "fa0b2dd056a3b1434b5dd81ea43540cd463f8ec95c317abf2fda4cb442d26fd8",
     "crates/ruxel-guard/Cargo.toml": "6860a7146b348234b2ff9edc9808e9fbecc0250e94b8af5821eaf37017526e71",

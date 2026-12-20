@@ -1,9 +1,9 @@
 use crate::ConfigError;
-pub(crate) use confined::{Confined, Resources, Root};
+use confined::{Confined, Denial, Resources, Root, Served};
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, LazyLock},
 };
 
 mod confined;
@@ -51,6 +51,12 @@ fn evaluate(
     })
 }
 
+/// The virtual module path directory of the compiled-in modules. Its name
+/// carries a fresh nonce, so no configuration can spell it in a `file:` URI
+/// and read the fingerprint the served modules carry.
+static SERVED_ROOT: LazyLock<PathBuf> =
+    LazyLock::new(|| PathBuf::from(format!("/.ruxel-served-{}", crate::schema::nonce())));
+
 /// The depth limit Ruxel applies to its evaluator.
 ///
 /// pklr counts every nested expression against this limit; its default of
@@ -58,57 +64,11 @@ fn evaluate(
 /// that each react to the one before (see `EVAL_STACK`).
 pub(crate) const MAX_DEPTH: usize = 256;
 
-/// The evaluation policy Ruxel applies to its evaluator.
-///
-/// The fork's evaluator and upstream's evaluator expose the same setters, so
-/// both paths apply the same policy through this trait. The feature-gated
-/// upstream path (see [`crate::upstream_pklr`]) therefore cannot drift away
-/// from the policy the corpus runs under.
-pub(crate) trait EvaluationPolicy {
-    /// The directory relative imports resolve against.
-    fn set_base_path(&mut self, path: &Path);
-    /// The URI prefixes resources may be read from.
-    fn set_allowed_resources(&mut self, resources: Vec<String>);
-    /// The environment variables the evaluation may read.
-    fn set_environment_variables(&mut self, variables: BTreeMap<String, String>);
-    /// The external properties the evaluation may read.
-    fn set_external_properties(&mut self, properties: BTreeMap<String, String>);
-    /// Whether the evaluation may use the network.
-    fn set_offline(&mut self, offline: bool);
-    /// The depth limit of the evaluation.
-    fn set_max_depth(&mut self, depth: usize);
-}
-
-impl EvaluationPolicy for pklr::Evaluator {
-    fn set_base_path(&mut self, path: &Path) {
-        pklr::Evaluator::set_base_path(self, path);
-    }
-
-    fn set_allowed_resources(&mut self, resources: Vec<String>) {
-        pklr::Evaluator::set_allowed_resources(self, resources);
-    }
-
-    fn set_environment_variables(&mut self, variables: BTreeMap<String, String>) {
-        pklr::Evaluator::set_environment_variables(self, variables);
-    }
-
-    fn set_external_properties(&mut self, properties: BTreeMap<String, String>) {
-        pklr::Evaluator::set_external_properties(self, properties);
-    }
-
-    fn set_offline(&mut self, offline: bool) {
-        pklr::Evaluator::set_offline(self, offline);
-    }
-
-    fn set_max_depth(&mut self, depth: usize) {
-        pklr::Evaluator::set_max_depth(self, depth);
-    }
-}
-
 /// Apply Ruxel's evaluation policy: only `file:` and `modulepath:` resources,
 /// no environment variable, no external property, no network, and the depth
 /// limit of the workflow language.
-pub(crate) fn apply_policy<E: EvaluationPolicy>(evaluator: &mut E, path: &Path) {
+fn apply_policy(evaluator: &mut pklr::Evaluator, path: &Path) {
+    evaluator.set_allowed_modules(vec!["file:".to_owned(), "modulepath:".to_owned()]);
     evaluator.set_allowed_resources(vec!["file:".to_owned(), "modulepath:".to_owned()]);
     evaluator.set_environment_variables(BTreeMap::new());
     evaluator.set_external_properties(BTreeMap::new());
@@ -119,27 +79,25 @@ pub(crate) fn apply_policy<E: EvaluationPolicy>(evaluator: &mut E, path: &Path) 
 
 /// The confined roots of an evaluation: the root directory, the module path
 /// directories, and the root module beneath them.
-pub(crate) struct ConfinedRoots {
+struct ConfinedRoots {
     /// The roots every read is confined to.
-    pub(crate) files: Arc<Confined>,
+    files: Arc<Confined>,
     /// The module path directories, in order.
-    pub(crate) module_path: Vec<PathBuf>,
+    module_path: Vec<PathBuf>,
     /// The root module's own path beneath the roots.
-    pub(crate) module: PathBuf,
+    module: PathBuf,
 }
 
 /// Open the root directory and the module path directories of an evaluation
 /// and confine them.
 ///
-/// This is the repository's real root opening: every directory is opened by
-/// descriptor without following a symlink, and the root module is resolved
-/// through those descriptors. The feature-gated upstream path uses it too,
-/// so the upstream lane opens the roots exactly as the corpus does.
+/// Every directory is opened by descriptor without following a symlink, and
+/// the root module is resolved through those descriptors.
 ///
 /// # Errors
 /// Returns an error when a root directory cannot be opened, or when the root
 /// module lies outside the roots.
-pub(crate) fn confined_roots(
+fn confined_roots(
     root: &Path,
     options: &EvalOptions,
 ) -> Result<ConfinedRoots, ConfigError> {
@@ -192,18 +150,17 @@ fn evaluate_here(
     files: Arc<Confined>,
     module_path: &[PathBuf],
 ) -> pklr::Result<serde_json::Value> {
-    let mut modules = templates::Modules::new(files.clone());
-    let source = pklr::ModuleSource::read(&mut modules, path)?;
-    let mut evaluator = pklr::Evaluator::with_capabilities(Resources(files));
+    let served = Served::new(SERVED_ROOT.clone(), crate::schema::modules());
+    let denial = Denial::default();
+    let mut directories = vec![served.root().to_path_buf()];
+    directories.extend_from_slice(module_path);
+    let mut evaluator =
+        pklr::Evaluator::with_capabilities(Resources::new(files, served, denial.clone()));
     apply_policy(&mut evaluator, path);
-    for (served, source) in crate::schema::modules() {
-        evaluator.add_module_path_source(served, source.as_str())?;
-    }
-    for directory in module_path {
-        evaluator.add_module_path_directory(directory);
-    }
-    evaluator.set_module_source(modules);
-    evaluator.eval_source_json_blocking(&source, path)
+    evaluator.set_module_path(directories);
+    let value = evaluator.eval_file_json_blocking(path);
+    denial.check()?;
+    value
 }
 
 /// Evaluate a module. Imports and `file:` resources must lie beneath

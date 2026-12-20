@@ -18,12 +18,11 @@ Evidence has three grades:
 
 ## Evaluator version and policy
 
-- The default build uses the `donbeave/pklr` fork, version 5.2.3, pinned by
-  revision in `crates/ruxel-config/Cargo.toml` and `Cargo.lock`. Upstream
-  `jdx/pklr` is an optional dependency behind the `pklr-upstream-path` feature.
-  Flipping to upstream does not compile yet: `src/upstream_pklr.rs` lists the
-  capability families upstream still lacks (module path sources, module sources
-  and source evaluation through custom capabilities).
+- Ruxel uses [jdx/pklr](https://github.com/jdx/pklr) v7.0.1 plus one change,
+  from `donbeave/pklr`, pinned by revision in `crates/ruxel-config/Cargo.toml`
+  and `Cargo.lock`. The change makes `Evaluator::eval_file_json_blocking`
+  public: without it, a host with its own `EvalCapabilities` cannot get the
+  JSON that `pkl eval -f json` renders.
 - The evaluator reads only `file:` and `modulepath:` resources. It receives no
   environment variables, no external properties and no network. `https:` and
   `package://` imports, `env:` reads and `import*` and `read*` globs are

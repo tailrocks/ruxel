@@ -1,4 +1,6 @@
 use super::*;
+use crate::eval::{Denial, Resources, Served};
+use pklr::EvalCapabilities;
 
 #[test]
 fn replacing_root_does_not_redirect_dependency_identity_existence_or_contents()
@@ -26,17 +28,21 @@ fn snapshots_are_consistent_within_evaluation_and_fresh_between_evaluations()
     let fixture = Fixture::new()?;
     fixture.write("dependency.pkl", "value = \"first\"")?;
     let root = TemplateRoot::open(&fixture.root())?;
-    let mut modules = Modules::new(Arc::new(Confined::new(vec![root.0.try_clone()?])));
+    let mut modules = Resources::new(
+        Arc::new(Confined::new(vec![root.0.try_clone()?])),
+        Served::new(PathBuf::from("/.served"), &[]),
+        Denial::default(),
+    );
     let dependency = root.0.path().join("dependency.pkl");
-    assert_eq!(modules.read(&dependency)?, "value = \"first\"");
+    assert_eq!(modules.read_to_string(&dependency)?, "value = \"first\"");
     fixture.write("dependency.pkl", "value = \"second\"")?;
     assert_eq!(
-        modules.read(&root.0.path().join("sub/../dependency.pkl"))?,
+        modules.read_to_string(&root.0.path().join("sub/../dependency.pkl"))?,
         "value = \"first\""
     );
     std::fs::remove_file(&dependency)?;
-    assert!(modules.exists(&dependency)?);
-    assert_eq!(modules.read(&dependency)?, "value = \"first\"");
+    assert!(modules.path_exists(&dependency)?);
+    assert_eq!(modules.read_to_string(&dependency)?, "value = \"first\"");
     fixture.write(
         "main.pkl",
         "import \"dependency.pkl\" as dep\noutput { value = dep.value }",
