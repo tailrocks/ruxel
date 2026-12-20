@@ -31,7 +31,7 @@ Evidence has three grades:
   refused, as are paths outside `--root-dir` and the `--module-path`
   directories. Source: `apply_policy` in `crates/ruxel-config/src/eval.rs` and
   the refusal list in `crates/ruxel-config/src/eval/templates/tests.rs`.
-- Evaluation runs on a thread with a 64 MiB stack and a depth limit of 256
+- Evaluation runs on a thread with a 64 MiB stack and a depth limit of 1024
   (`MAX_DEPTH`). A recursive recipe or a long chain of steps that react to each
   other can hit the limit.
 - The dual-evaluator tests evaluate the listed workflow examples with the

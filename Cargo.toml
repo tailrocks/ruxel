@@ -101,3 +101,8 @@ private_intra_doc_links = "deny"
 
 [profile.test.package."sha2:0.11.1"]
 opt-level = 3
+
+# The workflow suites evaluate hundreds of files; unoptimized pklr does not
+# finish them inside the test timeout.
+[profile.test.package.pklr]
+opt-level = 3

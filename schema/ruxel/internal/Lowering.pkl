@@ -6,7 +6,7 @@
 /// limitation behind it:
 ///
 /// - P3: expressions nest at most `max_depth` levels deep, 32 by default, and
-///   every `let`, `else if`, call and lambda counts. ruxel asks for 256.
+///   every `let`, `else if`, call and lambda counts. ruxel asks for 1024.
 /// - P5: `outer.` resolves wrongly inside a constraint, so engine objects are
 ///   built by constructor functions whose inputs are parameters.
 /// - P10: a nullable object property set at construction is still null in

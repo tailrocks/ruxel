@@ -1683,7 +1683,7 @@
     }
   },
   "manifests": {
-    "Cargo.toml": "2fa958d5bf2a3d2752b8865cf51482fbd68b10d7656d04490f0bc095252e8186",
+    "Cargo.toml": "bec72a0288949d252ea79bf3bb7ad03d39ba8e5882ed42e660da2df2fc131418",
     "crates/ruxel-acceptance-cache/Cargo.toml": "f563da366f98de3b6a9ce9b49745f3fcb89e26250bcad16c432a096924be4fc7",
     "crates/ruxel-acceptance-control/Cargo.toml": "9056fc983a922a4bb51a8f949a28080c7c7abfd2a1951664b11c831b5dc48bb3",
     "crates/ruxel-acceptance-copy/Cargo.toml": "6c25cdda44257f338833fa17df75ab5613ba7b35e0955eccbc2d77b6129874b5",
