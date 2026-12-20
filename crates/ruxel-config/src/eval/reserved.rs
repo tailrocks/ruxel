@@ -5,10 +5,15 @@
 use pklr::lexer::{StringPart, Token, TokenKind};
 use pklr::{Error, Result};
 
+/// Built-in constructors that a constraint calls and that no declaration in
+/// the checked object replaces: pklr resolves `List(…)` and `Regex(…)` before
+/// it looks at the scope (`reserved_names.rs` pins that). They are ordinary
+/// type names too, so they are not reserved.
+#[cfg(test)]
+const CONSTRUCTORS: &[&str] = &["List", "Regex"];
+
 const RESERVED: &[&str] = &[
     "IntSeq",
-    "List",
-    "Regex",
     "any",
     "contains",
     "endsWith",
@@ -50,8 +55,8 @@ const RESERVED: &[&str] = &[
 /// Refuse a module that declares a reserved name: after `function`, `name`
 /// followed by `=` or `:` (a property or a typed parameter, which can hold a
 /// lambda), `name` alone between `(` or `,` and `)`, `,` or `in` (an untyped
-/// parameter, or a `for` variable), or after `as` or `class`. A backtick name
-/// is the same identifier.
+/// parameter, or a `for` variable), before `->` (the parameter of an object
+/// body), or after `as` or `class`. A backtick name is the same identifier.
 pub(super) fn check(tokens: &[Token], module: &str) -> Result<()> {
     let tokens: Vec<&Token> = tokens
         .iter()
@@ -78,8 +83,11 @@ pub(super) fn check(tokens: &[Token], module: &str) -> Result<()> {
                     previous,
                     Some(TokenKind::KwFunction | TokenKind::KwAs | TokenKind::KwClass)
                 );
-                let declared =
-                    named || matches!(next, Some(TokenKind::Equals | TokenKind::Colon)) || bound;
+                let before_arrow = matches!(
+                    next,
+                    Some(TokenKind::Equals | TokenKind::Colon | TokenKind::Arrow)
+                );
+                let declared = named || before_arrow || bound;
                 if declared {
                     return Err(Error::Eval(format!(
                         "{module}:{}: `{name}` is a name the schema's constraints call, so a \
@@ -274,7 +282,9 @@ mod tests {
         }
         let missing: Vec<&String> = found
             .iter()
-            .filter(|name| !RESERVED.contains(&name.as_str()))
+            .filter(|name| {
+                !RESERVED.contains(&name.as_str()) && !CONSTRUCTORS.contains(&name.as_str())
+            })
             .collect();
         assert!(missing.is_empty(), "not reserved: {missing:?}");
         Ok(())
