@@ -29,7 +29,7 @@ fn parsed_module_inventory_covers_import_forms() -> Result<(), Box<dyn std::erro
         let expected: Vec<_> = expected.iter().map(|(uri, _)| *uri).collect();
         assert_eq!(references, expected, "{source}");
         assert_eq!(
-            super::confined::has_glob_import(&tokens),
+            super::capabilities::has_glob_import(&tokens),
             globbed,
             "{source}"
         );

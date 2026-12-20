@@ -1,11 +1,13 @@
 use crate::ConfigError;
-use confined::{Confined, Denial, Resources, Root, Served};
+use capabilities::{Denial, Resources, Served};
+use confined::{Confined, Root};
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
     sync::{Arc, LazyLock},
 };
 
+mod capabilities;
 mod confined;
 mod templates;
 pub use templates::TemplateRoot;
