@@ -276,6 +276,16 @@
               "requires_features": false
             },
             {
+              "name": "pklr_faults",
+              "kinds": [
+                "test"
+              ],
+              "tests": true,
+              "doctest": false,
+              "source": "crates/ruxel-config/tests/pklr_faults.rs",
+              "requires_features": false
+            },
+            {
               "name": "pklr_module_path_parent",
               "kinds": [
                 "test"
@@ -286,6 +296,16 @@
               "requires_features": false
             },
             {
+              "name": "pklr_unnamed_parent",
+              "kinds": [
+                "test"
+              ],
+              "tests": true,
+              "doctest": false,
+              "source": "crates/ruxel-config/tests/pklr_unnamed_parent.rs",
+              "requires_features": false
+            },
+            {
               "name": "render",
               "kinds": [
                 "test"
@@ -293,6 +313,16 @@
               "tests": true,
               "doctest": false,
               "source": "crates/ruxel-config/tests/render.rs",
+              "requires_features": false
+            },
+            {
+              "name": "reserved_names",
+              "kinds": [
+                "test"
+              ],
+              "tests": true,
+              "doctest": false,
+              "source": "crates/ruxel-config/tests/reserved_names.rs",
               "requires_features": false
             },
             {
@@ -313,6 +343,16 @@
               "tests": true,
               "doctest": false,
               "source": "crates/ruxel-config/tests/schema_layers.rs",
+              "requires_features": false
+            },
+            {
+              "name": "secret_arguments",
+              "kinds": [
+                "test"
+              ],
+              "tests": true,
+              "doctest": false,
+              "source": "crates/ruxel-config/tests/secret_arguments.rs",
               "requires_features": false
             },
             {
@@ -1704,5 +1744,5 @@
     "crates/ruxel-proto/Cargo.toml": "04471c19b824f6146033e56c216aad2c1002ce6b68db02a280512eaacfd6a5ff",
     "crates/ruxel/Cargo.toml": "958bcee539704880984357a6d2a5baccfa98c37f09f10fbc4e3fb0e6d4d57981"
   },
-  "layout": "cea57ba802cec368503244c236cb038f9d93aef18179111a281702e1a194b47c"
+  "layout": "1b358666b5e98b58893e5588664318d0bd05d281ee00d684940e404159f19ebb"
 }

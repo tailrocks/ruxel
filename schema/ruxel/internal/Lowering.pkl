@@ -5138,10 +5138,9 @@ const local parser = new SecretParser {}
 const malformed: String = "File content contains a malformed secret reference"
 
 /// Lowering re-validates everything it decodes: a forged `SecretText.parts`
-/// that fits the length-prefixed shape never passed a store function, and a
-/// workflow can replace a method that a parameter constraint calls. Neither
-/// smuggles an illegal key, format, reference, label or separator past the
-/// decode.
+/// that fits the length-prefixed shape never passed a store function. It
+/// does not smuggle an illegal key, format, reference, label or separator
+/// past the decode.
 const function fnoxKeyValidated(key: String): String =
   if (key.matches(Regex("[A-Z][A-Z0-9_]{1,127}"))) key
   else throw("fnox key \"\(key)\" is malformed: uppercase letters, digits and underscores only, starting with a letter, 2 to 128 characters")

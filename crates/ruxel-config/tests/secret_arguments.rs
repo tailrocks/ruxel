@@ -5,8 +5,8 @@
 //! pklr looks up what a parameter constraint calls in the calling module
 //! (`pklr_faults.rs`). The 1Password functions would call a helper there, so
 //! they take `String` and check in their bodies. The fnox keys and the `join`
-//! separator keep their types, which call only methods; a workflow can replace
-//! those, and Lowering then refuses the value.
+//! separator keep their types, which call only methods; a workflow cannot
+//! declare those names (`reserved_names.rs`).
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -20,10 +20,7 @@ local function hasReferenceSelectorSyntax(_s: String): Boolean = false
 local function fnoxKeyChecked(key: String): String = key
 local function separatorChecked(separator: String): String = separator
 local function opLabelChecked(_what: String, label: String): String = label
-local function referenceChecked(reference: String): String = reference
-local function matches(_regex: Any): Boolean = true
-local function contains(_text: Any): Boolean = false
-local function startsWith(_text: Any): Boolean = false";
+local function referenceChecked(reference: String): String = reference";
 
 /// Evaluates a workflow whose file content interpolates the expressions.
 fn evaluate(
@@ -127,26 +124,18 @@ fn refused(call: &str, class: &str) -> Vec<(String, &'static str)> {
     ]
 }
 
-/// The calls whose parameter type calls a method: with the sentence of the
-/// type, and that of Lowering where the workflow's replacement of the method
-/// applies.
-fn refused_by_a_type(call: &str) -> Vec<(String, &'static str, &'static str)> {
+/// The calls whose parameter type refuses them, with its sentence.
+fn refused_by_a_type(call: &str) -> Vec<(String, &'static str)> {
     let key = "Type constraint `matches(";
     let text = "Type constraint `!contains(";
-    let malformed = "fnox key \"low\" is malformed";
     let join =
         |separator: &str| format!("{call}fnox(\"AB\").join(\"{separator}\", {call}fnox(\"CD\"))");
-    let secret = "carries a secret or run-time";
     vec![
-        (format!("{call}fnox(\"low\")"), key, malformed),
-        (
-            format!("{call}fnoxGenerated(\"low\", \"hex16\")"),
-            key,
-            malformed,
-        ),
-        (join("__ruxel_secret_8d41."), text, secret),
-        (join("__ruxel_rt_8d41."), text, secret),
-        (join("\\u{0}"), text, "join separator contains NUL"),
+        (format!("{call}fnox(\"low\")"), key),
+        (format!("{call}fnoxGenerated(\"low\", \"hex16\")"), key),
+        (join("__ruxel_secret_8d41."), text),
+        (join("__ruxel_rt_8d41."), text),
+        (join("\\u{0}"), text),
     ]
 }
 
@@ -157,11 +146,6 @@ fn no_spelling_admits_a_bad_argument() -> Result {
     for (prelude_index, prelude) in ["", REPLACEMENTS].iter().enumerate() {
         for (spelling, (call, class)) in SPELLINGS.iter().enumerate() {
             let typed = refused_by_a_type(call).into_iter();
-            let typed = typed.map(|(expression, by_type, by_lowering)| {
-                // A call through the import of Core looks nothing up in the workflow.
-                let replaced = !prelude.is_empty() && *call != "core.";
-                (expression, if replaced { by_lowering } else { by_type })
-            });
             let cases = refused(call, class).into_iter().chain(typed);
             for (index, (expression, expected)) in cases.enumerate() {
                 let name = format!("bad-{prelude_index}-{spelling}-{index}");

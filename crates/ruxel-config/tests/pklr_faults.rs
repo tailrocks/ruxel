@@ -192,7 +192,8 @@ class Checked {
 ";
 
 /// On a property, a function written inside the amended object takes the place
-/// of a constraint's helper, and a module-level function that of a method.
+/// of a constraint's helper. ruxel refuses a module-level function that would
+/// take the place of a method (`reserved_names.rs`).
 #[test]
 fn a_property_constraint_can_be_replaced() -> Result {
     let helper = "local function isLabel(_s: String): Boolean = true";
@@ -207,7 +208,7 @@ fn a_property_constraint_can_be_replaced() -> Result {
             true,
         ),
         ("plain-method", "", "low = \"A\"".to_owned(), false),
-        ("module-method", method, "low = \"A\"".to_owned(), true),
+        ("module-method", method, "low = \"A\"".to_owned(), false),
     ] {
         let main =
             format!("import \"base.pkl\" as base\n{prelude}\nx = new base.Checked {{ {body} }}\n");

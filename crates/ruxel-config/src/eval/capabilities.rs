@@ -2,6 +2,7 @@
 //! through [`Confined`], and nothing else.
 
 use super::confined::{Confined, normalize, not_found, refused};
+use super::reserved;
 use pklr::lexer::{StringPart, Token, TokenKind};
 use pklr::{Error, EvalCapabilities, Result};
 use std::{
@@ -51,6 +52,15 @@ impl Served {
 
     fn get(&self, relative: &Path) -> Option<&'static str> {
         self.modules.get(relative).copied()
+    }
+
+    /// Whether `source` is, byte for byte, a served module or the exported
+    /// form of one, which differs in the fingerprint it carries.
+    fn is_copy(&self, source: &str) -> bool {
+        self.modules.values().any(|module| *module == source)
+            || crate::schema::exported_modules()
+                .iter()
+                .any(|(_, module)| module == source)
     }
 
     fn contains(&self, relative: &Path) -> bool {
@@ -128,7 +138,8 @@ impl Resources {
             .read(&identity)?
             .ok_or_else(|| not_found(&identity))?;
         let source = String::from_utf8(bytes).map_err(|_| not_utf8(&identity))?;
-        validate(&self.files, &source, &identity)?;
+        let copy = self.served.is_copy(&source);
+        validate(&self.files, &source, &identity, copy)?;
         self.sources.insert(identity, source.clone());
         Ok(source)
     }
@@ -157,13 +168,18 @@ impl Resources {
 }
 
 /// Refuse a module that imports, amends or extends anything but `pkl:`
-/// modules, `modulepath:` modules and local paths beneath the roots, or that
-/// searches with a glob or an ancestor (`...`) reference. The check covers
-/// every reference in the text, whether evaluation would reach it or not.
-fn validate(files: &Confined, source: &str, path: &Path) -> Result<()> {
+/// modules, `modulepath:` modules and local paths beneath the roots, that
+/// searches with a glob or an ancestor (`...`) reference, or that declares a
+/// [`reserved`] name. The check covers every reference and declaration in the
+/// text, whether evaluation would reach it or not. A `copy` of a served module
+/// declares the schema's own helpers, which replace nothing.
+fn validate(files: &Confined, source: &str, path: &Path, copy: bool) -> Result<()> {
     let name = path.display().to_string();
     let tokens = pklr::lexer::lex_named(source, &name)?;
     pklr::parser::parse_named(&tokens, source, &name)?;
+    if !copy {
+        reserved::check(&tokens, &name)?;
+    }
     let references = pklr::parser::collect_imports(&tokens);
     if has_glob_import(&tokens) || references.iter().any(|uri| uri.starts_with("...")) {
         return Err(Error::Eval(

@@ -9,6 +9,7 @@ use std::{
 
 mod capabilities;
 mod confined;
+mod reserved;
 mod templates;
 pub use templates::TemplateRoot;
 
