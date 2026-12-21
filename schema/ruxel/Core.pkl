@@ -321,8 +321,6 @@ function fnoxGenerated(key: FnoxKey, format: GeneratedFormat): SecretText =
 /// Pkl has no optional function parameters, so the optional part of the read
 /// is the last argument, an options object: `new OnePasswordOptions {}`
 /// reads a field outside any section, `new { section = "…" }` one inside.
-/// (A bare `new {}` works under official Pkl but not under pklr, where an
-/// argument written that way is a `Dynamic`, which has no `section`.)
 function onePassword(vault: String, item: String, field: String, options: OnePasswordOptions): SecretText =
   new SecretText {
     parts = "o" + sized(opLabelChecked("vault", vault)) + sized(opLabelChecked("item", item))
@@ -331,9 +329,8 @@ function onePassword(vault: String, item: String, field: String, options: OnePas
   }
 
 /// The optional half of a 1Password read: the section the field lives in.
-/// A plain `String?`, checked by `onePassword` itself: under pklr an argument
-/// written `new { section = "…" }` is a `Dynamic`, so a constraint on this
-/// property would never run for it.
+/// A plain `String?`, checked by `onePassword` itself, with a sentence that
+/// names the argument.
 class OnePasswordOptions {
   section: String? = null
 }
@@ -342,10 +339,9 @@ class OnePasswordOptions {
 function onePasswordReference(reference: String): SecretText =
   new SecretText { parts = "r" + sized(referenceChecked(reference)) }
 
-// pklr looks up what a parameter constraint calls in the calling module: a
-// call through a module that amends this one fails with `unknown method` for a
-// helper function. So the 1Password functions take `String` and check their
-// arguments here, with a sentence that names the argument.
+// The 1Password functions take `String` and check their arguments here, with a
+// sentence that names the argument, so no constraint of theirs calls a helper
+// that a workflow could declare.
 
 /// The one rule of a `join` separator that `Static` does not carry.
 const local function separatorChecked(separator: String): String =

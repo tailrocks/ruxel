@@ -27,19 +27,13 @@ classes of Core (`Recipe`, `Step`, `Host`, `File`, `Command`) are unqualified.
 Layer blocks come from imports with an alias. A workflow amends
 `modulepath:/ruxel/Workflow.pkl`.
 
-The recipe class extends `Recipe` directly. Do not write a recipe base class
-that extends an imported class and then extend that base class in a second
-module. The reason recorded in the authoring notes is that pklr loses the class
-identity of a class reached through a second level of extension. `main`
-does not hold a test that isolates this behavior, so treat it as a recorded
-rule, not a pinned one. The nearest pinned defect is in
-`crates/ruxel-config/tests/pklr_module_path_parent.rs`: pklr loses the parent
-class of every class in a module when one property type names a class of another
-module. See [Pkl authoring and pklr](pkl-authoring-and-pklr.md).
-
-The shape on `main` that works is the one in `tests/workflow/recipes/`: the
-recipe module has `extends "modulepath:/ruxel/Core.pkl"` and a class that
-`extends Recipe`.
+The recipe class extends `Recipe` directly. The shape on `main` is the one in
+`tests/workflow/recipes/`: the recipe module has
+`extends "modulepath:/ruxel/Core.pkl"` and a class that `extends Recipe`. The
+pinned pklr keeps the parent class of an imported class in the other shapes
+too (`crates/ruxel-config/tests/pklr_module_path_parent.rs`,
+`pklr_unnamed_parent.rs`), as official Pkl does. See
+[Pkl authoring and pklr](pkl-authoring-and-pklr.md).
 
 ## Consequences
 
