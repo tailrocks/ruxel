@@ -37,7 +37,7 @@ rustix.workspace = true
 # without a default refused, as Pkl refuses it, and checks that follow Pkl
 # (`docs/design/pkl-authoring-and-pklr.md`). Drop the fork once a jdx/pklr
 # release has all of them.
-pklr = { git = "https://github.com/donbeave/pklr", rev = "23f070450904fd60ee2395fe12dd15759b779829", version = "=7.0.1", default-features = false, features = ["native-io", "miette-diagnostics"] }
+pklr = { git = "https://github.com/donbeave/pklr", rev = "8fca3ebacb9228744d651dc1dd5bffb24cdcefb7", version = "=7.0.1", default-features = false, features = ["native-io", "miette-diagnostics"] }
 serde.workspace = true
 serde_json.workspace = true
 toml = "1.2.1"
