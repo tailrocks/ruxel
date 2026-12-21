@@ -1,7 +1,8 @@
-//! Faults of the pinned pklr that the rules page records
-//! (`docs/design/pkl-authoring-and-pklr.md`). Official Pkl 0.33.1 behaves
-//! otherwise in each. A test that pins a fault fails when pklr fixes it; then
-//! the rule can go.
+//! Where the pinned pklr checks as Pkl 0.33.1 does, and the one fault that is
+//! left (`docs/design/pkl-authoring-and-pklr.md`). Each reduced case here was
+//! run through the official `pkl eval -f json`, and a test asserts what it
+//! printed. The dotted-alias test pins a fault: it fails when pklr fixes it,
+//! and then the rule can go.
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -42,17 +43,17 @@ fromHidden = shown
 fromFunction = current()
 ";
 
-/// A `local` member keeps the value from before a module amendment. A
-/// `hidden` property and a `local` function see the amendment.
+/// A `local` member, a `hidden` property and a `local` function all read the
+/// value of an amendment, as in Pkl.
 #[test]
-fn a_local_member_reads_the_value_from_before_an_amendment() -> Result {
+fn a_local_member_reads_the_amended_value() -> Result {
     for verb in ["amends", "extends"] {
         let main = format!("{verb} \"base.pkl\"\nname = \"set\"\n");
         let module = value(
             &format!("local-{verb}"),
             &[("main.pkl", &main), ("base.pkl", READERS)],
         )?;
-        assert_eq!(module["fromLocal"], "default", "pklr fixed it: {module}");
+        assert_eq!(module["fromLocal"], "set", "{module}");
         assert_eq!(module["fromHidden"], "set", "{module}");
         assert_eq!(module["fromFunction"], "set", "{module}");
     }
@@ -64,52 +65,73 @@ number: Int(this <= 10) = 0
 numbers: Listing<Int(this <= 10)> = new {}
 ";
 
-/// An amending module that overrides an inherited module property is not
-/// checked against its type or constraint. A `Listing` is still checked.
+/// An amending module that overrides an inherited module property is checked
+/// against its type and its constraint, as a `Listing` is.
 #[test]
-fn an_overridden_module_property_is_not_checked() -> Result {
-    for (name, set) in [("constraint", "20"), ("type", "\"text\"")] {
-        let main = format!("amends \"base.pkl\"\nnumber = {set}\n");
-        let module = eval(name, &[("main.pkl", &main), ("base.pkl", TYPED)])?;
-        assert!(module.is_ok(), "pklr fixed it: {module:?}");
-    }
-    for (name, set) in [
-        ("amended", "numbers { 20 }"),
-        ("assigned", "numbers = new { 20 }"),
+fn an_overridden_module_property_is_checked() -> Result {
+    for (name, set, message) in [
+        (
+            "constraint",
+            "number = 20",
+            "Type constraint `this <= 10` violated.",
+        ),
+        (
+            "type",
+            "number = \"text\"",
+            "Expected value of type `Int`, but got type `String`.",
+        ),
+        (
+            "amended",
+            "numbers { 20 }",
+            "Type constraint `this <= 10` violated.",
+        ),
+        (
+            "assigned",
+            "numbers = new { 20 }",
+            "Type constraint `this <= 10` violated.",
+        ),
     ] {
         let main = format!("amends \"base.pkl\"\n{set}\n");
         let error = refusal(name, &[("main.pkl", &main), ("base.pkl", TYPED)])?;
-        assert!(error.contains("this <= 10"), "{name}: {error}");
+        assert!(error.contains(message), "{name}: {error}");
     }
     Ok(())
 }
 
 /// `Workflow.name` is the served module property with a constraint that a
-/// workflow overrides, so the lowering checks it again.
+/// workflow overrides, and the override is checked against it.
 #[test]
-fn an_empty_workflow_name_is_refused_by_the_lowering() -> Result {
+fn an_empty_workflow_name_is_refused_by_its_constraint() -> Result {
     let main = "amends \"modulepath:/ruxel/Workflow.pkl\"\nname = \"\"\nstages {}\n";
     let error = refusal("workflow-name", &[("main.pkl", main)])?;
-    assert!(error.contains("The workflow needs a name"), "{error}");
+    assert!(
+        error.contains("Type constraint `length > 0` violated."),
+        "{error}"
+    );
     Ok(())
 }
 
-/// `new {}` as a function argument is a `Dynamic`, not the parameter's type.
+/// `new {}` as a function argument takes the parameter's type, and its
+/// constraints are checked.
 #[test]
-fn a_new_object_as_an_argument_is_dynamic() -> Result {
+fn a_new_object_as_an_argument_takes_the_parameter_type() -> Result {
     let length = "function length(items: Listing<String>): Int = items.length\n";
     let bare = format!("{length}x = length(new {{}})\n");
-    let error = refusal("bare-listing", &[("main.pkl", &bare)])?;
-    assert!(error.contains("but got type `Dynamic`"), "{error}");
+    assert_eq!(value("bare-listing", &[("main.pkl", &bare)])?["x"], 0);
     let named = format!("{length}x = length(new Listing {{}})\n");
     assert_eq!(value("named-listing", &[("main.pkl", &named)])?["x"], 0);
-    // A class parameter takes the `Dynamic`, whose properties no type checks.
     let class = "class Options { section: String(!isEmpty)? = null }
 function section(options: Options): String = options.section ?? \"none\"
-x = section(new { section = \"\" })
 ";
-    let module = value("dynamic-class", &[("main.pkl", class)])?;
-    assert_eq!(module["x"], "", "pklr fixed it: {module}");
+    let empty = format!("{class}x = section(new {{ section = \"\" }})\n");
+    let error = refusal("class-empty", &[("main.pkl", &empty)])?;
+    assert!(
+        error.contains("Type constraint `!isEmpty` violated."),
+        "{error}"
+    );
+    let set = format!("{class}x = section(new {{ section = \"a\" }})\ny = section(new {{}})\n");
+    let module = value("class-set", &[("main.pkl", &set)])?;
+    assert_eq!((&module["x"], &module["y"]), (&"a".into(), &"none".into()));
     Ok(())
 }
 
@@ -120,29 +142,41 @@ function label(text: Label): String = text
 ";
 
 /// The function a parameter constraint calls is looked up in the module that
-/// extends or amends the declaring one, when the call goes through it.
+/// declares it, however the call goes: through a module that extends or
+/// amends the declaring one, through the bare name, or through an import. A
+/// function of the same name in the caller does not take its place.
 #[test]
-fn a_constraint_helper_is_resolved_in_the_calling_module() -> Result {
+fn a_constraint_helper_is_resolved_where_it_is_declared() -> Result {
     let call = |main: &str, name: &str| eval(name, &[("main.pkl", main), ("base.pkl", HELPER)]);
-    for (verb, caller) in [("extends", "module.label"), ("extends", "label")] {
-        let main = format!("{verb} \"base.pkl\"\nx = {caller}(\"Zed\")\n");
-        let error = call(&main, "helper-missing")?
+    for (name, caller) in [("module", "module.label"), ("bare", "label")] {
+        let main = format!("extends \"base.pkl\"\nx = {caller}(\"Zed\")\ny = {caller}(\"a\")\n");
+        let error = call(&main, &format!("helper-{name}-refused"))?
             .err()
-            .ok_or("pklr fixed it")?;
-        assert!(error.contains("unknown method 'isLabel'"), "{error}");
+            .ok_or("evaluated")?;
+        assert!(
+            error.contains("Type constraint `isLabel(this)` violated."),
+            "{error}"
+        );
+        let main = format!("extends \"base.pkl\"\nx = {caller}(\"Zed\")\n");
+        let result = serde_json::from_str::<serde_json::Value>(&call(&main, name)??)?;
+        assert_eq!(result["x"], "Zed", "{name}: {result}");
     }
     let shadowed = "amends \"base.pkl\"
 local function isLabel(_s: String): Boolean = true
 local taken = label(\"a\")
 output { value = taken }
 ";
-    let module = value(
+    let error = refusal(
         "helper-shadowed",
         &[("main.pkl", shadowed), ("base.pkl", HELPER)],
     )?;
-    assert_eq!(module, "a", "pklr fixed it: {module}");
+    assert!(
+        error.contains("Type constraint `isLabel(this)` violated."),
+        "{error}"
+    );
     let imported = "import \"base.pkl\" as base\nx = base.label(\"Zed\")\n";
-    call(imported, "helper-imported")??;
+    let result = serde_json::from_str::<serde_json::Value>(&call(imported, "helper-imported")??)?;
+    assert_eq!(result["x"], "Zed", "{result}");
     Ok(())
 }
 
@@ -191,40 +225,65 @@ class Checked {
 }
 ";
 
-/// On a property, a function written inside the amended object takes the place
-/// of a constraint's helper. ruxel refuses a module-level function that would
-/// take the place of a method (`reserved_names.rs`).
+/// On a property, no function written in the caller, the module or the
+/// amended object takes the place of a constraint's helper or method. A
+/// module-level function named like a method is refused by ruxel before the
+/// constraint runs (`reserved_names.rs`), and Pkl refuses the value as well.
 #[test]
-fn a_property_constraint_can_be_replaced() -> Result {
+fn a_property_constraint_cannot_be_replaced() -> Result {
     let helper = "local function isLabel(_s: String): Boolean = true";
     let method = "local function matches(_regex: Any): Boolean = true";
-    for (name, prelude, body, admitted) in [
-        ("plain-helper", "", "label = \"a\"".to_owned(), false),
-        ("module-helper", helper, "label = \"a\"".to_owned(), false),
+    let helper_violated = "Type constraint `isLabel(this)` violated.";
+    let method_violated = "Type constraint `matches(Regex(\"[a-z]+\"))` violated.";
+    for (name, prelude, body, message) in [
+        (
+            "plain-helper",
+            "",
+            "label = \"a\"".to_owned(),
+            helper_violated,
+        ),
+        (
+            "module-helper",
+            helper,
+            "label = \"a\"".to_owned(),
+            helper_violated,
+        ),
         (
             "object-helper",
             "",
             format!("{helper}; label = \"a\""),
-            true,
+            helper_violated,
         ),
-        ("plain-method", "", "low = \"A\"".to_owned(), false),
-        ("module-method", method, "low = \"A\"".to_owned(), false),
+        (
+            "plain-method",
+            "",
+            "low = \"A\"".to_owned(),
+            method_violated,
+        ),
+        (
+            "module-method",
+            method,
+            "low = \"A\"".to_owned(),
+            "choose another name",
+        ),
     ] {
         let main =
             format!("import \"base.pkl\" as base\n{prelude}\nx = new base.Checked {{ {body} }}\n");
-        let result = eval(name, &[("main.pkl", &main), ("base.pkl", CHECKED)])?;
-        assert_eq!(result.is_ok(), admitted, "{name}: {result:?}");
+        let error = refusal(name, &[("main.pkl", &main), ("base.pkl", CHECKED)])?;
+        assert!(error.contains(message), "{name}: {error}");
     }
     Ok(())
 }
 
 /// A `for` generator that writes an entry makes it readable by its bare name,
-/// so a function written under a computed key replaces the method a
+/// so a function written under a computed key could replace the method a
 /// constraint calls. `src/eval/reserved.rs` cannot see a key built at run
-/// time; the old pklr did not expose such entries. When pklr fixes this, the
-/// first two cases are refused and the rule can go.
+/// time, but the constraint is checked where it is declared, so the entry
+/// takes no place. Pkl refuses the value in all three cases. Each reduced
+/// case reads `holder` from the object, since Pkl cannot render the function
+/// entry itself.
 #[test]
-fn a_generated_entry_can_replace_a_constraint_method() -> Result {
+fn a_generated_entry_cannot_replace_a_constraint_method() -> Result {
     let base = "module base
 typealias Pattern = String(matches(Regex(\"a+\")))
 class Holder {
@@ -243,10 +302,13 @@ class Holder {
         ("none", ""),
     ] {
         let main = format!(
-            "import \"base.pkl\"\nx = new Dynamic {{\n  {generator}\n  holder = new base.Holder {{ pattern = \"zzz\" }}\n}}\n"
+            "import \"base.pkl\"\nx = new Dynamic {{\n  {generator}\n  holder = new base.Holder {{ pattern = \"zzz\" }}\n}}.holder\n"
         );
-        let result = eval(name, &[("main.pkl", &main), ("base.pkl", base)])?;
-        assert_eq!(result.is_ok(), name != "none", "{name}: {result:?}");
+        let error = refusal(name, &[("main.pkl", &main), ("base.pkl", base)])?;
+        assert!(
+            error.contains("Type constraint `matches(Regex(\"a+\"))` violated."),
+            "{name}: {error}"
+        );
     }
     Ok(())
 }

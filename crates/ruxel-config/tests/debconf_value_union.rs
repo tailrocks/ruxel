@@ -1,11 +1,10 @@
 //! The debconf answer union of `Debian.pkl` is closed and checked: a
 //! static answer, a secret answer, and nothing else.
 //!
-//! The union is `OneLine|SecretAnswer`, not `Static|core.SecretText`: the
-//! second would name a class of another module in a property type, and
-//! pklr then loses the parent class of every class of the module the
-//! module path serves (see `pklr_module_path_parent.rs`). Official Pkl
-//! 0.33.0 checks both spellings the same way.
+//! The union is `OneLine|SecretAnswer`, a class of the module itself, not
+//! `Static|core.SecretText` (see `pklr_module_path_parent.rs`, where both
+//! keep the parent classes). Official Pkl 0.33.1 checks both spellings the
+//! same way.
 
 fn evaluate(source: &str) -> Result<serde_json::Value, String> {
     let directory = std::env::temp_dir().join(format!(

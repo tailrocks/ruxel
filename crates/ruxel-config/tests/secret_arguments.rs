@@ -2,11 +2,10 @@
 //! call them: an import of Core (`core.`), the workflow's own module
 //! (`module.`) and the bare name.
 //!
-//! pklr looks up what a parameter constraint calls in the calling module
-//! (`pklr_faults.rs`). The 1Password functions would call a helper there, so
-//! they take `String` and check in their bodies. The fnox keys and the `join`
-//! separator keep their types, which call only methods; a workflow cannot
-//! declare those names (`reserved_names.rs`).
+//! The 1Password functions take `String` and check in their bodies, so no
+//! constraint of theirs calls a helper that a workflow could declare. The
+//! fnox keys and the `join` separator keep their types, which call only
+//! methods; a workflow cannot declare those names (`reserved_names.rs`).
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
 

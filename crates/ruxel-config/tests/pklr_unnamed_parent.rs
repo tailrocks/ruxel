@@ -1,16 +1,13 @@
-//! The pklr defect behind `stepParent` in the layer modules: of an imported
-//! module, pklr loads only the members that a type of the importing module
-//! names, and a parent class does not count. A module with
-//! `class Holder extends core.Base` that names another member of `core` and
-//! never names `core.Base` in a type gets a `Holder` without its parent.
-//! Official Pkl keeps it.
+//! Of an imported module, pklr used to load only the members that a type of
+//! the importing module names, and a parent class did not count. A module
+//! with `class Holder extends core.Base` that names another member of `core`
+//! and never names `core.Base` in a type got a `Holder` without its parent.
+//! Official Pkl 0.33.1 keeps it, and so does pklr now.
 //!
-//! A user's recipe hits it when it imports Core and writes
-//! `extends core.Recipe`. The documented form,
-//! `extends "modulepath:/ruxel/Core.pkl"`, does not.
-//!
-//! The defect tests fail when pklr fixes it; then every `stepParent` and the
-//! row in `docs/design/pkl-authoring-and-pklr.md` can go.
+//! A user's recipe that imports Core and writes `extends core.Recipe` lowers,
+//! as does the documented form, `extends "modulepath:/ruxel/Core.pkl"`. The
+//! layer modules still declare `stepParent`, which names the parent in a
+//! type, and the tests for it pin that it works too.
 
 use std::path::{Path, PathBuf};
 
@@ -104,10 +101,10 @@ fn lower(name: &str, recipe: &str) -> Result<std::result::Result<(), String>> {
 }
 
 #[test]
-fn a_parent_that_no_type_names_is_dropped() -> Result {
+fn a_parent_that_no_type_names_is_kept() -> Result {
     let files = [("core.pkl", CORE), ("lib.pkl", HOLDER), ("main.pkl", REPRO)];
-    let directory = scratch("defect", &files)?;
-    assert!(!is_base(&directory)?, "the defect is gone: pklr fixed it");
+    let directory = scratch("unnamed", &files)?;
+    assert!(is_base(&directory)?, "the parent class is gone");
     std::fs::remove_dir_all(&directory)?;
     Ok(())
 }
@@ -120,21 +117,15 @@ fn a_type_that_names_the_parent_keeps_it() -> Result {
         ("lib.pkl", &holder),
         ("main.pkl", REPRO),
     ];
-    let directory = scratch("workaround", &files)?;
+    let directory = scratch("named", &files)?;
     assert!(is_base(&directory)?, "the parent class is gone");
     std::fs::remove_dir_all(&directory)?;
     Ok(())
 }
 
 #[test]
-fn a_recipe_that_imports_core_loses_its_parent() -> Result {
-    let error = lower("recipe-import", RECIPE)?
-        .err()
-        .ok_or("the defect is gone: pklr fixed it")?;
-    assert!(
-        error.contains("Expected value of type `Core#Step`"),
-        "{error}"
-    );
+fn a_recipe_that_imports_core_keeps_its_parent() -> Result {
+    lower("recipe-import", RECIPE)??;
     Ok(())
 }
 

@@ -36,7 +36,7 @@ rustix.workspace = true
 # evaluator with its own `EvalCapabilities`), and `new` on a union type alias
 # without a default refused, as Pkl refuses it. Drop the fork once a jdx/pklr
 # release has both.
-pklr = { git = "https://github.com/donbeave/pklr", rev = "f52c5c0e0806b2c55ae653f631086388e6403a23", version = "=7.0.1", default-features = false, features = ["native-io", "miette-diagnostics"] }
+pklr = { git = "https://github.com/donbeave/pklr", rev = "2bf030c499e89e12a134f214bd7d9b3cd0d853aa", version = "=7.0.1", default-features = false, features = ["native-io", "miette-diagnostics"] }
 serde.workspace = true
 serde_json.workspace = true
 toml = "1.2.1"

@@ -1,8 +1,7 @@
-//! The pklr defect that shapes `Debian.pkl`: a module the module path
-//! serves loses the parent class of its own classes when one of its
-//! property types names a class of another module.
+//! A module the module path serves keeps the parent class of its own classes
+//! when one of its property types names a class of another module.
 //!
-//! The repro is two files and a root module:
+//! pklr used to lose it. The repro is two files and a root module:
 //!
 //! - `core.pkl` (in the module path) holds an `open class Base` and a
 //!   `class SecretText`.
@@ -11,21 +10,13 @@
 //!   `value: String|core.SecretText`.
 //! - the root module imports both and asks `step is core.Base`.
 //!
-//! pklr answers `false`: `Holder` no longer extends `Base` — it loses the
-//! members it inherits, and every class of `lib.pkl` loses its parent the
-//! same way. Official Pkl 0.33.0 evaluates the same three files and
-//! answers `true`.
+//! Official Pkl 0.33.1 evaluates the three files and answers `true`, and
+//! so does pklr now.
 //!
-//! This is why `Debian.pkl` cannot spell its debconf answer union
-//! `Static|core.SecretText`: the step classes of that module would stop
-//! being `core.Step`s, and the lowering would refuse every workflow that
-//! uses them. The union names `Debian.SecretAnswer`, a class of the module
-//! itself, and the secret reaches it through `Debian.secretAnswer`, whose
-//! *parameter* names the secret class — a function parameter does not
-//! trigger the defect.
-//!
-//! The first test pins the defect: when pklr fixes it, that test fails and
-//! the workaround in `Debian.pkl` can go. The second pins the workaround.
+//! `Debian.pkl` and `Postgres.pkl` still spell their secret answer unions with
+//! a class of their own module (`SecretAnswer`), and the secret reaches it
+//! through a function whose parameter names the secret class. The second test
+//! pins that spelling.
 
 use std::path::{Path, PathBuf};
 
@@ -40,7 +31,7 @@ class SecretText {
 }
 ";
 
-const LIB_WITH_THE_DEFECT: &str = "module lib
+const LIB_WITH_THE_FOREIGN_CLASS: &str = "module lib
 
 import \"modulepath:/core.pkl\" as core
 
@@ -50,7 +41,7 @@ class Holder extends core.Base {
 }
 ";
 
-const LIB_WITH_THE_WORKAROUND: &str = "module lib
+const LIB_WITH_A_LOCAL_CLASS: &str = "module lib
 
 import \"modulepath:/core.pkl\" as core
 
@@ -102,19 +93,18 @@ fn scratch(name: &str) -> PathBuf {
 }
 
 #[test]
-fn a_property_type_that_names_a_class_of_another_module_breaks_the_parents() -> Result<(), String> {
-    let directory = scratch("defect");
-    repro(&directory, LIB_WITH_THE_DEFECT)?;
-    // pklr loses the parent class. Official Pkl 0.33.0 answers `true` here.
-    assert!(!is_base(&directory)?, "the defect is gone: pklr fixed it");
+fn a_property_type_that_names_a_class_of_another_module_keeps_the_parents() -> Result<(), String> {
+    let directory = scratch("foreign");
+    repro(&directory, LIB_WITH_THE_FOREIGN_CLASS)?;
+    assert!(is_base(&directory)?, "the parent class is gone");
     drop(std::fs::remove_dir_all(&directory));
     Ok(())
 }
 
 #[test]
 fn a_union_of_local_classes_keeps_the_parents() -> Result<(), String> {
-    let directory = scratch("workaround");
-    repro(&directory, LIB_WITH_THE_WORKAROUND)?;
+    let directory = scratch("local");
+    repro(&directory, LIB_WITH_A_LOCAL_CLASS)?;
     assert!(is_base(&directory)?, "the parent class is gone");
     drop(std::fs::remove_dir_all(&directory));
     Ok(())
