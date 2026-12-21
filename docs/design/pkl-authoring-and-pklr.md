@@ -92,6 +92,8 @@ opposite.
 | 22 | A cyclic constraint (`local d = v * 2` with `v: Int(d > 5)`): Pkl overflows the stack. This is the last row of the rules above. | Accepts |
 | 23 | `extends` with a body override on a constrained class type (`x: Foo(a > 0)`, `x { a = 2 }`) fails with ``expected value of type `Foo`, but got `Dynamic` ``. | Refuses |
 | 24 | A generic alias with an untyped `new` (`x: Box<T> = new { 1 }`). | Refuses |
+| 27 | A member of an imported module that reads itself (`x = new Listing { k; x[0] + 1 }`, a `Mapping`, a body member) keeps its own elements when the amender changes what it reads: `(lib) { k = 5 }.x` is `[5, 2]`, Pkl gives `[5, 6]`. The member read through the plain import fails with `Cannot find property`. | Differs, refuses |
+| 28 | A chain of imported modules that amend one another, where a member reads a `local` that reads a member declared later, or has a constrained type, or is read through `this`, `module` or a method, is evaluated again at each level (16 levels take 20 s or more, Pkl is instant). | Slow |
 
 Gap 12, a `package://` import over HTTPS, panics in pklr's `http` feature.
 Ruxel does not build that feature and refuses package imports on purpose, so
