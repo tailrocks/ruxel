@@ -1,7 +1,7 @@
 //! Where the pinned pklr checks as Pkl 0.33.1 does, and the one fault that is
 //! left (`docs/design/pkl-authoring-and-pklr.md`). Each reduced case here was
 //! run through the official `pkl eval -f json`, and a test asserts what it
-//! printed. The dotted-alias test pins a fault: it fails when pklr fixes it,
+//! printed. The dotted-listing test pins a fault: it fails when pklr fixes it,
 //! and then the rule can go.
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -181,10 +181,12 @@ output { value = taken }
 }
 
 /// A constrained alias reached through a dotted import is checked on a
-/// property, and dropped on a parameter and a return type. A constrained
-/// `Listing` alias reached so refuses its `= new {}` default.
+/// property, a parameter and a return type, as Pkl does. A constrained
+/// `Listing` alias reached so still refuses its `= new {}` default, which
+/// Pkl accepts as an empty listing: this part pins a fault of the fork (gap
+/// 14), and the test fails when the fork fixes it.
 #[test]
-fn a_dotted_alias_is_dropped_on_parameters_and_returns() -> Result {
+fn a_dotted_listing_alias_refuses_its_new_default() -> Result {
     let types = "typealias Low = String(matches(Regex(\"[a-z]+\")))
 typealias Lows = Listing<String>(length < 9)
 ";
@@ -193,11 +195,11 @@ typealias Lows = Listing<String>(length < 9)
         eval(name, &[("main.pkl", &main), ("types.pkl", types)])
     };
     let property = call("dotted-property", "x: types.Low = \"A\"")?;
-    assert!(property.is_err(), "a property accepts anything again");
+    assert!(property.is_err(), "a property is checked");
     let listing = "class C { v: types.Lows = new {} }\nx = new C {}";
     let error = call("dotted-listing", listing)?
         .err()
-        .ok_or("pklr fixed it")?;
+        .ok_or("the fork fixed it")?;
     assert!(error.contains("but got type `Dynamic`"), "{error}");
     for (name, body) in [
         (
@@ -209,8 +211,11 @@ typealias Lows = Listing<String>(length < 9)
             "function f(s: String): types.Low = s\nx = f(\"A\")",
         ),
     ] {
-        let result = call(name, body)?;
-        assert!(result.is_ok(), "pklr fixed it: {result:?}");
+        let error = call(name, body)?.err().ok_or("admitted")?;
+        assert!(
+            error.contains("Type constraint `matches(Regex(\"[a-z]+\"))` violated"),
+            "{name}: {error}"
+        );
     }
     Ok(())
 }
