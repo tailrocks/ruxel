@@ -65,14 +65,16 @@ fn copies_of_the_language_modules_are_refused() -> Result {
     }
     // Stages and hosts built from a copy of a layer module around served steps.
     let copied = "import \"export/ruxel/Core.pkl\" as copied\nimport \"modulepath:/ruxel/Core.pkl\" as core\nimport \"modulepath:/ruxel/Linux.pkl\" as linux\n";
-    for (name, stages) in [
+    for (name, stages, refused_type) in [
         (
             "copied-stage.pkl",
             "stages { new copied.Stage { title = \"t\"; hosts { new core.Host { name = \"web\"; address = \"192.0.2.1\" } }; steps { new linux.Timezone { name = \"UTC\" } } } }",
+            "Core#Stage",
         ),
         (
             "copied-host.pkl",
             "stages { new core.Stage { title = \"t\"; hosts { new copied.Host { name = \"web\"; address = \"192.0.2.1\" } }; steps { new linux.Timezone { name = \"UTC\" } } } }",
+            "Core#Host",
         ),
     ] {
         let root = scratch.join(name);
@@ -87,9 +89,12 @@ fn copies_of_the_language_modules_are_refused() -> Result {
             .ok_or_else(|| format!("{name}: admitted"))?
             .to_string();
         // The served type refuses the copy's value during evaluation, as Pkl
-        // does, before admission walks the classes.
+        // does, before admission walks the classes: the copied stage where
+        // the workflow lists stages, the copied host where a stage lists hosts.
         assert!(
-            error.contains("Expected value of type `Core#Host`, but got type `Core#Host`"),
+            error.contains(&format!(
+                "Expected value of type `{refused_type}`, but got type `{refused_type}`"
+            )),
             "{name}: {error}"
         );
     }
