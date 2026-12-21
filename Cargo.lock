@@ -1176,7 +1176,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "pklr"
 version = "7.0.1"
-source = "git+https://github.com/donbeave/pklr?rev=f94e9b04f1442c41b268bd6ce59102fc05ef43e4#f94e9b04f1442c41b268bd6ce59102fc05ef43e4"
+source = "git+https://github.com/donbeave/pklr?rev=849c20f1fca44b8f7b67f3b7797ff0f1765d9372#849c20f1fca44b8f7b67f3b7797ff0f1765d9372"
 dependencies = [
  "fancy-regex",
  "indexmap",
