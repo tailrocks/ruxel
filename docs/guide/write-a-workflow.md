@@ -32,13 +32,13 @@ extends "modulepath:/ruxel/Core.pkl"
 
 web1: Host = new Host { name = "web-1"; address = "192.0.2.11" }
 web2: Host = new Host { name = "web-2"; address = "192.0.2.12" }
-database: Host = new Host { name = "database"; address = "192.0.2.21"; port = 2222 }
+database: Host = new Host { name = "database"; address = "192.0.2.21" }
 
 web: Listing<Host> = new { web1; web2 }
 all: Listing<Host> = new { ...web; database }
 ```
 
-A group of servers is a `Listing<Host>`.
+A group of servers is a `Listing<Host>`. When a server uses another SSH port, add `port = 2222` to its `Host`.
 
 ## Add stages and steps
 
@@ -54,6 +54,8 @@ The next stage starts when the stage has finished on all its hosts.
       new debian.AptPackages { names { "curl"; "git"; "htop" } }
 ```
 
+`AptPackageIndex` downloads the package lists. Put it before the first package step, because a new server often has no lists.
+
 For one host, write `hosts { inventory.database }`.
 
 ## Repeat a step
@@ -61,7 +63,7 @@ For one host, write `hosts { inventory.database }`.
 Use a Pkl `for` generator. Pkl builds the list before Ruxel connects.
 
 ```pkl
-      for (network in List("10.0.0.0/8", "172.16.0.0/12")) {
+      for (network in List("198.51.100.0/24", "203.0.113.0/24")) {
         new linux.IptablesRule { chain = "OUTPUT"; destination = network; outInterface = "eth0"; jump = "DROP" }
       }
 ```

@@ -1,5 +1,6 @@
 amends "modulepath:/ruxel/Workflow.pkl"
 
+import "modulepath:/ruxel/Debian.pkl" as debian
 import "modulepath:/ruxel/Linux.pkl" as linux
 import "inventory.pkl"
 
@@ -10,6 +11,8 @@ stages {
     title = "A checkout at one commit"
     hosts = inventory.web
     steps {
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "git"; "ca-certificates" } }
       new linux.GitCheckout {
         repository = "https://github.com/tailrocks/ruxel.git"
         path = "/opt/ruxel"

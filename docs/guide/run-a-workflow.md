@@ -39,7 +39,11 @@ Nothing keeps running on the server after the run.
    ruxel check web.pkl --output human
    ```
 
-2. Read the steps that report a change. Run `diff` to see the text.
+2. Read the steps that report a change. To see the text, run `diff`. Each result is JSON, and [jq](https://jqlang.org/) prints its text with line breaks:
+
+   ```sh
+   ruxel diff web.pkl | jq -r '.result.diff? // empty'
+   ```
 
 3. Run `apply`:
 
@@ -65,7 +69,7 @@ Know these limits of `check` and `diff`:
 
 ## Read the result
 
-`--output human` prints text for people. Without it, Ruxel prints one JSON object on each line.
+Ruxel prints one JSON object on each line. `--output human` puts the host and the kind of event before each object.
 `--log-file FILE` also writes the JSON lines to a new file that only you can read. Ruxel refuses a file that exists.
 
 In a script, read the exit code:
@@ -75,7 +79,7 @@ In a script, read the exit code:
 | 0 | The run succeeded. |
 | 1 | Ruxel itself failed. |
 | 2 | The command line is wrong. |
-| 3 | The run succeeded and there are changes. Only with `--detailed-exitcode`. |
+| 3 | The run succeeded and there are changes. Only with `--detailed-exitcode`. After `plan`, it means that operations are selected. |
 | 4 | The workflow has a mistake. |
 | 7 | At least one host could not be reached, or Ruxel refused the connection. |
 | 8 | At least one step failed. |
@@ -83,6 +87,17 @@ In a script, read the exit code:
 `ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It always returns 3 for a workflow with a secret in a file.
 
 After a step with a secret, the output hides the names of hosts and steps, also in later runs. [Secrets in output and state](../secret-provenance.md#durable-agent-state) explains why.
+
+## Find out why a connection failed
+
+When a host cannot be reached, Ruxel prints `[censored]` as its name and `sensitive execution failed` as the reason, and it hides the details of the other hosts of this run too.
+Look for the reason by hand:
+
+1. Run `ssh -o BatchMode=yes root@192.0.2.11 true`. It must end without a question and without an error. This finds a wrong address, an unknown host key, and a key that needs a passphrase.
+2. Run `ssh -G root@192.0.2.11 | grep -E '^(hostname|proxy)'`. The host name must be an IP address, and there must be no proxy.
+3. Run `sftp root@192.0.2.11` to see that the server accepts file transfers.
+4. Check that `--agent` or `RUXEL_AGENT_BIN` names an agent for the architecture of the server.
+5. Select one host with `--hosts` and run `check` again.
 
 ## Handle a failure
 
@@ -102,7 +117,11 @@ If Ruxel prints `configuration evaluation failed`, run `ruxel config dump FILE` 
 ## Skip work that is already done
 
 The agent stores the results of some steps on the server in `/var/lib/ruxel`. On the next run it looks at the file, package, or service and skips the step when nothing has changed.
-`--no-cache` runs every step in full.
+`--no-cache` runs every step in full. After a step with a secret, or when a host of the run cannot be reached, Ruxel also runs every step in full.
+
+## Remove Ruxel from a server
+
+Delete `/var/lib/ruxel` while no run is active. It holds the agent, the stored results, and the mark that hides the output. What your workflows set up stays as it is.
 
 ## Try it without a server
 

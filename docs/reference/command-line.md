@@ -33,7 +33,7 @@
 | `--accept-new-host-key` | off | Accepts the key of a server that is not in the file. |
 | `--output json` or `--output human` | `json` | Format of the output. |
 | `--log-file FILE` | none | Writes JSON lines to a new private file. |
-| `--detailed-exitcode` | off | Returns 3 when there are changes. |
+| `--detailed-exitcode` | off | Returns 3 when there are changes. With `plan`, returns 3 when any operation is selected. |
 | `--no-cache` | off | Runs every step in full. |
 | `--synthetic-secrets` | off | Uses invented secrets in `apply`. For tests of Ruxel. |
 | `--local` | off | Runs the agent on this machine. Requires `--state-dir`. |

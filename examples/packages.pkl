@@ -12,7 +12,8 @@ stages {
     steps {
       new debian.AptPackageIndex {}
       new debian.AptPackages { names { "curl"; "git"; "htop" } }
-      new debian.AptPackages { title = "Keep PostgreSQL at its version"; names { "postgresql" }; hold = true }
+      // A held package keeps its version. AptSystemUpgrade then refuses to run on this server.
+      new debian.AptPackages { title = "Keep Docker at its version"; names { "docker.io" }; hold = true }
     }
   }
 }

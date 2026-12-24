@@ -19,6 +19,7 @@ stages {
     title = "Volume and filesystem"
     hosts { inventory.database }
     steps {
+      new debian.AptPackageIndex {}
       new debian.AptPackages { names { "lvm2"; "xfsprogs" } }
       new storage.VolumeGroup { vg = "data"; devices { "/dev/disk/by-id/example-disk-1"; "/dev/disk/by-id/example-disk-2" } }
       new storage.LogicalVolume { vg = "data"; lv = "files" }

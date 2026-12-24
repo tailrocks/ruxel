@@ -1,7 +1,7 @@
 # Support
 
 This page states for each step what `check` does, whether `diff` shows text, and how the step is tested.
-A test makes sure that every step is listed. People keep the other columns true.
+A test makes sure that every step is listed. The other columns were written from the code and its tests, and no test compares them.
 
 ## What the tests prove
 
@@ -22,15 +22,15 @@ Try a workflow on a machine that you can delete before you use it.
 
 - Ruxel does not check which distribution a server has. On a system without `apt`, a package step fails because a program is missing.
 - The repository has a portable agent for x86-64. An agent for ARM is not tested.
-- One run uses one agent file, so all servers of a run must have the same architecture.
-- Every server needs an SSH server with SFTP, and the programs `sha256sum`, `chmod`, and `rm`.
+- One run uses one agent file, so all servers of a run must have the same architecture. For two architectures, run twice with `--hosts` and `--agent`.
+- Every server needs an SSH server with SFTP and the usual GNU programs, such as `sha256sum`, `stat`, `mkdir`, and `chmod`.
 
 ## Rules for all steps
 
 - `check` and `diff` look at the server as it is. They do not see what an earlier step would create, with a few exceptions such as a new group for a new user.
 - `diff` prints the complete old and new text of a file. The old text can hold a secret that was on the server before.
 - When you delete a step from a workflow, Ruxel does not undo it on the server.
-- After a step with a secret, the agent marks the server. From then on the output hides the names and results of later steps, also in later runs. [Durable agent state](../secret-provenance.md#durable-agent-state) explains the mark.
+- After a step with a secret, the agent marks the server. From then on the output hides the names and results of later steps, and the agent skips no step because of a stored result. Both hold for later runs too. [Durable agent state](../secret-provenance.md#durable-agent-state) explains the mark.
 
 ## Any Linux
 
@@ -46,7 +46,7 @@ Try a workflow on a machine that you can delete before you use it.
 | [`Command`](steps.md#command) | Does not run the program. Reports a change, except when `creates` exists, when no step in `onChangeOf` changes, or with `changes = "never"`. | no | program, agent | Runs on every `apply` without `creates` or `onChangeOf`. |
 | [`Script`](steps.md#script) | As `Command`. | no | program, agent | Needs Bash. |
 | [`Capture`](steps.md#capture) | Runs the script. | no | agent | Nothing prevents a script that changes the server. |
-| [`FetchedScript`](steps.md#fetchedscript) | Reports a change when the file is missing. Does not run the script. | no | stand-in | Needs `curl` or `wget`. Runs on every `apply` without `creates` or `onChangeOf`. |
+| [`FetchedScript`](steps.md#fetchedscript) | As `Command` for the script. Reports the download as a change when the file is missing. | no | stand-in | Needs `curl` or `wget`. Runs on every `apply` without `creates` or `onChangeOf`. |
 | [`Notice`](steps.md#notice) | Exact. | no | agent | Never reports a change. |
 | [`linux.Timezone`](steps.md#linuxtimezone) | Exact. | no | files, stand-in | Needs `timedatectl`. |
 | [`linux.Sysctl`](steps.md#linuxsysctl) | Exact. Compares the file and the running kernel. | no | files | Refuses a parameter that another file overrides at boot. |
@@ -62,7 +62,7 @@ Try a workflow on a machine that you can delete before you use it.
 |---|---|---|---|---|
 | [`debian.AptPackageIndex`](steps.md#debianaptpackageindex) | Does not download the lists. | no | none of its own | Never reports a change. |
 | [`debian.AptPackages`](steps.md#debianaptpackages) | Uses the package lists on the server, which can be old. | no | stand-in | Does not accept virtual packages. Never removes a package. |
-| [`debian.AptSystemUpgrade`](steps.md#debianaptsystemupgrade) | Simulates the upgrade with the lists on the server. | no | stand-in | Fails when any package is held. |
+| [`debian.AptSystemUpgrade`](steps.md#debianaptsystemupgrade) | Simulates the upgrade with the lists on the server, which can be old. | no | stand-in | Fails when any package is held. |
 | [`debian.AptPreference`](steps.md#debianaptpreference) | Exact. | yes | copy | Writes only its own file. |
 | [`debian.DebconfEntry`](steps.md#debiandebconfentry) | Exact when `debconf-get-selections` is installed. Otherwise, and for a secret, it reports a change every time. | no | stand-in | Set the answer before the step that installs the package. |
 | [`debian.AptRepository`](steps.md#debianaptrepository) | Exact for the files. | yes | copy | Does not download the package lists. |
@@ -78,7 +78,7 @@ Try a workflow on a machine that you can delete before you use it.
 
 | Step | `check` | Text in `diff` | Tests | Know before you use it |
 |---|---|---|---|---|
-| [`storage.VolumeGroup`](steps.md#storagevolumegroup) | Exact. The disks must exist. | no | stand-in | Adds a listed disk that is missing from an existing group. |
+| [`storage.VolumeGroup`](steps.md#storagevolumegroup) | Needs the LVM programs. For a new group, it does not look at the disks, so a wrong path fails only in `apply`. | no | stand-in | Adds a listed disk that is missing from an existing group. |
 | [`storage.LogicalVolume`](steps.md#storagelogicalvolume) | The volume group must exist. | no | stand-in | Grows the volume when its group has free space. |
 | [`storage.Filesystem`](steps.md#storagefilesystem) | Exact. The device must exist. | no | files, program | With `resizefs`, an XFS filesystem that exists must be mounted. |
 | [`storage.Mount`](steps.md#storagemount) | Exact. | no | stand-in | Has no way to unmount or to remove the entry. |
