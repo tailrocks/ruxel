@@ -200,6 +200,12 @@ fn local_connection_and_shutdown_failures_are_distinct_from_task_failures() -> R
             assert_eq!(recaps[0]["unreachable"], 1);
         }
         if missing {
+            assert!(
+                events
+                    .iter()
+                    .any(|event| event.get("recap").is_some() && event["host"] == "[censored]"),
+                "{events:?}"
+            );
             let event = events
                 .iter()
                 .find(|event| event["event"] == "unreachable")

@@ -87,7 +87,7 @@ impl TestConnection {
     }
 }
 
-fn execution() -> Result<Execution> {
+pub(super) fn execution() -> Result<Execution> {
     Ok(Execution {
         connection_failures: 0,
         conservative_sensitive: Arc::new(std::sync::atomic::AtomicBool::new(false)),
