@@ -32,7 +32,7 @@ A `File` compares content, mode, and owner. `AptPackages` asks the package datab
 A program has no state that Ruxel can see. You say with `creates`, `onChangeOf`, and `changes` when it runs and what it reports.
 
 After a successful step, the agent can store the result together with facts about the thing, such as the hash of a file or the version of a package. On the next run it checks these facts and skips the step when all of them hold.
-It stores nothing for a step that receives a secret. After the first such step, it skips no step on that server any more.
+It stores nothing for a step that receives a secret. After the first such step, it skips no step on that server any more, and the same holds for every other server that runs a later step of this run.
 [Idempotency and verification](design/idempotency-and-verification.md) has the exact rules.
 
 ## What makes it fast
