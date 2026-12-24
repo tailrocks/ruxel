@@ -29,7 +29,7 @@ Nothing keeps running on the server after the run.
 | Command | Connects | Changes the server | Shows |
 |---|---|---|---|
 | `plan` | No | No | How many operations are selected. Names of hosts and tasks are hidden. |
-| `check` | Yes | No, except its own files in `/var/lib/ruxel` | Which steps would change something. |
+| `check` | Yes | No, except its own files in `/var/lib/ruxel` and what a `Capture` script does | Which steps would change something. |
 | `diff` | Yes | As `check` | The same, and the old and new text for steps that write text. |
 | `apply` | Yes | Yes | What changed. |
 
@@ -58,7 +58,7 @@ Nothing keeps running on the server after the run.
 
 Know these limits of `check` and `diff`:
 
-- They run each `Capture`, because later steps need its output.
+- They run the script of each `Capture`, as `apply` does, because later steps need its output. Ruxel cannot prevent a script that changes the server, so read the captures of a workflow before you run `check` on it.
 - They do not run a `Command` or a `Script`. A step without `creates` and `onChangeOf` is reported as a change.
 - They do not read secrets, so a file with a secret is reported as a change every time.
 - They cannot see the effect of an earlier step. When a package is not installed, its service does not exist yet.
