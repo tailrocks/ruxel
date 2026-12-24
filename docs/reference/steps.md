@@ -7,6 +7,7 @@ This page lists every class of the workflow language with its fields. A test com
 - "Empty" means a list or a mapping without entries.
 
 A name such as `linux.User` assumes the import `import "modulepath:/ruxel/Linux.pkl" as linux`. Classes without a prefix need no import in a workflow.
+Your own recipes extend the class `Recipe`, which has no fields of its own. [Reuse steps](../guide/write-a-workflow.md#reuse-steps) shows one.
 [Support](support.md) states for each step what `check` and `diff` do, and how it is tested. [Write a workflow](../guide/write-a-workflow.md) has examples.
 
 ## Hosts and stages
@@ -21,7 +22,7 @@ A server.
 | `address` | required | IPv4 or IPv6 address. A DNS name is refused. |
 | `sshHost` | none | Name for the `ssh` command when it is not `address`, such as an alias from your SSH configuration. It must resolve to an IP address there. |
 | `user` | `"root"` | Login account. |
-| `port` | `22` | SSH port. |
+| `port` | `22` | SSH port, 1 to 65535. |
 
 ### `Stage`
 

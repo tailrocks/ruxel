@@ -1,6 +1,6 @@
 # Command line
 
-`FILE` is a workflow. `ruxel COMMAND --help` prints the options of a command.
+`FILE` is a workflow. `ruxel COMMAND --help` prints the options of a command. `ruxel --version` prints the version.
 
 ## Commands
 
