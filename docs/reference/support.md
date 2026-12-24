@@ -64,7 +64,7 @@ Try a workflow on a machine that you can delete before you use it.
 | [`debian.AptPackages`](steps.md#debianaptpackages) | Uses the package lists on the server, which can be old. Fails when the server has none. | no | stand-in | Does not accept virtual packages. Never removes a package. |
 | [`debian.AptSystemUpgrade`](steps.md#debianaptsystemupgrade) | Simulates the upgrade with the lists on the server, which can be old. | no | stand-in | Fails when any package is held. |
 | [`debian.AptPreference`](steps.md#debianaptpreference) | Exact. | yes | copy | Writes only its own file. |
-| [`debian.DebconfEntry`](steps.md#debiandebconfentry) | Exact when `debconf-get-selections` is installed. Otherwise, and for a secret, it reports a change in almost every case. | no | stand-in | Set the answer before the step that installs the package. |
+| [`debian.DebconfEntry`](steps.md#debiandebconfentry) | Exact when `debconf-get-selections` is installed. Otherwise it always reports a change. For a secret, it reports a change in almost every case. | no | stand-in | Set the answer before the step that installs the package. |
 | [`debian.AptRepository`](steps.md#debianaptrepository) | Exact for the files. | yes | copy | Does not download the package lists. |
 
 ## Systems with systemd

@@ -45,7 +45,7 @@ The commands use [`examples/files.pkl`](../../examples/files.pkl). Put the addre
 
    ```sh
    ruxel diff examples/files.pkl --log-file diff.jsonl
-   jq -r 'select(.result.diff) | "\(.host): \(.task)", .result.diff | gsub("[^\\P{C}\\n\\t]"; "?")' diff.jsonl
+   jq -r 'select(.result.diff | strings) | "\(.host): \(.task)", .result.diff | gsub("[^\\P{C}\\n\\t]"; "?")' diff.jsonl
    ```
 
    Ruxel refuses a log file that exists, so delete `diff.jsonl` before you repeat the command.
