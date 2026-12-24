@@ -375,7 +375,7 @@ A systemd service.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `name` | required | Name without `.service`. |
+| `name` | required | Name of the service, with or without `.service`. |
 | `enabled` | `true` | Starts at boot. |
 | `running` | `true` | Runs now. `false` stops it. |
 | `restartOnChangeOf` | empty | Restarts the service at the end of the stage when one of these earlier steps changed something. |
