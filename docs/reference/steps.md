@@ -226,13 +226,15 @@ A Linux account.
 |---|---|---|
 | `user` | required | Account name. |
 | `shell` | none | Login shell. It must exist on the server. |
-| `home` | none | Home directory. |
+| `home` | none | Home directory. A new account gets one, also without this field. |
 | `group` | none | Primary group. |
-| `groups` | none | Other groups. Without it, Ruxel leaves the groups alone. An empty list removes the account from all of them. |
+| `groups` | none | All other groups, written as `groups = new Listing { "adm" }`. The account leaves every group that is not in the list. Without the field, Ruxel leaves the groups alone. |
 | `uid` | none | Numeric ID, 1 to 60000. |
 | `system` | `false` | Makes a new account a system account. |
 | `state` | `"present"` | `"present"` or `"absent"`. |
 | `removeHome` | `false` | Removes the home directory together with the account. |
+
+The step sets no password and no SSH key.
 
 To remove an account, give its `uid`, which must be 1000 or more. `root` cannot be removed.
 

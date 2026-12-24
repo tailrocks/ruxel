@@ -1,0 +1,27 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "inventory.pkl"
+
+name = "per-server"
+
+local class Site {
+  host: Host
+  role: String
+}
+
+local sites = new Listing<Site> {
+  new { host = inventory.web1; role = "primary" }
+  new { host = inventory.web2; role = "secondary" }
+}
+
+stages {
+  for (site in sites) {
+    new Stage {
+      title = "Role of \(site.host.name)"
+      hosts { site.host }
+      steps {
+        new File { path = "/etc/example-role"; content = "\(site.role)\n" }
+      }
+    }
+  }
+}

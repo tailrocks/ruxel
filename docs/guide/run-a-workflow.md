@@ -39,11 +39,14 @@ Nothing keeps running on the server after the run.
    ruxel check web.pkl --output human
    ```
 
-2. Read the steps that report a change. To see the text, run `diff`. Each result is JSON, and [jq](https://jqlang.org/) prints its text with line breaks:
+2. Read the steps that report a change. To see the text, run `diff`. Each result is JSON, and [jq](https://jqlang.org/) prints the server, the step, and the text with line breaks:
 
    ```sh
-   ruxel diff web.pkl | jq -r '.result.diff? // empty'
+   ruxel diff web.pkl --log-file diff.jsonl
+   jq -r 'select(.result.diff) | "\(.host): \(.task)", .result.diff' diff.jsonl
    ```
+
+   Ruxel refuses a log file that exists, so delete `diff.jsonl` before you repeat the command.
 
 3. Run `apply`:
 
@@ -64,12 +67,24 @@ Know these limits of `check` and `diff`:
 ## Select hosts and steps
 
 - `--hosts web-1,web-2` runs only on these hosts.
-- `--tags config` runs only the steps with this tag. Set it with `tags { "config" }` on a step or a recipe.
+- `--tags config` runs only the steps with this tag. Set it with `tags { "config" }` on a step or a recipe. It does not run the steps that the tagged step needs. When no step has the tag, the run does nothing and succeeds.
 - `--jobs 4` works on at most 4 hosts at a time. The default is 8.
 
 ## Read the result
 
-Ruxel prints one JSON object on each line. `--output human` puts the host and the kind of event before each object.
+Ruxel prints one JSON object on each line. `--output human` puts the host before each object.
+The last line of each host is the summary:
+
+```text
+server: {"planned":0,"ok":2,"changed":2,"failed":0,"skipped":0,"rescued":0,"ignored":0}
+```
+
+- `ok` counts the operations that ran and did not fail, and `changed` counts those that changed something. In `check` and `diff`, `changed` counts what would change.
+- `skipped` counts operations that did not run.
+- `planned` counts operations only in `plan`.
+- `rescued` and `ignored` stay 0, because the language has no step that uses them.
+
+One step can be more than one operation.
 `--log-file FILE` also writes the JSON lines to a new file that only you can read. Ruxel refuses a file that exists.
 
 In a script, read the exit code:
@@ -77,14 +92,14 @@ In a script, read the exit code:
 | Code | Meaning |
 |---|---|
 | 0 | The run succeeded. |
-| 1 | Ruxel itself failed. |
+| 1 | Ruxel could not run. Examples are a host in `--hosts` that is not in the workflow, and a `--log-file` that exists. |
 | 2 | The command line is wrong. |
 | 3 | The run succeeded and there are changes. Only with `--detailed-exitcode`. After `plan`, it means that operations are selected. |
 | 4 | The workflow has a mistake. |
 | 7 | At least one host could not be reached, or Ruxel refused the connection. |
 | 8 | At least one step failed. |
 
-`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It always returns 3 for a workflow with a secret in a file.
+`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It always returns 3 for a workflow with a secret in a file, and for one with a `Command` or `Script` that has no `creates`, no `onChangeOf`, and no `changes = "never"`.
 
 After a step with a secret, the output hides the names of hosts and steps, also in later runs. [Secrets in output and state](../secret-provenance.md#durable-agent-state) explains why.
 
@@ -94,10 +109,12 @@ When a host cannot be reached, Ruxel prints `[censored]` as its name and `sensit
 Look for the reason by hand:
 
 1. Run `ssh -o BatchMode=yes root@192.0.2.11 true`. It must end without a question and without an error. This finds a wrong address, an unknown host key, and a key that needs a passphrase.
-2. Run `ssh -G root@192.0.2.11 | grep -E '^(hostname|proxy)'`. The host name must be an IP address, and there must be no proxy.
+2. Run `ssh -G root@192.0.2.11 | grep -E '^(hostname|proxyjump|proxycommand) '`. It must print one line, and the host name in it must be an IP address.
 3. Run `sftp root@192.0.2.11` to see that the server accepts file transfers.
 4. Check that `--agent` or `RUXEL_AGENT_BIN` names an agent for the architecture of the server.
 5. Select one host with `--hosts` and run `check` again.
+
+A wrong path of the agent looks the same as a server that does not answer.
 
 ## Handle a failure
 
