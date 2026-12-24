@@ -58,20 +58,20 @@ fn run_with_identity(
     }
 
     let existing = current_pvs(vg, command)?;
-    let missing = match &existing {
-        Some(have) => missing_pvs(&pvs, have, identity)?,
-        None => pvs.iter().collect(),
-    };
-    let changed = existing.is_none() || !missing.is_empty();
+    if let Some(have) = &existing {
+        let missing = missing_pvs(&pvs, have, identity)?;
+        if !missing.is_empty() {
+            return Err(format!(
+                "lvg: volume group {vg} exists without {}; an existing group is never extended",
+                missing.join(", ")
+            ));
+        }
+    }
+    let changed = existing.is_none();
     if changed && !check_mode {
         let mut args = vec![vg];
-        args.extend(missing.iter().map(|pv| pv.as_str()));
-        let program = if existing.is_some() {
-            "vgextend"
-        } else {
-            "vgcreate"
-        };
-        checked(command(program, &args)?, program)?;
+        args.extend(pvs.iter().map(String::as_str));
+        checked(command("vgcreate", &args)?, "vgcreate")?;
     }
     Ok(json!({"changed": changed, "failed": false, "vg": vg}))
 }
@@ -80,7 +80,7 @@ fn missing_pvs<'a>(
     want: &'a [String],
     have: &BTreeSet<String>,
     identity: &impl Fn(&str) -> Result<u64, String>,
-) -> Result<Vec<&'a String>, String> {
+) -> Result<Vec<&'a str>, String> {
     let have_ids = have
         .iter()
         .map(|path| identity(path))
@@ -96,7 +96,7 @@ fn missing_pvs<'a>(
             return Err("lvg: duplicate requested physical volume device identity".into());
         }
         if !have_ids.contains(&id) {
-            missing.push(path);
+            missing.push(path.as_str());
         }
     }
     Ok(missing)
@@ -270,7 +270,7 @@ mod tests {
     }
 
     #[test]
-    fn discovery_error_never_creates_and_extension_is_unforced() {
+    fn discovery_error_never_creates_and_an_existing_group_is_never_extended() {
         let params = json!({"vg":"vg", "pvs":["/dev/a", "/dev/b"]});
         let mut calls = Vec::new();
         let mut failing = |name: &str, _: &[&str]| {
@@ -283,26 +283,20 @@ mod tests {
         };
         assert!(run_with(&params, false, &mut failing).is_err());
         assert_eq!(calls, ["vgs"]);
-        let mut calls = Vec::new();
-        let mut fake = |name: &str, args: &[&str]| {
-            calls.push((
-                name.to_string(),
-                args.iter().map(ToString::to_string).collect::<Vec<_>>(),
-            ));
-            Ok(match name {
-                "vgs" => groups(),
-                "pvs" => pvs(),
-                _ => output(&json!({})),
-            })
-        };
-        assert_eq!(
-            run_with(&params, false, &mut fake).unwrap()["changed"],
-            true
-        );
-        assert_eq!(
-            calls[2],
-            ("vgextend".into(), vec!["vg".into(), "/dev/b".into()])
-        );
+        for check in [true, false] {
+            let mut calls = Vec::new();
+            let mut fake = |name: &str, _: &[&str]| {
+                calls.push(name.to_string());
+                Ok(match name {
+                    "vgs" => groups(),
+                    "pvs" => pvs(),
+                    _ => output(&json!({})),
+                })
+            };
+            let error = run_with(&params, check, &mut fake).unwrap_err();
+            assert!(error.contains("/dev/b"), "{error}");
+            assert_eq!(calls, ["vgs", "pvs"]);
+        }
     }
 
     #[test]

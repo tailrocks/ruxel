@@ -46,6 +46,14 @@ pub(super) fn report_failure(
     execution.output.event(&execution.lookups.redact(&value))
 }
 
+/// A failed first connection names its host and its reason even when the run is
+/// conservative: both come from the inventory and from SSH, and no task has run.
+/// Registered secret values are still redacted.
+fn report_unreachable(execution: &Execution, host: &str, error: &anyhow::Error) -> Result<()> {
+    let value = json!({"host":host,"event":"unreachable","unreachable":true,"changed":false,"msg":format!("{error:#}")});
+    execution.output.event(&execution.lookups.redact(&value))
+}
+
 pub(super) async fn preconnect(
     config: &Value,
     options: &Options,
@@ -72,7 +80,7 @@ pub(super) async fn preconnect(
                 execution
                     .conservative_sensitive
                     .store(true, std::sync::atomic::Ordering::Release);
-                report_failure(execution, &host, "unreachable", &error)?;
+                report_unreachable(execution, &host, &error)?;
                 failed.insert(
                     host,
                     Recap {

@@ -47,7 +47,11 @@ async fn directory(remote: &RemoteHost, path: &str, uid: u32, allow_root: bool) 
 
 pub(super) async fn prepare(remote: &RemoteHost) -> Result<u32> {
     let identity = remote.exec_output(&["id", "-u"]).await?;
-    ensure!(identity.status.success(), "cannot inspect SSH identity");
+    ensure!(
+        identity.status.success(),
+        "cannot log in with ssh: {}",
+        String::from_utf8_lossy(&identity.stderr).trim()
+    );
     let uid = std::str::from_utf8(&identity.stdout)?
         .trim()
         .parse()

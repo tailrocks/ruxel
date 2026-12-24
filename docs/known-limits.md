@@ -40,7 +40,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 ## Disks
 
 - `LogicalVolume` takes all free space of its volume group. It accepts no other size.
-- `VolumeGroup` adds a listed disk to a group that exists and lacks it, even with `allowExtend = false`. It never removes a disk.
+- `VolumeGroup` never extends a group. It fails when a group that exists lacks a listed disk. It never removes a disk.
 - `Filesystem` makes XFS only. It refuses a device that already has another filesystem.
 - Growth of a mounted XFS filesystem is tested only with a simulated kernel call, never on a real mounted disk. It needs 64-bit Perl on the server with the modules `Config`, `Fcntl`, `Math::BigInt`, and `POSIX`. While it runs, do not freeze or resize the filesystem from another program.
 

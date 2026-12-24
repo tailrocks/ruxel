@@ -132,6 +132,23 @@ async fn failed_upload_and_cleanup_are_both_reported_without_launch() -> anyhow:
     Ok(())
 }
 
+#[tokio::test]
+async fn a_refused_login_reports_the_reason_of_ssh() -> anyhow::Result<()> {
+    let fixture = Fixture::new()?;
+    std::fs::write(
+        fixture.root.join("login-fail"),
+        "Host key verification failed.",
+    )?;
+    let error = tokio::time::timeout(std::time::Duration::from_secs(15), fixture.connect())
+        .await?
+        .unwrap_err();
+    assert_eq!(
+        format!("{error:#}"),
+        "cannot log in with ssh: Host key verification failed."
+    );
+    Ok(())
+}
+
 #[path = "deployment_trust.rs"]
 mod trust;
 

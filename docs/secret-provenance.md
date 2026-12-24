@@ -46,6 +46,10 @@ public results and host identities, including on later runs sharing the marker;
 internal values remain available for task conditions and retries. An agent that
 has loaded a marker also treats subsequent requests as sensitive.
 
+The event of a failed first connection is the exception: it always names the
+host and the reason, because both come from the inventory and from SSH and no
+task has run. Registered secret values are still redacted in it.
+
 Plan does not connect to agents, so their state is unknown. Its task, handler
 and host projections are censored; phase and recap counts remain available.
 Configuration evaluation and validation errors for plan, apply, check and diff

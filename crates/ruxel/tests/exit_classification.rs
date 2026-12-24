@@ -199,6 +199,20 @@ fn local_connection_and_shutdown_failures_are_distinct_from_task_failures() -> R
         if unreachable {
             assert_eq!(recaps[0]["unreachable"], 1);
         }
+        if missing {
+            let event = events
+                .iter()
+                .find(|event| event["event"] == "unreachable")
+                .ok_or("missing unreachable event")?;
+            assert_eq!(event["host"], "fixture");
+            assert!(
+                event["msg"]
+                    .as_str()
+                    .is_some_and(|reason| reason.contains("start local agent")
+                        && reason.contains("No such file")),
+                "{event}"
+            );
+        }
         assert_eq!(
             events
                 .iter()
