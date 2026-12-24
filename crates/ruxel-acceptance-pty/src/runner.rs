@@ -96,7 +96,7 @@ fn case(
 
 pub fn run(cli: &Path, agent: &Path) -> Result<()> {
     let temp = tempfile::Builder::new()
-        .prefix("ruxel-pr66-pause-")
+        .prefix("ruxel-acceptance-pause-")
         .tempdir()?;
     let base = temp.path();
     fs::create_dir(base.join("fixtures"))?;

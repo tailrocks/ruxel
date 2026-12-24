@@ -153,7 +153,7 @@ pub(super) fn request(key: &str, format: &str) -> GeneratedRequest {
 #[test]
 fn applying_the_same_workflow_twice_generates_exactly_once() {
     let fixture = Fixture::new();
-    let requests = [request("PROCESSOR_DB_PASSWORD", "hex32")];
+    let requests = [request("WORKER_DB_PASSWORD", "hex32")];
     let mut generated = 0;
     fixture
         .resolver()
@@ -161,7 +161,7 @@ fn applying_the_same_workflow_twice_generates_exactly_once() {
         .expect("first apply generates");
     assert_eq!(fixture.set_calls(), 1);
     assert_eq!(generated, 1);
-    let first = fixture.value("PROCESSOR_DB_PASSWORD").expect("stored");
+    let first = fixture.value("WORKER_DB_PASSWORD").expect("stored");
     // The second apply, a fresh run over the same store, generates nothing.
     let mut generated = 0;
     fixture
@@ -171,7 +171,7 @@ fn applying_the_same_workflow_twice_generates_exactly_once() {
     assert_eq!(fixture.set_calls(), 1, "generated exactly once");
     assert_eq!(generated, 0);
     assert_eq!(
-        fixture.value("PROCESSOR_DB_PASSWORD").as_deref(),
+        fixture.value("WORKER_DB_PASSWORD").as_deref(),
         Some(&*first)
     );
 }
@@ -216,10 +216,7 @@ fn synthetic_mode_never_generates() {
     let resolver = Resolver::synthetic().unwrap();
     assert!(
         resolver
-            .ensure_generated(
-                &[request("PROCESSOR_DB_PASSWORD", "hex32")],
-                &mut |_, _, _| {}
-            )
+            .ensure_generated(&[request("WORKER_DB_PASSWORD", "hex32")], &mut |_, _, _| {})
             .is_err()
     );
 }
@@ -231,9 +228,9 @@ fn generated_requests_are_collected_from_the_configuration() {
     let config = json!({
         "plays": [{"tasks": [
             {"operation": {"kind": "copy", "content": {"kind": "concat", "args": [
-                {"kind": "lookup", "provider": "fnox-generated", "key": "PROCESSOR_DB_PASSWORD", "format": "hex32"},
+                {"kind": "lookup", "provider": "fnox-generated", "key": "WORKER_DB_PASSWORD", "format": "hex32"},
                 {"kind": "lookup", "provider": "fnox", "key": "PLAIN", "argv": []},
-                {"kind": "lookup", "provider": "fnox-generated", "key": "PROCESSOR_DB_PASSWORD", "format": "hex32"},
+                {"kind": "lookup", "provider": "fnox-generated", "key": "WORKER_DB_PASSWORD", "format": "hex32"},
                 {"kind": "lookup", "provider": "fnox-generated", "key": "OTHER_KEY", "format": "alnum32"}
             ]}}}
         ]}]
@@ -242,7 +239,7 @@ fn generated_requests_are_collected_from_the_configuration() {
     assert_eq!(
         requests,
         [
-            request("PROCESSOR_DB_PASSWORD", "hex32"),
+            request("WORKER_DB_PASSWORD", "hex32"),
             request("OTHER_KEY", "alnum32"),
         ]
     );

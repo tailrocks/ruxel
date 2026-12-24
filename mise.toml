@@ -169,7 +169,7 @@ run = [
   "RUSTDOC=\"$(rustc --print sysroot)/bin/rustdoc\" cargo test --locked --target-dir target --manifest-path crates/ruxel-acceptance-control/Cargo.toml 1>&2",
   "cargo run --locked --target-dir target --manifest-path crates/ruxel-acceptance-control/Cargo.toml -- --root . --ruxel target/debug/ruxel --agent target/debug/ruxel-agent 1>&2",
   "RUSTDOC=\"$(rustc --print sysroot)/bin/rustdoc\" cargo test --locked --target-dir target --manifest-path crates/ruxel-acceptance-files/Cargo.toml 1>&2",
-  "cargo run --locked --target-dir target --manifest-path crates/ruxel-acceptance-files/Cargo.toml -- --ruxel target/debug/ruxel --agent target/debug/ruxel-agent --asset testdata/workloads/pr66/assets/template.pkl 1>&2",
+  "cargo run --locked --target-dir target --manifest-path crates/ruxel-acceptance-files/Cargo.toml -- --ruxel target/debug/ruxel --agent target/debug/ruxel-agent --asset testdata/workloads/synthetic/assets/template.pkl 1>&2",
   "RUSTDOC=\"$(rustc --print sysroot)/bin/rustdoc\" cargo test --locked --target-dir target --manifest-path crates/ruxel-acceptance-copy/Cargo.toml 1>&2",
   "cargo run --locked --target-dir target --manifest-path crates/ruxel-acceptance-copy/Cargo.toml -- --ruxel target/debug/ruxel --agent target/debug/ruxel-agent 1>&2",
   "RUSTDOC=\"$(rustc --print sysroot)/bin/rustdoc\" cargo test --locked --target-dir target --manifest-path crates/ruxel-acceptance-cache/Cargo.toml 1>&2",

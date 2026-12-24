@@ -16,7 +16,7 @@ cargo run --locked -p ruxel-acceptance-control -- \
 
 Use `--root /path/to/checkout` to select a checkout explicitly. The default is
 the checkout in which the runner was compiled. The runner checks the pinned
-SHA-256 of `testdata/workloads/pr66/check-semantics.pkl` before running it;
+SHA-256 of `testdata/workloads/synthetic/check-semantics.pkl` before running it;
 changes require review before updating the hash. Each run uses a new temporary
 directory and has bounded CLI execution time. On Linux and macOS it runs the
 CLI in a dedicated process group, terminates that group on completion or timeout,

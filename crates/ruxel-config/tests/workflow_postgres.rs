@@ -4,7 +4,7 @@
 //! never logged.
 //!
 //! The reload, leak and workload assertions live in
-//! `workflow_postgres_nova.rs`, which the size policy keeps apart from
+//! `workflow_postgres_setup.rs`, which the size policy keeps apart from
 //! this file.
 
 use std::path::{Path, PathBuf};
@@ -45,23 +45,23 @@ fn role_password_lowers_to_a_lookup_and_is_never_logged() -> Result {
     let config = valid("postgres-role.pkl")?;
     let task = tasks(&config)
         .into_iter()
-        .find(|task| task["name"] == "Manage role chainargos")
-        .ok_or("no chainargos task")?;
+        .find(|task| task["name"] == "Manage role app_admin")
+        .ok_or("no app_admin task")?;
     assert_eq!(task["noLog"], serde_json::json!(true));
     assert_eq!(task["operation"]["kind"], "postgres_role");
-    assert_eq!(task["operation"]["name"], "chainargos");
+    assert_eq!(task["operation"]["name"], "app_admin");
     assert_eq!(
         task["operation"]["password"],
         serde_json::json!({
             "kind": "lookup",
             "provider": "fnox",
-            "key": "CHAINARGOS_PASSWORD",
+            "key": "APP_ADMIN_PASSWORD",
             "argv": [],
         })
     );
     assert_eq!(task["operation"]["role_attr_flags"], "SUPERUSER");
     assert_eq!(task["operation"]["login_user"], "postgres");
-    assert_eq!(task["operation"]["login_port"], 40000);
+    assert_eq!(task["operation"]["login_port"], 5433);
     assert!(task["operation"].get("state").is_none(), "{}", task);
     Ok(())
 }
@@ -82,8 +82,8 @@ fn secret_role_names_lower_to_lookups_and_stay_out_of_plan_lines() -> Result {
         serde_json::json!({
             "kind": "lookup",
             "provider": "op",
-            "vault": "ChainArgos",
-            "item": "ChainArgos bitcoin@postgresql-nova PostgreSQL",
+            "vault": "Example",
+            "item": "billing@db1 PostgreSQL",
             "field": "username",
             "argv": [],
         })
@@ -93,7 +93,7 @@ fn secret_role_names_lower_to_lookups_and_stay_out_of_plan_lines() -> Result {
         serde_json::json!({
             "kind": "lookup",
             "provider": "fnox",
-            "key": "PROCESSOR_VERIFY_BITCOIN_PASSWORD",
+            "key": "WORKER_VERIFY_BILLING_PASSWORD",
             "argv": [],
         })
     );
@@ -111,19 +111,19 @@ fn databases_and_schemas_lower_with_their_owners() -> Result {
             .find(|task| task["operation"]["name"] == dest)
             .ok_or_else(|| format!("no {dest} task"))
     };
-    let redshift = database("redshift")?;
-    assert_eq!(redshift["operation"]["kind"], "postgres_database");
-    assert_eq!(redshift["operation"]["owner"], "chainargos");
-    assert_eq!(redshift["noLog"], serde_json::json!(false));
-    let bitcoin = database("bitcoin")?;
-    assert_eq!(bitcoin["noLog"], serde_json::json!(true));
+    let warehouse = database("warehouse")?;
+    assert_eq!(warehouse["operation"]["kind"], "postgres_database");
+    assert_eq!(warehouse["operation"]["owner"], "app_admin");
+    assert_eq!(warehouse["noLog"], serde_json::json!(false));
+    let billing = database("billing")?;
+    assert_eq!(billing["noLog"], serde_json::json!(true));
     assert_eq!(
-        bitcoin["operation"]["owner"],
+        billing["operation"]["owner"],
         serde_json::json!({
             "kind": "lookup",
             "provider": "op",
-            "vault": "ChainArgos",
-            "item": "ChainArgos bitcoin@postgresql-nova PostgreSQL",
+            "vault": "Example",
+            "item": "billing@db1 PostgreSQL",
             "field": "username",
             "argv": [],
         })
@@ -132,8 +132,8 @@ fn databases_and_schemas_lower_with_their_owners() -> Result {
         .iter()
         .find(|task| task["operation"]["kind"] == "postgres_schema")
         .ok_or("no schema task")?;
-    assert_eq!(schema["operation"]["name"], "wallet_tags");
-    assert_eq!(schema["operation"]["login_db"], "redshift");
+    assert_eq!(schema["operation"]["name"], "report_tags");
+    assert_eq!(schema["operation"]["login_db"], "warehouse");
     assert_eq!(schema["noLog"], serde_json::json!(false));
     Ok(())
 }
@@ -155,20 +155,20 @@ fn grants_lower_and_database_grants_default_their_objects() -> Result {
     assert_eq!(database["operation"]["privs"], "CONNECT");
     assert_eq!(
         database["operation"]["objs"],
-        serde_json::json!(["redshift"])
+        serde_json::json!(["warehouse"])
     );
-    assert_eq!(database["operation"]["role"], "looker");
+    assert_eq!(database["operation"]["role"], "reporting");
     let schema = grant("schema")?;
     assert_eq!(
         schema["operation"]["objs"],
-        serde_json::json!(["public", "wallet_tags"])
+        serde_json::json!(["public", "report_tags"])
     );
     let table = all
         .iter()
         .find(|task| {
-            task["operation"]["type"] == "table" && task["operation"]["schema"] == "wallet_tags"
+            task["operation"]["type"] == "table" && task["operation"]["schema"] == "report_tags"
         })
-        .ok_or("no wallet_tags table grant")?;
+        .ok_or("no report_tags table grant")?;
     assert_eq!(
         table["operation"]["objs"],
         serde_json::json!(["ALL_IN_SCHEMA"])
@@ -183,9 +183,9 @@ fn grants_lower_and_database_grants_default_their_objects() -> Result {
     }
     let default = defaults
         .iter()
-        .find(|task| task["operation"]["schema"] == "wallet_tags")
-        .ok_or("no wallet_tags default grant")?;
-    assert_eq!(default["operation"]["schema"], "wallet_tags");
+        .find(|task| task["operation"]["schema"] == "report_tags")
+        .ok_or("no report_tags default grant")?;
+    assert_eq!(default["operation"]["schema"], "report_tags");
     for task in &all {
         assert_eq!(task["noLog"], serde_json::json!(false), "{}", task["name"]);
     }

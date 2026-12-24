@@ -157,12 +157,12 @@ fn branch_checkout_follows_the_branch_over_ssh() -> Result {
     assert_eq!(checkouts.len(), 2, "two checkouts: {checkouts:#?}");
     let release = checkouts
         .iter()
-        .find(|task| task["operation"]["dest"] == "/opt/holla")
+        .find(|task| task["operation"]["dest"] == "/opt/acme")
         .ok_or("no release checkout")?;
-    assert_eq!(release["name"], "Follow the holla release branch");
+    assert_eq!(release["name"], "Follow the acme release branch");
     assert_eq!(
         release["operation"]["repo"],
-        "git@git.example.test:holla/holla.git"
+        "git@git.example.test:acme/acme.git"
     );
     assert_eq!(release["operation"]["version"], "release/1.2");
     assert_eq!(release["operation"]["update"], true);
@@ -175,11 +175,11 @@ fn branch_checkout_follows_the_branch_over_ssh() -> Result {
     );
     let docs = checkouts
         .iter()
-        .find(|task| task["operation"]["dest"] == "/opt/holla-docs")
+        .find(|task| task["operation"]["dest"] == "/opt/acme-docs")
         .ok_or("no docs checkout")?;
     assert_eq!(
         docs["operation"]["repo"],
-        "ssh://git@git.example.test/holla/docs.git"
+        "ssh://git@git.example.test/acme/docs.git"
     );
     assert_eq!(docs["operation"]["version"], "main");
     assert_eq!(docs["operation"]["update"], true);

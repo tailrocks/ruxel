@@ -18,7 +18,7 @@ pub struct Env {
 impl Env {
     pub fn new(cli: &Path, agent: &Path, subdir: &str) -> Result<Self> {
         let root = tempfile::Builder::new()
-            .prefix("ruxel-pr66-files-")
+            .prefix("ruxel-acceptance-files-")
             .tempdir()?;
         let dir = root.path().join(subdir);
         fs::create_dir_all(&dir)?;

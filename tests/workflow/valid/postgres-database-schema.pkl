@@ -6,28 +6,28 @@ import "modulepath:/ruxel/Core.pkl" as core
 import "modulepath:/ruxel/Postgres.pkl" as postgres
 import "../inventory.pkl"
 
-local processorUsername = core.onePassword("ChainArgos", "ChainArgos bitcoin@postgresql-nova PostgreSQL", "username", new core.OnePasswordOptions {})
+local appUsername = core.onePassword("Example", "billing@db1 PostgreSQL", "username", new core.OnePasswordOptions {})
 
 stages { new Stage { title = "Chain databases belong to their roles"; hosts = inventory.workers; steps {
   new postgres.Database {
-    name = "redshift"
-    owner = "chainargos"
+    name = "warehouse"
+    owner = "app_admin"
     loginUser = "postgres"
     loginDb = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
   new postgres.Database {
-    name = "bitcoin"
-    owner = postgres.secretName(processorUsername)
+    name = "billing"
+    owner = postgres.secretName(appUsername)
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
   new postgres.Schema {
-    name = "wallet_tags"
-    loginDb = "redshift"
-    owner = "chainargos"
+    name = "report_tags"
+    loginDb = "warehouse"
+    owner = "app_admin"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

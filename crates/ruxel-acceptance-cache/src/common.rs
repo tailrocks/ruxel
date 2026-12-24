@@ -20,7 +20,7 @@ pub struct Output {
 impl Env {
     pub fn new(cli: &Path, agent: &Path) -> Result<Self> {
         let root = tempfile::Builder::new()
-            .prefix("ruxel-pr66-cache-")
+            .prefix("ruxel-acceptance-cache-")
             .tempdir()?;
         Ok(Self {
             root,

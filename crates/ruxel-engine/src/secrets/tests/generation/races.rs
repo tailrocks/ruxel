@@ -51,10 +51,7 @@ fn a_key_that_appears_between_check_and_store_fails_without_overwriting() {
     }))
     .unwrap();
     let error = resolver
-        .ensure_generated(
-            &[request("PROCESSOR_DB_PASSWORD", "hex32")],
-            &mut |_, _, _| {},
-        )
+        .ensure_generated(&[request("WORKER_DB_PASSWORD", "hex32")], &mut |_, _, _| {})
         .expect_err("the run fails");
     assert!(
         error.contains("appeared in fnox"),
@@ -104,10 +101,7 @@ fn a_read_back_that_differs_fails_the_run() {
     }))
     .unwrap();
     let error = resolver
-        .ensure_generated(
-            &[request("PROCESSOR_DB_PASSWORD", "hex32")],
-            &mut |_, _, _| {},
-        )
+        .ensure_generated(&[request("WORKER_DB_PASSWORD", "hex32")], &mut |_, _, _| {})
         .expect_err("read-back compare fails the run");
     assert!(
         error.contains("read back from fnox differs"),

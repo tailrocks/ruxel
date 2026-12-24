@@ -1,0 +1,8 @@
+[Unit]
+Description=Check PostgreSQL MultiXact and stale application sessions
+After=postgresql@19-main.service
+Requires=postgresql@19-main.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/postgresql-multixact-monitor

@@ -1,0 +1,348 @@
+// Example: a PostgreSQL 19 host on Debian 13, with packages, kernel settings,
+// a mounted XFS data volume, access rules, roles, databases and grants.
+// The host address and the 1Password vault and item names are examples.
+// Run `init-data-drives.pkl` first: it creates the volume this file mounts.
+amends "modulepath:/ruxel/Workflow.pkl"
+import "modulepath:/ruxel/Core.pkl" as core
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "modulepath:/ruxel/Linux.pkl" as linux
+import "modulepath:/ruxel/Systemd.pkl" as systemd
+import "modulepath:/ruxel/Storage.pkl" as storage
+import "modulepath:/ruxel/Postgres.pkl" as postgres
+
+local database = new Host { name = "db1"; address = "192.0.2.10" }
+
+local sshPrivateKey = core.onePassword("Example", "db1 SSH", "private key", new core.OnePasswordOptions {})
+local appAdminPassword = core.onePassword("Example", "app_admin@primary PostgreSQL", "password", new core.OnePasswordOptions {})
+local schedulerPassword = core.onePassword("Example", "scheduler@primary PostgreSQL", "password", new core.OnePasswordOptions {})
+local reportingPassword = core.onePassword("Example", "reporting@primary PostgreSQL", "password", new core.OnePasswordOptions {})
+local billingUsername = core.onePassword("Example", "billing@db1 PostgreSQL", "username", new core.OnePasswordOptions {})
+local billingPassword = core.onePassword("Example", "billing@db1 PostgreSQL", "password", new core.OnePasswordOptions {})
+local catalogUsername = core.onePassword("Example", "catalog@db1 PostgreSQL", "username", new core.OnePasswordOptions {})
+local catalogPassword = core.onePassword("Example", "catalog@db1 PostgreSQL", "password", new core.OnePasswordOptions {})
+local inventoryUsername = core.onePassword("Example", "inventory@db1 PostgreSQL", "username", new core.OnePasswordOptions {})
+local inventoryPassword = core.onePassword("Example", "inventory@db1 PostgreSQL", "password", new core.OnePasswordOptions {})
+local ordersUsername = core.onePassword("Example", "orders@db1 PostgreSQL", "username", new core.OnePasswordOptions {})
+local ordersPassword = core.onePassword("Example", "orders@db1 PostgreSQL", "password", new core.OnePasswordOptions {})
+
+local pgHba = postgres.renderPgHba(new Listing {
+  new postgres.PgHbaRule { type = "local"; database = "all"; user = "postgres"; method = "peer" }
+  new postgres.PgHbaRule { type = "local"; database = "all"; user = "all"; method = "peer" }
+  new postgres.PgHbaRule { type = "host"; database = "all"; user = "postgres"; address = "127.0.0.1/32"; method = "trust" }
+  new postgres.PgHbaRule { type = "host"; database = "warehouse"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "audit-log"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "billing"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "catalog"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "orders"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "base"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "inventory"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "metrics_store"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "billing"; user = postgres.secretName(billingUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "catalog"; user = postgres.secretName(catalogUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "inventory"; user = postgres.secretName(inventoryUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "orders"; user = postgres.secretName(ordersUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_blue_billing"; user = postgres.secretName(billingUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_green_billing"; user = postgres.secretName(billingUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_blue_catalog"; user = postgres.secretName(catalogUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_green_catalog"; user = postgres.secretName(catalogUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_blue_inventory"; user = postgres.secretName(inventoryUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_green_inventory"; user = postgres.secretName(inventoryUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_blue_orders"; user = postgres.secretName(ordersUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "staging_green_orders"; user = postgres.secretName(ordersUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "scheduler_archive"; user = "scheduler"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "scheduler_live"; user = "scheduler"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "warehouse"; user = "reporting"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "dashboards"; user = "dashboards"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "all"; user = "all"; address = "0.0.0.0/0"; method = "reject" }
+}, "/etc/postgresql/19/main/pg_hba.conf")
+
+local pgConf = new File {
+  path = "/etc/postgresql/19/main/postgresql.conf"
+  content = read("postgresql.conf").text
+  mode = "0644"
+  owner = "postgres"
+  group = "postgres"
+}
+
+local monitorService = new File {
+  path = "/etc/systemd/system/postgresql-multixact-monitor.service"
+  content = read("postgresql-multixact-monitor.service").text
+  mode = "0644"
+  owner = "root"
+  group = "root"
+}
+
+local lvmUuid = new Capture {
+  title = "Learn the UUID of the data volume"
+  bash = "uuid=$(blkid -s UUID -o value /dev/data/data); printf 'UUID=%s' \"$uuid\""
+}
+
+local dataMount = new storage.Mount {
+  path = "/var/lib/postgresql"
+  src = lvmUuid.stdout()
+  fstype = "xfs"
+  opts = "logbufs=8,noatime,inode64,allocsize=16m,logbsize=256k"
+}
+
+local pgParquetCheckout = new linux.GitCheckout {
+  repository = "https://github.com/CrunchyData/pg_parquet.git"
+  path = "/opt/pg_parquet"
+  commit = "b0793da35530eae9877c9f634b0022d80f7140f5"
+}
+
+// psql without a host uses the Unix socket, so the capture runs as postgres.
+local pendingRestart = new Capture {
+  title = "Report settings that still require a restart"
+  bash = "psql -p 5433 -U postgres -tAXc \"SELECT string_agg(name, ', ') FROM pg_settings WHERE pending_restart\""
+  becomeUser = "postgres"
+}
+
+stages {
+  new Stage { title = "Prepare the host"; hosts = new Listing { database }; steps {
+  new Directory { path = "/root/.ssh"; mode = "0700" }
+  new File {
+    path = "/root/.ssh/id_rsa"
+    mode = "0600"
+    content = "\(sshPrivateKey)"
+  }
+  new Command { run { "swapoff"; "-a" }; changes = "never" }
+  new linux.Sysctl { name = "vm.swappiness"; value = "0" }
+  new linux.Sysctl { name = "vm.overcommit_memory"; value = "1"; path = "/etc/sysctl.d/10-postgres-overcommit.conf" }
+  new linux.Sysctl { name = "vm.nr_hugepages"; value = "16384"; path = "/etc/sysctl.d/10-postgres-hugepages.conf" }
+  new linux.Sysctl { name = "vm.overcommit_ratio"; value = "100"; path = "/etc/sysctl.d/10-postgres-overcommit.conf" }
+  new debian.AptPackageIndex {}
+  new debian.AptPackages {
+    names {
+      "apt-transport-https"
+      "ca-certificates"
+      "gnupg"
+      "lsb-release"
+      "iotop"
+      "git"
+      "curl"
+      "build-essential"
+      "clang"
+      "pkg-config"
+      "libssl-dev"
+      "libzstd-dev"
+      "liblz4-dev"
+      "libz-dev"
+    }
+  }
+  // Stock packages install before the repository is written: an install that
+  // follows a repository in the same play cannot be planned by check and diff.
+  new debian.AptRepository {
+    name = "pgdg"
+    url = "https://apt.postgresql.org/pub/repos/apt"
+    suite = "trixie-pgdg"
+    components { "main" }
+    signingKey = read("pgdg-apt-key.asc").text
+  }
+  new debian.AptPackageIndex {}
+  new debian.AptPackages { names { "postgresql-19" } }
+  new debian.AptPackages { names { "postgresql-server-dev-19" } }
+  } }
+  new Stage { title = "Set up PostgreSQL"; hosts = new Listing { database }; steps {
+  new Directory { path = "/var/lib/postgresql"; mode = "0755" }
+  lvmUuid
+  dataMount
+  new Command {
+    title = "Give the data volume to postgres"
+    run { "chown"; "-R"; "postgres:postgres"; "/var/lib/postgresql" }
+    onChangeOf { dataMount }
+  }
+  pgParquetCheckout
+  new Script {
+    bash = """
+      eval "$(mise activate bash)"
+      cargo install cargo-pgrx --version 0.19.3 --locked
+      touch /root/.cargo/bin/.cargo-pgrx-0.19.3
+      """
+    creates = "/root/.cargo/bin/.cargo-pgrx-0.19.3"
+  }
+  new Script {
+    bash = """
+      eval "$(mise activate bash)"
+      cargo pgrx init --pg19 /usr/bin/pg_config
+      """
+    creates = "/root/.pgrx"
+  }
+  new Script {
+    bash = """
+      cd /opt/pg_parquet
+      eval "$(mise activate bash)"
+      cargo pgrx install --release --features pg19
+      """
+    creates = "/usr/lib/postgresql/19/lib/pg_parquet.so"
+    onChangeOf { pgParquetCheckout }
+  }
+  new Directory { path = "/etc/systemd/system/postgresql@.service.d"; mode = "0755" }
+  new File {
+    path = "/etc/systemd/system/postgresql@.service.d/override.conf"
+    content = "[Service]\nLimitNOFILE=1048576\n"
+    mode = "0644"
+  }
+  pgConf
+  pgHba
+  new systemd.Service {
+    name = "postgresql@19-main"
+    enabled = true
+    running = true
+    reloadOnChangeOf { pgConf; pgHba }
+  }
+  new File {
+    path = "/usr/local/sbin/postgresql-multixact-monitor"
+    content = read("postgresql-multixact-monitor").text
+    mode = "0755"
+    owner = "root"
+    group = "root"
+  }
+  monitorService
+  new Command { title = "Reload systemd"; run { "systemctl"; "daemon-reload" }; onChangeOf { monitorService }; changes = "never" }
+  new systemd.SystemdTimer {
+    name = "postgresql-multixact-monitor"
+    onBoot = 2.min
+    repeat = 5.min
+    enabled = true
+  }
+  new postgres.Role {
+    name = "app_admin"
+    password = postgres.secretPassword(appAdminPassword)
+    roleAttrFlags = "SUPERUSER, LOGIN"
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Role {
+    name = postgres.secretName(billingUsername)
+    password = postgres.secretPassword(billingPassword)
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Role {
+    name = postgres.secretName(catalogUsername)
+    password = postgres.secretPassword(catalogPassword)
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Role {
+    name = postgres.secretName(inventoryUsername)
+    password = postgres.secretPassword(inventoryPassword)
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Role {
+    name = postgres.secretName(ordersUsername)
+    password = postgres.secretPassword(ordersPassword)
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Role {
+    name = "reporting"
+    password = postgres.secretPassword(reportingPassword)
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Role {
+    name = "scheduler"
+    password = postgres.secretPassword(schedulerPassword)
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Database { name = "warehouse"; owner = "app_admin"; loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "audit-log"; owner = "app_admin"; loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "billing"; owner = postgres.secretName(billingUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "catalog"; owner = postgres.secretName(catalogUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "orders"; owner = postgres.secretName(ordersUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "base"; owner = "app_admin"; loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "inventory"; owner = postgres.secretName(inventoryUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "metrics_store"; owner = "app_admin"; loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_blue_billing"; owner = postgres.secretName(billingUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_green_billing"; owner = postgres.secretName(billingUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_blue_catalog"; owner = postgres.secretName(catalogUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_green_catalog"; owner = postgres.secretName(catalogUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_blue_inventory"; owner = postgres.secretName(inventoryUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_green_inventory"; owner = postgres.secretName(inventoryUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_blue_orders"; owner = postgres.secretName(ordersUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "staging_green_orders"; owner = postgres.secretName(ordersUsername); loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "scheduler_live"; owner = "scheduler"; loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Database { name = "scheduler_archive"; owner = "scheduler"; loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Schema { name = "report_tags"; loginDb = "warehouse"; owner = "app_admin"; loginUser = "postgres"; loginPort = 5433; becomeUser = "postgres" }
+  new postgres.Privilege {
+    loginDb = "warehouse"
+    type = "database"
+    privs = "CONNECT"
+    role = "reporting"
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Privilege {
+    loginDb = "warehouse"
+    type = "schema"
+    privs = "USAGE"
+    objs = new Listing { "public"; "report_tags" }
+    role = "reporting"
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Privilege {
+    loginDb = "warehouse"
+    type = "table"
+    privs = "SELECT"
+    objs = new Listing { "ALL_IN_SCHEMA" }
+    schema = "public"
+    role = "reporting"
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Privilege {
+    loginDb = "warehouse"
+    type = "table"
+    privs = "SELECT"
+    objs = new Listing { "ALL_IN_SCHEMA" }
+    schema = "report_tags"
+    role = "reporting"
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Privilege {
+    loginDb = "warehouse"
+    type = "default_privs"
+    privs = "SELECT"
+    schema = "public"
+    role = "reporting"
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+  new postgres.Privilege {
+    loginDb = "warehouse"
+    type = "default_privs"
+    privs = "SELECT"
+    schema = "report_tags"
+    role = "reporting"
+    loginUser = "postgres"
+    loginPort = 5433
+    becomeUser = "postgres"
+  }
+} }
+  // Handlers run when a play ends, so this later stage sees the reload.
+  new Stage { title = "Report the settings a reload could not adopt"; hosts = new Listing { database }; steps {
+  pendingRestart
+  new postgres.PendingRestartNotice {
+    output = pendingRestart.stdout()
+    version = "19"
+  }
+} } }
+
+name = "setup-postgresql"

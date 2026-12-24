@@ -6,12 +6,12 @@ import "../inventory.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "database"
     privs = " , "
-    role = "looker"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

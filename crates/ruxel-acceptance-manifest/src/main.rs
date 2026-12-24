@@ -61,7 +61,7 @@ fn run() -> Result<bool> {
         agent.context("missing agent")?,
     );
     let manifest: Value = serde_json::from_slice(&std::fs::read(
-        root.join("testdata/workloads/pr66/expectations.json"),
+        root.join("testdata/workloads/synthetic/expectations.json"),
     )?)?;
     contract::validate_manifest(&manifest)?;
     if scenarios.is_empty() {

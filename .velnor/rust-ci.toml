@@ -76,79 +76,79 @@ glob = "tests/workflow/**"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/become-environment.pkl"
+glob = "testdata/workloads/synthetic/become-environment.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/check-semantics.pkl"
+glob = "testdata/workloads/synthetic/check-semantics.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/control-flow.pkl"
+glob = "testdata/workloads/synthetic/control-flow.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/controller-delegation.pkl"
+glob = "testdata/workloads/synthetic/controller-delegation.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/files-content.pkl"
+glob = "testdata/workloads/synthetic/files-content.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/multihost.pkl"
+glob = "testdata/workloads/synthetic/multihost.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/performance-snapshots.pkl"
+glob = "testdata/workloads/synthetic/performance-snapshots.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/postgresql-ownership.pkl"
+glob = "testdata/workloads/synthetic/postgresql-ownership.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/restart-actions.pkl"
+glob = "testdata/workloads/synthetic/restart-actions.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/shape-variants.pkl"
+glob = "testdata/workloads/synthetic/shape-variants.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/storage-ext4.pkl"
+glob = "testdata/workloads/synthetic/storage-ext4.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/storage-two-tier.pkl"
+glob = "testdata/workloads/synthetic/storage-two-tier.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/storage-xfs.pkl"
+glob = "testdata/workloads/synthetic/storage-xfs.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/system-surface.pkl"
+glob = "testdata/workloads/synthetic/system-surface.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/assets/template.pkl"
+glob = "testdata/workloads/synthetic/assets/template.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/invalid/copy-source-and-content.pkl"
+glob = "testdata/workloads/synthetic/invalid/copy-source-and-content.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/invalid/file-path-and-dest.pkl"
+glob = "testdata/workloads/synthetic/invalid/file-path-and-dest.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/lazy-layers/block.pkl"
+glob = "testdata/workloads/synthetic/lazy-layers/block.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
-glob = "testdata/workloads/pr66/lazy-layers/play.pkl"
+glob = "testdata/workloads/synthetic/lazy-layers/play.pkl"
 packages = ["ruxel-config"]
 
 [[inputs]]
