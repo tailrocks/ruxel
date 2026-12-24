@@ -1,0 +1,18 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Linux.pkl" as linux
+import "inventory.pkl"
+
+name = "kernel"
+
+stages {
+  new Stage {
+    title = "Kernel parameters and time zone"
+    hosts = inventory.all
+    steps {
+      new linux.Timezone { name = "Etc/UTC" }
+      new linux.Sysctl { name = "vm.swappiness"; value = "10" }
+      new linux.Sysctl { name = "net.core.somaxconn"; value = "4096" }
+    }
+  }
+}

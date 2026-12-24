@@ -1,0 +1,25 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "modulepath:/ruxel/Systemd.pkl" as systemd
+import "inventory.pkl"
+
+name = "service"
+
+local site = new File {
+  path = "/etc/nginx/conf.d/example.conf"
+  content = read("files/nginx-example.conf").text
+}
+
+stages {
+  new Stage {
+    title = "Web server"
+    hosts = inventory.web
+    steps {
+      new debian.AptPackages { names { "nginx" } }
+      site
+      new Command { title = "Check the nginx configuration"; run { "nginx"; "-t" }; onChangeOf { site }; changes = "never" }
+      new systemd.Service { name = "nginx"; reloadOnChangeOf { site } }
+    }
+  }
+}

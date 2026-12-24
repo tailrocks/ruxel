@@ -138,21 +138,32 @@ The result is `target/x86_64-unknown-linux-musl/release/ruxel-agent`.
 
 `check` and `diff` change nothing with one exception: a `Capture` step runs its script in both, because later steps need the output. Write captures that only read.
 
-`ruxel apply --help` lists all options.
+[Command line](docs/reference/command-line.md) lists all options.
 
 ## Documentation
 
+To use Ruxel:
+
+- [Write a workflow](docs/guide/write-a-workflow.md): servers, stages, steps, conditions, templates, secrets, and recipes
+- [Run a workflow](docs/guide/run-a-workflow.md): SSH, check, diff, apply, exit codes, and failures
+- [Examples](examples/README.md): complete workflows for packages, users, files, services, firewall, disks, and PostgreSQL
+
+To look something up:
+
+- [Steps](docs/reference/steps.md): every step and field
+- [Support](docs/reference/support.md): what `check` and `diff` do for each step, and how it is tested
+- [Command line](docs/reference/command-line.md)
 - [Known limits](docs/known-limits.md)
-- [Workflow language](docs/design/workflow-language.md): stages, steps, recipes, and what evaluation rejects
-- [Moving from Ansible](docs/design/ansible-migration.md)
-- [Architecture](docs/ARCHITECTURE.md) and [execution model](docs/design/execution-model.md)
-- [Idempotency and verification](docs/design/idempotency-and-verification.md)
 - [Secrets in output and state](docs/secret-provenance.md)
-- [Pkl rules for this project](docs/design/pkl-authoring-and-pklr.md)
 - [Changelog](CHANGELOG.md)
 
-The fields of each step are described in the Pkl modules themselves:
-[Core](schema/ruxel/Core.pkl), [Linux](schema/ruxel/Linux.pkl), [Debian](schema/ruxel/Debian.pkl), [Systemd](schema/ruxel/Systemd.pkl), [Storage](schema/ruxel/Storage.pkl), and [Postgres](schema/ruxel/Postgres.pkl).
+To understand the design:
+
+- [Moving from Ansible](docs/design/ansible-migration.md)
+- [Architecture](docs/ARCHITECTURE.md) and [execution model](docs/design/execution-model.md)
+- [Workflow language](docs/design/workflow-language.md)
+- [Idempotency and verification](docs/design/idempotency-and-verification.md)
+- [Pkl rules for this project](docs/design/pkl-authoring-and-pklr.md)
 
 ## State of the project
 

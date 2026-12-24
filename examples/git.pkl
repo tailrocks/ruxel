@@ -1,0 +1,20 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Linux.pkl" as linux
+import "inventory.pkl"
+
+name = "git"
+
+stages {
+  new Stage {
+    title = "A checkout at one commit"
+    hosts = inventory.web
+    steps {
+      new linux.GitCheckout {
+        repository = "https://github.com/tailrocks/ruxel.git"
+        path = "/opt/ruxel"
+        commit = "d308cdd2967d8f5b76070ee3a651550794f0eda2"
+      }
+    }
+  }
+}

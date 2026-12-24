@@ -1,0 +1,28 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Systemd.pkl" as systemd
+import "inventory.pkl"
+
+name = "timer"
+
+local unit = new File {
+  path = "/etc/systemd/system/cleanup.service"
+  content = """
+    [Service]
+    Type=oneshot
+    ExecStart=/usr/bin/find /var/tmp/example -type f -mtime +7 -delete
+
+    """
+}
+
+stages {
+  new Stage {
+    title = "Nightly cleanup"
+    hosts = inventory.all
+    steps {
+      unit
+      new Command { title = "Reload systemd"; run { "systemctl"; "daemon-reload" }; onChangeOf { unit }; changes = "never" }
+      new systemd.SystemdTimer { name = "cleanup"; onCalendar = "*-*-* 03:00:00"; persistent = true }
+    }
+  }
+}

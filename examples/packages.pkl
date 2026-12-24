@@ -1,0 +1,18 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "inventory.pkl"
+
+name = "packages"
+
+stages {
+  new Stage {
+    title = "Packages"
+    hosts = inventory.all
+    steps {
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "curl"; "git"; "htop" } }
+      new debian.AptPackages { title = "Keep PostgreSQL at its version"; names { "postgresql" }; hold = true }
+    }
+  }
+}

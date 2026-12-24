@@ -1,0 +1,18 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Linux.pkl" as linux
+import "inventory.pkl"
+
+name = "firewall"
+
+stages {
+  new Stage {
+    title = "Block private networks on the way out"
+    hosts = inventory.all
+    steps {
+      for (network in List("10.0.0.0/8", "172.16.0.0/12")) {
+        new linux.IptablesRule { chain = "OUTPUT"; destination = network; outInterface = "eth0"; jump = "DROP" }
+      }
+    }
+  }
+}

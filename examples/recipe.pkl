@@ -1,0 +1,16 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "inventory.pkl"
+import "recipes/web-server.pkl" as web
+
+name = "recipe"
+
+stages {
+  new Stage {
+    title = "Web servers"
+    hosts = inventory.web
+    steps {
+      new web.WebServer { port = 8080 }
+    }
+  }
+}
