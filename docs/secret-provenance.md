@@ -14,6 +14,14 @@ declassified so operators can observe execution. This protection does not claim
 strict noninterference. Avoid using secrets as control inputs when that status
 information must remain private.
 
+## What redaction misses
+
+Output replaces a secret value and its base64, hexadecimal, and URL-encoded forms.
+Two cases are not covered:
+
+- One line of a secret with several lines, when that line is shorter than 6 bytes and a program prints it alone.
+- An encoded form of a text that joins a secret with other text, for example the base64 form of the whole text.
+
 ## Durable agent state
 
 Before executing a sensitive external request, including a read or a check-mode

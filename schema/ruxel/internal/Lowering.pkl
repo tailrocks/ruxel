@@ -4721,7 +4721,7 @@ const function mountSourceProblem(src: String): String? =
 //
 // G1: the controller's own state — its terminal description — is read by
 // a Capture delegated to the controller host (`runOn`), never by host
-// tasks; a Notice renders that output. G2: the Holla play lists its steps
+// tasks; a Notice renders that output. G2: the Acme play lists its steps
 // in run order — fetch, line entries, checkout, notice — and every
 // reaction is an explicit `onChangeOf` edge, so the lowered play keeps
 // the author's order. G3: handlers run at end-of-stage; no step restarts

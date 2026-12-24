@@ -1,7 +1,7 @@
 use super::*;
 #[test]
 fn original_pins_and_only_rootless_ownership_substitution() -> Result<()> {
-    let source = include_bytes!("../../../testdata/workloads/pr66/restart-actions.pkl");
+    let source = include_bytes!("../../../testdata/workloads/synthetic/restart-actions.pkl");
     let contract = serde_json::from_str(include_str!(
         "../../ruxel-acceptance-manifest/restart-contract.json"
     ))?;
@@ -20,7 +20,7 @@ fn original_pins_and_only_rootless_ownership_substitution() -> Result<()> {
 
 #[test]
 fn payload_requires_conservative_absolute_shell_safe_ascii_path() -> Result<()> {
-    let source = include_bytes!("../../../testdata/workloads/pr66/restart-actions.pkl");
+    let source = include_bytes!("../../../testdata/workloads/synthetic/restart-actions.pkl");
     let contract = serde_json::from_str(include_str!(
         "../../ruxel-acceptance-manifest/restart-contract.json"
     ))?;

@@ -6,9 +6,9 @@ import "../inventory.pkl"
 
 name = "valid/ensure-line.pkl"
 
-stages { new Stage { title = "Holla config"; hosts = inventory.workers; steps {
-  new File { path = "/etc/holla/holla.conf"; content = "# holla\n" }
-  new EnsureLine { title = "Set the holla port"; path = "/etc/holla/holla.conf"; line = "port = 8080" }
-  new EnsureLine { title = "Set the holla host"; path = "/etc/holla/holla.conf"; line = "host = 0.0.0.0"; regexp = "host\\s*=.*" }
-  new ReplaceLine { title = "Drop the debug flag"; path = "/etc/holla/holla.conf"; regexp = "^debug = true$"; replace = "debug = false" }
+stages { new Stage { title = "Acme config"; hosts = inventory.workers; steps {
+  new File { path = "/etc/acme/acme.conf"; content = "# acme\n" }
+  new EnsureLine { title = "Set the acme port"; path = "/etc/acme/acme.conf"; line = "port = 8080" }
+  new EnsureLine { title = "Set the acme host"; path = "/etc/acme/acme.conf"; line = "host = 0.0.0.0"; regexp = "host\\s*=.*" }
+  new ReplaceLine { title = "Drop the debug flag"; path = "/etc/acme/acme.conf"; regexp = "^debug = true$"; replace = "debug = false" }
 } } }

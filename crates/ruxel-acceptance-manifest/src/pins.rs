@@ -7,17 +7,17 @@ pub(super) fn digest(bytes: &[u8]) -> String {
 }
 pub(super) fn pin(name: &str) -> &'static str {
     match name {
-        "control-flow" => "ecc224df9c5ef726a215557e2f7441fb83f6bb7569610311acb5fa28ddabee22",
-        "become-environment" => "d49377a484a5fcebacd14978d22839da5935c69982c49b945c1b47459eedc677",
-        "files-content" => "6c90a8d9c0ab1a6dc1b37d2c74e89689b05c128cb35628995d0feb5170ce73e8",
+        "control-flow" => "608798f92f90efa348ae6dccb2cfcaa9fae6e0178070814d521a28a35e11c5ac",
+        "become-environment" => "a90ff8e1f4d4a2730445535ae4d985075d5e433ca239a10f63eb2c4d3c6cada2",
+        "files-content" => "f8ab011f785c15ee8b9a4221b9833be63791bb7a2715d216383a01b36e320277",
         "postgresql-ownership" => {
-            "f562a87b17ac54acfcd3abadadaeac6267f03706a6428290f63832051450038e"
+            "97efa2eebee9b5cb54dca2ee497008b110317759abbd765aa8a13c99e21b6b50"
         }
-        "restart-actions" => "ebd7581bc19350532bcbef4644cde2323932ec779058b8eae6c1cb5c27ff0bb4",
-        "check-semantics" => "aac7b4fa92a05850730419462cd0ec7b0093ed421b1c5adb483500d7e335d2d3",
-        "multihost" => "7851293fa424cdd0b551f7b7a68d98cf28a2afab070c9433500da186b673def0",
+        "restart-actions" => "a1db5c7f58d0e237cd9b68a57b41286d24a31c8acc3bcdec1cbb0883ee74d76c",
+        "check-semantics" => "715b69b255f58f7727f8e4b2588b6f1cf2bf208a6c91ff0a3ccd194d0dd0f8f0",
+        "multihost" => "ff8a1967d082704831046a85b1c482394c1109862b76cce6e4c3f8b2706b9faa",
         "controller-delegation" => {
-            "1edef56f4099942f6c1469039f26a3aee32f6ed1b33d7f0391baa0487423bec7"
+            "3feca03a40c57c36cb11f4cf3a0983ee21904f91e86ecf1d85f9b6917a98efdd"
         }
         _ => "",
     }

@@ -7,11 +7,11 @@ import "../inventory.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   new postgres.Schema {
-    name = "wallet_tags"
+    name = "report_tags"
     loginDb = ""
-    owner = "chainargos"
+    owner = "app_admin"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

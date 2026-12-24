@@ -10,9 +10,9 @@ import "../inventory.pkl"
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   new postgres.Role {
     name = "0123456789012345678901234567890123456789012345678901234567890123"
-    password = postgres.secretPassword(core.fnox("CHAINARGOS_PASSWORD"))
+    password = postgres.secretPassword(core.fnox("APP_ADMIN_PASSWORD"))
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

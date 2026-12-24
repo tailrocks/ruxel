@@ -13,7 +13,7 @@ mod process;
 #[path = "../src/process_guard.rs"]
 mod process_guard;
 
-const GENERATED_KEY: &str = "PROCESSOR_DB_PASSWORD";
+const GENERATED_KEY: &str = "WORKER_DB_PASSWORD";
 const FETCHED_KEY: &str = "K8S_ADMIN_KUBECONFIG";
 const KUBECONFIG: &str = "apiVersion: v1\nkind: Config\ncurrent-context: fixture-admin\n";
 
@@ -31,7 +31,7 @@ stages {{ new Stage {{
   hosts {{ fixture }}
   steps {{
     new core.File {{
-      path = "{root}/processor.env"
+      path = "{root}/worker.env"
       mode = "0600"
       content = "PASSWORD=\(core.fnoxGenerated("{GENERATED_KEY}", "hex32"))\n"
     }}

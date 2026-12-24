@@ -1,7 +1,7 @@
 use super::*;
 
 pub fn check_semantics(root: &Path, cli: &Path, agent: &Path) -> Result<()> {
-    let bytes = fs::read(root.join("testdata/workloads/pr66/check-semantics.pkl"))?;
+    let bytes = fs::read(root.join("testdata/workloads/synthetic/check-semantics.pkl"))?;
     let actual: String = Sha256::digest(&bytes)
         .iter()
         .map(|byte| format!("{byte:02x}"))
@@ -11,7 +11,7 @@ pub fn check_semantics(root: &Path, cli: &Path, agent: &Path) -> Result<()> {
         "fixture changed; review it before running locally"
     );
     let temp = prepare()?;
-    let fixture_dir = temp.path().join("testdata/workloads/pr66");
+    let fixture_dir = temp.path().join("testdata/workloads/synthetic");
     fs::create_dir_all(&fixture_dir)?;
     let payload = temp.path().join("payload");
     fs::create_dir(&payload)?;

@@ -42,7 +42,7 @@ fn tasks(config: &serde_json::Value) -> Vec<&serde_json::Value> {
 /// the repository, the refresh and the install lower to tasks in the
 /// author's order, and the install stays a plain ordered step — no
 /// second shape, no watcher edge. The PGDG suite is static text the way
-/// the postgresql-nova play writes it.
+/// the setup-postgresql workflow writes it.
 #[test]
 fn an_install_after_a_refreshed_repository_lowers_in_order() -> Result {
     let config = valid("install-base-repository-install.pkl")?;

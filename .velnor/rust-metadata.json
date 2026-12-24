@@ -236,6 +236,16 @@
               "requires_features": false
             },
             {
+              "name": "docs",
+              "kinds": [
+                "test"
+              ],
+              "tests": true,
+              "doctest": false,
+              "source": "crates/ruxel-config/tests/docs.rs",
+              "requires_features": false
+            },
+            {
               "name": "dual_evaluator",
               "kinds": [
                 "test"
@@ -496,23 +506,23 @@
               "requires_features": false
             },
             {
-              "name": "workflow_postgres_nova",
+              "name": "workflow_postgres_setup",
               "kinds": [
                 "test"
               ],
               "tests": true,
               "doctest": false,
-              "source": "crates/ruxel-config/tests/workflow_postgres_nova.rs",
+              "source": "crates/ruxel-config/tests/workflow_postgres_setup.rs",
               "requires_features": false
             },
             {
-              "name": "workflow_postgres_nova_monitor",
+              "name": "workflow_postgres_setup_monitor",
               "kinds": [
                 "test"
               ],
               "tests": true,
               "doctest": false,
-              "source": "crates/ruxel-config/tests/workflow_postgres_nova_monitor.rs",
+              "source": "crates/ruxel-config/tests/workflow_postgres_setup_monitor.rs",
               "requires_features": false
             },
             {
@@ -1744,5 +1754,5 @@
     "crates/ruxel-proto/Cargo.toml": "04471c19b824f6146033e56c216aad2c1002ce6b68db02a280512eaacfd6a5ff",
     "crates/ruxel/Cargo.toml": "958bcee539704880984357a6d2a5baccfa98c37f09f10fbc4e3fb0e6d4d57981"
   },
-  "layout": "8a3ed12318df53707ead7b09d4000f4fd782c88b02775a4fd53db29886eb525b"
+  "layout": "d6f85b8e6dce2fc8ef3212d928344b9acff6c8691e232d556346177f0a9b4995"
 }

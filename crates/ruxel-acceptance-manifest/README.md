@@ -12,8 +12,7 @@ assets in the isolated Docker guest. A guest-local synthetic systemctl records
 the fixture's ssh restart handler without restarting an actual service. Fresh and
 repeated apply, check and diff over injected drift, and drift repair verify file
 observations and preview nonmutation. Repeated apply is not globally unchanged:
-several fixture tasks intentionally rewrite the same file in sequence. The
-fixture's pending frozen-baseline newline comparison remains separate evidence.
+several fixture tasks intentionally rewrite the same file in sequence.
 
 For controller delegation, the actual apply runs must pass the fixture's
 assertion on the delegated command's registered stdout. Separate check and diff
@@ -46,11 +45,8 @@ same-item deduplication and output redaction in check and diff, including a
 wrong-field negative control. It does not contact 1Password or establish full
 performance-snapshots acceptance.
 
-The actual CLI and local agent run with disposable temporary payloads only. This
-is not evidence for privileged workloads or full matrix parity. The candidate
-`acceptance-local` task runs both commands; aggregate execution remains blocked
-as documented in `docs/RUST-ACCEPTANCE-WIRING.md`. Former driver sources remain
-until coordinated removal.
+The actual CLI and local agent run with disposable temporary payloads only. The
+three scenarios in the command above need no root. `mise run acceptance-local` runs both commands.
 
 PostgreSQL and privilege escalation run only through host-side Docker
 orchestration. Each selected scenario creates a fresh container from a complete

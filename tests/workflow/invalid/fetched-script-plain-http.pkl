@@ -6,7 +6,7 @@ amends "modulepath:/ruxel/Workflow.pkl"
 import "../inventory.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
-  new FetchedScript { title = "Fetch over plain http"; url = "http://get.example.test/holla/install.sh"; dest = "/opt/holla-install.sh"; creates = "/opt/holla/.installed"; onChangeOf {} }
+  new FetchedScript { title = "Fetch over plain http"; url = "http://get.example.test/acme/install.sh"; dest = "/opt/acme-install.sh"; creates = "/opt/acme/.installed"; onChangeOf {} }
 } } }
 
 name = "invalid/fetched-script-plain-http.pkl"

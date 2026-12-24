@@ -19,8 +19,8 @@ output { value = new Ruxel.Config {
   workflow = "acceptance-manifest/postgres-session"
   inventory { hosts { ["fixture"] { address = "127.0.0.1" } }; groups { ["all"] { hosts { "fixture" } } } }
   plays { new { name = "Synthetic PostgreSQL session reuse"; targets { "all" }; tasks {
-    new { name = "First synthetic role"; becomeUser = "postgres"; operation = new Ruxel.PostgresRole { login_user = "postgres"; login_db = "postgres"; name = "ruxel_session_a"; state = "present"; login_port = 40000 } }
-    new { name = "Second synthetic role"; becomeUser = "postgres"; operation = new Ruxel.PostgresRole { login_user = "__SECOND_USER__"; login_db = "postgres"; name = "ruxel_session_b"; state = "present"; login_port = 40000 } }
+    new { name = "First synthetic role"; becomeUser = "postgres"; operation = new Ruxel.PostgresRole { login_user = "postgres"; login_db = "postgres"; name = "ruxel_session_a"; state = "present"; login_port = 5433 } }
+    new { name = "Second synthetic role"; becomeUser = "postgres"; operation = new Ruxel.PostgresRole { login_user = "__SECOND_USER__"; login_db = "postgres"; name = "ruxel_session_b"; state = "present"; login_port = 5433 } }
   } } }
 } }
 "#;
@@ -44,7 +44,7 @@ fn query(docker: &Docker, sql: &str) -> Result<String> {
             "-h",
             "/tmp/work/pg/socket",
             "-p",
-            "40000",
+            "5433",
             "-U",
             "postgres",
             "-d",
@@ -108,7 +108,7 @@ fn start(docker: &Docker) -> Result<()> {
             "-t",
             "20",
             "-o",
-            "-k /tmp/work/pg/socket -p 40000 -h '' -c log_connections=on",
+            "-k /tmp/work/pg/socket -p 5433 -h '' -c log_connections=on",
             "start",
         ],
         0,

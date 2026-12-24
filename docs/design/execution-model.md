@@ -1,7 +1,7 @@
 # Execution model
 
 This page describes what `crates/ruxel-engine` and `crates/ruxel-agent` do
-today. A behavior that is not built is marked **planned** and is not a promise.
+today. [Known limits](../known-limits.md) lists what they do not do.
 The workflow language lowers to the engine schema, so a stage is a `Play` and a
 step is one or more `Task` values (see [workflow language](workflow-language.md)).
 
@@ -64,8 +64,6 @@ Source: `crates/ruxel-engine/src/runtime/scheduler.rs` and
 - `Pause` waits for a number of seconds or minutes, or for a key press on a
   terminal. Without a terminal an interactive pause fails. The workflow
   language has no pause step.
-- A readiness probe type (`WaitFor`) is **planned**. See
-  [blocks and non-goals](blocks-and-non-goals.md).
 
 ## Handlers and triggers
 
@@ -86,8 +84,7 @@ Source: `crates/ruxel-engine/src/runtime/scheduler.rs` and
 
 There is no reboot step, no wait for a host to return, and no reconnect logic
 after a reboot. A workflow that reboots a host must end the play, and a later
-run starts a new connection. A reboot step with a wait for the host is
-**planned**.
+run starts a new connection.
 
 ## Interrupts and timeouts
 
@@ -97,19 +94,21 @@ run starts a new connection. A reboot step with a wait for the host is
   (`crates/ruxel-agent/tests/protocol/signals.rs`).
 - Killing the agent or losing the connection does not prove that a child
   process, such as a filesystem resize helper, has stopped. Establish that no
-  helper runs before another mutation (see [operator setup](../OPERATOR-SETUP.md)).
+  helper runs before another mutation (see
+  [the limits of filesystem growth](../known-limits.md#disks)).
 - The controller sets no signal handler of its own. `ExitCode::Interrupted`
   (130) is defined in `crates/ruxel/src/exit.rs`, and no code path returns it.
-  Handling `SIGINT` in the controller is **planned**.
 - Timeouts that exist: an SSH connect timeout of 15 seconds, an admission probe
   timeout of 15 seconds, the 30-second handshake timeout, and a 10-second limit
   on the agent's account lookups. No task has a timeout field, so a command
-  that does not return blocks its host. A per-step timeout is **planned**.
+  that does not return blocks its host.
 
 ## Exit codes
 
 `0` success, `1` internal error, `2` usage, `3` changes (with
-`--detailed-exitcode`), `4` invalid configuration, `5` guard refused, `6`
-secrets, `7` unreachable host, `8` failed task. An unreachable host takes
+`--detailed-exitcode`), `4` invalid configuration, `7` unreachable host, `8`
+failed task. A host that the guard refuses counts as unreachable. The codes `5`
+(guard refused), `6` (secrets) and `130` (interrupted) are defined, and no code
+path returns them. An unreachable host takes
 precedence over a failed task, and a failed task over changes. The table is in
 `crates/ruxel/src/exit.rs` and `crates/ruxel/src/commands/run.rs`.

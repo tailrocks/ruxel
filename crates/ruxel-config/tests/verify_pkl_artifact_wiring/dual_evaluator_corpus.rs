@@ -66,7 +66,7 @@ use harnesses::{harness_sources, harnesses};
 /// a named constant, a concatenation, a macro — is a loud failure,
 /// never an element the parse silently skips while the invariants
 /// above pass over the path it names. The terminator is part of that
-/// structure (`PRRT_kwDOS3Fimc62jyW4`): the array ends at the `];` the
+/// structure: the array ends at the `];` the
 /// scan reaches at an element boundary — the comment branch has eaten
 /// a comment's text, a `];` inside one included, long before — so a
 /// comment cannot end the array early and leave later entries
@@ -149,12 +149,12 @@ fn examples(harness: &str, declaration: &str) -> Result<Vec<String>> {
     Ok(examples)
 }
 
-/// `PRRT_kwDOS3Fimc62ioGG`: every workflow each dual-evaluator harness
+/// Every workflow each dual-evaluator harness
 /// names must be covered by the `dual-evaluator` check — the
-/// secret-language corpus and PR #94's systemd corpus alike. The lists
+/// secret-language corpus and the systemd corpus alike. The lists
 /// were once matched against a hand-maintained input list that could
-/// drift: PR #90 added `valid/user-missing-account.pkl` without
-/// declaring it, and a PR that changed only that file classified the
+/// drift: one change added `valid/user-missing-account.pkl` without
+/// declaring it, and a later change to only that file classified the
 /// mandatory check unaffected. Under velnor-gen every `[[lint]]` job
 /// runs on every ready pull request, so coverage holds by construction
 /// while the entry exists; the suites that would notice a missing entry
@@ -184,12 +184,12 @@ fn every_dual_evaluator_example_is_a_declared_input() -> Result {
 /// fixtures the harness sources read directly, and every corpus file a
 /// listed example imports by a relative path — the only way a case
 /// reaches a file beyond itself.
-/// `PRRT_kwDOS3Fimc62jyWq`: the walk is transitive — an example that
+/// The walk is transitive — an example that
 /// imports an aggregator (`recipes.pkl`) makes the evaluator open the
 /// aggregator's own imports too, so a corpus file reached only through
 /// an aggregator is still demanded — and the visited set bounds it:
 /// every file is parsed once; a cycle cannot loop it.
-/// `PRRT_kwDOS3Fimc62jyXrx`: nothing the suite never opens is required.
+/// Nothing the suite never opens is required.
 /// No example imports a recipe today, so `recipes.pkl` and its leaves
 /// are not demanded; the day an example imports one, it becomes
 /// required, because that is the day the suite reads it.
@@ -215,8 +215,8 @@ fn every_corpus_file_the_dual_evaluator_reads_is_declared() -> Result {
         }
     }
     // A harness source is a file the check reads too: a missing module
-    // breaks the mandatory check for a PR that changes only it
-    // (`PRRT_kwDOS3Fimc62pCSO`), so presence is still pinned here.
+    // breaks the mandatory check for a PR that changes only it,
+    // so presence is still pinned here.
     for source in harness_sources()? {
         if !repo().join(&source).is_file() {
             return Err(format!(

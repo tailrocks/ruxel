@@ -116,7 +116,7 @@ when you report it.
 3. **Local acceptance.** `mise run acceptance-local` runs the synthetic
    suite against real local agent processes on disposable paths.
 4. **A run on a fresh VM.** Apply the workflow to a new disposable machine
-   authorized for the test. See [operator setup](../OPERATOR-SETUP.md).
+   authorized for the test.
 5. **A second run with zero changes.** Apply again, then run
    `check --detailed-exitcode`. The recap shows no changed task and the exit
    code is `0`.

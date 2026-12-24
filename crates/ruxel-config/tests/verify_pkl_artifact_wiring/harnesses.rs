@@ -9,8 +9,8 @@ use super::mask::code;
 use super::scan::declared_at;
 
 /// The dual-evaluator harness targets, derived from the `[[test]]`
-/// entries Cargo gates behind the `dual-evaluator` feature
-/// (`PRRT_kwDOS3Fimc62pCSX`): the feature gate is what hides those
+/// entries Cargo gates behind the `dual-evaluator` feature:
+/// the feature gate is what hides those
 /// targets from the pkl-less lanes, so it is also what names them — a
 /// third dual-evaluator target cannot run without Cargo declaring it,
 /// and a gated target that carries no `EXAMPLES` corpus this parse
@@ -66,8 +66,8 @@ pub(super) fn harnesses() -> Result<Vec<(String, String)>> {
     Ok(harnesses)
 }
 
-/// The Rust sources under one directory, at any depth
-/// (`PRRT_kwDOS3Fimc62plX_l`): a `mod foo;` backed by `foo/mod.rs`
+/// The Rust sources under one directory, at any depth:
+/// a `mod foo;` backed by `foo/mod.rs`
 /// nests, and every nested harness source is a harness source. The
 /// files join the frontier rather than the finished list: only the
 /// frontier is read for a `#[path = "..."]` of its own, and a module
@@ -144,7 +144,7 @@ fn path_attributes(text: &str) -> Result<Vec<String>> {
 
 /// The source files of the dual-evaluator harnesses — every gated
 /// target and every module file under its sibling directory, at any
-/// depth (`PRRT_kwDOS3Fimc62pCSO`): a harness module is itself a file
+/// depth: a harness module is itself a file
 /// the check reads, and must be declared an input the way its corpus
 /// files are, or a PR changing only it classifies the mandatory check
 /// unaffected.
@@ -260,7 +260,7 @@ pub(super) fn runtime_files(harnesses: &[(String, String)]) -> Result<Vec<String
 
 /// The mise `dual-evaluator` task is CI's mandatory runner for the
 /// gated targets; every harness the contract discovers must appear in
-/// its commands (`PRRT_kwDOS3Fimc62plYG`): a harness wired into the
+/// its commands: a harness wired into the
 /// corpus the task never executes is a corpus nobody checks, and the
 /// contract says so rather than passing over it.
 pub(super) fn task_runs_every_harness(harnesses: &[(String, String)]) -> Result<()> {

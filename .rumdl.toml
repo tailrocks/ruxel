@@ -5,5 +5,4 @@ exclude = [
   "**/target/**",
   "**/AGENTS.md", # agent instruction files, not product documentation
   "**/CLAUDE.md",
-  "tools/**", # Ansible-parity tools, deleted by the Ruxel rewrite
 ]

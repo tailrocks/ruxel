@@ -1,20 +1,179 @@
 # Ruxel
 
-Ruxel is a Rust automation controller and agent for configuring hosts from typed
-[Pkl](https://pkl-lang.org/) modules. A controller evaluates a local module,
-validates the resulting inventory and tasks, and runs operations through an
-agent. The project is pre-1.0 and under active development; interfaces and
-behavior can change.
+Ruxel sets up Linux servers from typed [Pkl](https://pkl-lang.org/) files.
+You describe the packages, files, users, services, disks, and databases that a server must have, and Ruxel connects over SSH and changes only what differs.
+It is one command on your machine and one small agent on the server, both written in Rust, and the server needs no Python.
 
-The current migration replaces the former YAML and INI input with Pkl. The
-schema covers host configuration, storage, PostgreSQL, controller operations,
-expressions, and secret references. Coverage and end-to-end verification are
-still in progress; the presence of a schema class alone does not establish that
-an operation is verified on every platform.
+> [!WARNING]
+> Ruxel is a research project before version 1.0. It is not ready for production.
+> Any commit can change the language, the command line, or the behavior, with no compatibility period.
+> Try it on servers that you can delete.
 
-## Build and check
+## When to use it
 
-Use the pinned tools in `mise.toml`:
+Ruxel fits when all of these are true:
+
+- Your servers run Debian, Ubuntu, or another distribution with `apt` and systemd.
+- You can log in over SSH as `root`.
+- You want mistakes in a configuration to fail before a connection is made. Examples are a wrong field name, an invalid address, or two steps that want different content in one file.
+- You accept a young tool, and you test on disposable machines first.
+
+Use something else when one of these is true:
+
+- You need a stable tool for production today. [Ansible](https://docs.ansible.com/) is mature and has thousands of modules.
+- Your servers use `dnf`, `pacman`, or `apk`, or they run Windows. Ruxel has no steps for these systems.
+- You reach your servers through a jump host. Ruxel refuses proxied connections.
+- You log in as a normal user and become `root` with `sudo`. Ruxel does not use `sudo`.
+
+The page on [known limits](docs/known-limits.md) has the complete list.
+
+## First example
+
+This workflow makes one directory and one file. It is [`examples/hello.pkl`](examples/hello.pkl) in this repository.
+
+```pkl
+amends "modulepath:/ruxel/Workflow.pkl"
+
+name = "hello"
+
+local server = new Host { name = "server"; address = "192.0.2.10" }
+
+stages {
+  new Stage {
+    title = "Say hello"
+    hosts { server }
+    steps {
+      new Directory { path = "/tmp/ruxel-hello" }
+      new File {
+        path = "/tmp/ruxel-hello/hello.txt"
+        content = "Hello from Ruxel\n"
+      }
+    }
+  }
+}
+```
+
+A workflow has stages, a stage has hosts and steps, and a step says how one thing must be.
+
+[Build the two programs](#get-the-programs), then run the example on your own machine.
+With `--local`, Ruxel starts the agent as a local process. It makes no SSH connection, so the address in the file is not used.
+
+> [!CAUTION]
+> `--local` changes the machine on which you run it. This example writes only below `/tmp`.
+
+1. See what would change:
+
+   ```sh
+   target/release/ruxel check examples/hello.pkl \
+     --local --agent target/release/ruxel-agent \
+     --state-dir /tmp/ruxel-state --output human
+   ```
+
+2. Make the change:
+
+   ```sh
+   target/release/ruxel apply examples/hello.pkl \
+     --local --agent target/release/ruxel-agent \
+     --state-dir /tmp/ruxel-state --output human
+   ```
+
+   The last line is the summary of the host. It reports two changes:
+
+   ```text
+   server: {"planned":0,"ok":2,"changed":2,"failed":0,"skipped":0,"rescued":0,"ignored":0}
+   ```
+
+3. Run the command from step 2 again. The summary now says `"changed":0`, because the directory and the file are already as described.
+
+To remove the example, delete `/tmp/ruxel-hello` and `/tmp/ruxel-state`.
+
+To use a real server, put its IP address in `address`, build [the agent for Linux](#the-agent-for-a-server), and leave out `--local` and `--state-dir`:
+
+```sh
+target/release/ruxel check examples/hello.pkl \
+  --agent target/x86_64-unknown-linux-musl/release/ruxel-agent --output human
+```
+
+Before the first run, log in once with `ssh root@ADDRESS`, compare the host key, and accept it. Ruxel refuses an unknown host key unless you give `--accept-new-host-key`.
+When `check` reports what you expect, run the same command with `apply`.
+
+## Get the programs
+
+No published build runs the workflows in this documentation.
+The only download is the [`preview` release](https://github.com/tailrocks/ruxel/releases/tag/preview) of August 2026.
+It is older than the Pkl language, reads a different kind of file, and has no agent in its archives.
+Build from source instead.
+
+You need Git, a C compiler, and [rustup](https://rustup.rs/). The file `rust-toolchain.toml` selects the Rust version, and rustup installs it.
+On Debian or Ubuntu, install these packages first. The agent compiles a C library, `libblkid`, on Linux.
+
+```sh
+sudo apt install build-essential pkgconf libclang-dev curl ca-certificates xz-utils git
+```
+
+Then build:
+
+```sh
+git clone https://github.com/tailrocks/ruxel.git
+cd ruxel
+cargo build --release --locked -p ruxel -p ruxel-agent
+```
+
+The programs are `target/release/ruxel` and `target/release/ruxel-agent`.
+
+### The agent for a server
+
+Ruxel copies the agent to each server, so the agent must match the system of the server and not the system of your machine.
+The repository has a build for x86-64 Linux that needs no shared libraries. It needs [mise](https://mise.jdx.dev/) 2026.11.1 or later, a running Docker, and `pkg-config`. On macOS it also needs the Xcode Command Line Tools.
+Run these commands in the repository:
+
+```sh
+mise run install
+mise run agent
+```
+
+The result is `target/x86_64-unknown-linux-musl/release/ruxel-agent`.
+[Building the agent](docs/building-libblkid.md) explains what this build does.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `ruxel plan FILE` | Counts the selected operations. It does not connect. |
+| `ruxel check FILE` | Connects and reports what would change. |
+| `ruxel diff FILE` | Does the same as `check` and shows the change in the content of files where it can. |
+| `ruxel apply FILE` | Makes the changes. |
+| `ruxel config dump FILE` | Prints the evaluated configuration, or the complete error message when the file has a mistake. |
+| `ruxel schema export DIR` | Writes the Pkl modules of this build for your editor and the `pkl` program. |
+
+In `check` and `diff` no step makes its change. Two things still happen on the server:
+
+- Ruxel stores its agent and a few files of its own in `/var/lib/ruxel`.
+- A `Capture` step runs its script, because later steps need the output. Write captures that only read.
+
+`ruxel apply --help` lists all options.
+
+## Documentation
+
+- [Known limits](docs/known-limits.md)
+- [Workflow language](docs/design/workflow-language.md): stages, steps, recipes, and what evaluation rejects
+- [Moving from Ansible](docs/design/ansible-migration.md)
+- [Architecture](docs/ARCHITECTURE.md) and [execution model](docs/design/execution-model.md)
+- [Idempotency and verification](docs/design/idempotency-and-verification.md)
+- [Secrets in output and state](docs/secret-provenance.md)
+- [Pkl rules for this project](docs/design/pkl-authoring-and-pklr.md)
+- [Changelog](CHANGELOG.md)
+
+The fields of each step are described in the Pkl modules themselves:
+[Core](schema/ruxel/Core.pkl), [Linux](schema/ruxel/Linux.pkl), [Debian](schema/ruxel/Debian.pkl), [Systemd](schema/ruxel/Systemd.pkl), [Storage](schema/ruxel/Storage.pkl), and [Postgres](schema/ruxel/Postgres.pkl).
+
+## State of the project
+
+The steps in these modules work on Debian and Ubuntu as far as their tests go.
+Most tests run the agent against temporary files and against stand-ins for system programs such as `apt-get`. A few start a real server program in a container.
+A step in the language is not a promise that it was tried on your system.
+
+## Work on Ruxel
 
 ```sh
 mise run install
@@ -22,153 +181,10 @@ mise run build
 mise run check
 ```
 
-`mise run agent` builds a static x86-64 Linux agent. `mise run acceptance-local`
-runs the local synthetic acceptance suite. It uses disposable local files and
-processes; inspect the suite before running it on a machine with valuable data.
-
-## Configuration
-
-Create a module, for example `example.pkl`:
-
-```pkl
-import "modulepath:/ruxel/engine/Engine.pkl" as R
-
-config = new R.Config {
-  inventory {
-    hosts { ["fixture"] = new R.Host { address = "127.0.0.1" } }
-  }
-  plays {
-    new R.Play {
-      name = "Example"
-      targets { "fixture" }
-      tasks {
-        new R.Task {
-          name = "Write a fixture file"
-          operation = new R.Copy {
-            dest = "/tmp/ruxel-example.txt"
-            content = "hello\n"
-            mode = "0644"
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-The `config` property contains an `R.Config`. Hosts and groups are selected by
-name in each play. Tasks can use typed operations, conditions, loops, registered
-results, handlers, and blocks. See [the engine schema](schema/ruxel/engine/Engine.pkl) for the
-available fields and [the architecture](docs/ARCHITECTURE.md) for evaluation
-and execution details. `R.Lookup` describes a secret or external lookup; keep
-secret values out of Pkl files and logs.
-
-### The modules come from the binary
-
-Every `ruxel` binary serves the Pkl modules it was built with under
-`modulepath:/ruxel/`: workflows amend `modulepath:/ruxel/Workflow.pkl`, which
-extends `Core.pkl`, and import the layer modules (`Linux.pkl`, `Systemd.pkl`,
-`Debian.pkl`) for the system-specific steps they use; recipes and inventories
-extend `modulepath:/ruxel/Core.pkl`; configurations written against the engine
-import `modulepath:/ruxel/engine/Engine.pkl`. Configuration never
-contains a copy of a Ruxel module. `ruxel plan`, `check`, `diff` and `apply` admit only a
-configuration built from the module this process serves; they refuse one
-evaluated against any copy, even an export of the same binary, and name the
-schema fingerprints in the error.
-
-Share roles and other Pkl libraries the same way. Pass directories with
-`--module-path DIR[:DIR...]`, as with `pkl eval --module-path`, and import their
-modules as `modulepath:/<path inside the directory>`. The directories are
-searched in order after the compiled-in modules, so no directory can replace
-anything under `modulepath:/ruxel/`.
-
-A configuration can import and `read()` only files beneath its root
-directory and the `--module-path` directories. The root directory is the root
-module's directory unless `--root-dir DIR` names a wider one, as with
-`pkl eval --root-dir`; use it when a root module imports `../` siblings. Paths
-that leave these directories, absolute `file:` paths outside them, and symlinks
-inside them are refused. Environment variables, external properties,
-network imports, and module and resource globs (`import*`, `read*`) are not
-available.
-
-For editors and the `pkl` CLI, export the schema into an ignored directory and
-pass that directory as the module path:
-
-```sh
-ruxel schema export .ruxel/module-path
-pkl eval --module-path .ruxel/module-path example.pkl
-```
-
-The export is for editors and the `pkl` CLI only: `ruxel` refuses a
-configuration that imports it by path. Run the export again after you upgrade
-`ruxel`.
-
-Inspect evaluated configuration without executing tasks:
-
-```sh
-ruxel config dump example.pkl
-```
-
-`config dump` prints evaluated values. Do not use it to print secrets. Evaluation
-uses local Pkl files with an empty evaluator environment; runtime lookups are
-resolved by the controller.
-
-`Copy.src` supports regular controller files up to an aggregate 32 MiB per task
-request, including loop iterations. Sources already larger than the remaining
-limit are rejected before reading their content; reads remain bounded if a file
-grows after its size is checked. Every task plan must also fit the 64 MiB protocol
-frame limit.
-
-## Run
-
-```sh
-ruxel plan example.pkl --agent /path/to/ruxel-agent
-ruxel check example.pkl --agent /path/to/ruxel-agent
-ruxel diff example.pkl --agent /path/to/ruxel-agent
-ruxel apply example.pkl --agent /path/to/ruxel-agent
-```
-
-`plan` lists selected operations without connecting or resolving runtime values.
-`check` and `diff` connect to targets and request non-mutating operation checks;
-`apply` executes changes. A task with `checkMode = false` overrides check mode
-and can execute changes during `check` or `diff`; the default and `true` request
-a non-mutating check. Operation support for check and diff varies, so verify a
-new workflow on disposable targets first. `--hosts` and `--tags` select hosts and
-tasks, `--jobs` controls concurrency, and `--output human` selects readable
-progress. `--known-hosts` and `--ssh-key` configure SSH; strict host-key
-checking is the default. Use `--accept-new-host-key` only when the applicable
-SSH policy permits it. `--synthetic-secrets` supplies deterministic synthetic
-lookup values for tests. `--log-file` writes redacted JSONL events to a new
-private file and refuses to overwrite an existing file.
-
-The local agent mode is for disposable local workloads only. It requires both
-`--local` and `--state-dir`; operations can modify the local machine. Do not
-run a configuration against a target unless you are authorized to do so and
-have applied the guard policy required by your environment. `check` and `diff` still contact targets.
-
-Exit status is `0` on success, `2` for command-line usage, `4` for invalid
-configuration, and `8` for failed tasks. `--detailed-exitcode` returns `3` when
-successful execution reports changes; in plan mode, selected potential
-operations also produce `3`. Internal errors return `1`. Other
-reserved codes are defined in `crates/ruxel/src/exit.rs`.
-
-## Design
-
-The design documents explain the reasoning and the rules behind the language
-and the engine:
-
-- [Workflow language](docs/design/workflow-language.md)
-- [Idempotency and verification](docs/design/idempotency-and-verification.md)
-- [Pkl authoring and pklr](docs/design/pkl-authoring-and-pklr.md)
-- [Blocks and non-goals](docs/design/blocks-and-non-goals.md)
-- [Execution model](docs/design/execution-model.md)
-
-## Development
-
-Install hooks with `mise exec -- hk install --mise`. See
-[operator setup](docs/OPERATOR-SETUP.md) for isolated fixture guidance and
-[handoff](docs/RESTORE.md) for verification status. Do not put real host
-identities or secrets in this public repository.
+`mise run check` runs the formatter, the lints, all tests, and the acceptance suite `mise run acceptance-local`.
+The suite starts real agents on temporary files on your machine.
+Install the Git hooks with `mise exec -- hk install --mise`.
+Never put real host names, addresses, or secrets in this repository. It is public.
 
 ## License
 

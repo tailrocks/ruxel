@@ -1,9 +1,9 @@
 # Local isolation acceptance
 
-Safe Rust replacements for the four PR66 host-isolation, handshake-isolation,
-post-handshake-isolation, and partial-recap acceptance drivers. This standalone
-crate runs the supplied real CLI and agent through local pipes only. It creates
-synthetic local inventories and never invokes an SSH or network transport.
+Tests that a failure of one host does not affect the others: before the
+handshake, during it, after it, and in the recap. This standalone crate runs the
+supplied real CLI and agent through local pipes only. It creates synthetic local
+inventories and never invokes an SSH or network transport.
 
 ```sh
 cargo test --locked -p ruxel-acceptance-isolation
@@ -16,7 +16,7 @@ The fixtures import `modulepath:/ruxel/engine/Engine.pkl`, which the `ruxel` bin
 under test serves from its own build. Linux and macOS are supported. The runner and all authored helpers forbid unsafe Rust. No interpreter
 or runtime compiler is required.
 
-Assertions retained from the original drivers:
+The runner asserts:
 
 - Four distinct host facts, exactly two concurrent instrumented commands, and a
   barrier between plays. Every instrument event is appended under a standard
@@ -40,6 +40,4 @@ failure, output overflow, or timeout. Descendants that deliberately create new
 process groups or sessions remain outside that cleanup boundary. Fixture journals
 are limited to 1 MiB, and HelloAck frames to 4 MiB.
 
-The candidate `acceptance-local` task runs both tests and runner. Aggregate
-execution remains blocked as documented in `docs/RUST-ACCEPTANCE-WIRING.md`.
-Former driver sources remain until coordinated removal.
+`mise run acceptance-local` runs the tests and the runner.
