@@ -22,7 +22,7 @@ The agent is one file. It needs no Python, and [the portable build](building-lib
 
 `plan` ends after the second point. `check` and `diff` go through all points, but the agent only compares.
 
-The messages between the programs are [Protocol Buffers](https://protobuf.dev). Both sides must have the same protocol version, so a `ruxel` never works with an agent that does not match.
+The messages between the programs are [Protocol Buffers](https://protobuf.dev). Both sides must have the same protocol version, so `ruxel` refuses an agent with another protocol version. Build both programs from the same commit.
 
 ## Why a second run changes nothing
 
@@ -32,7 +32,7 @@ A `File` compares content, mode, and owner. `AptPackages` asks the package datab
 A program has no state that Ruxel can see. You say with `creates`, `onChangeOf`, and `changes` when it runs and what it reports.
 
 After a successful step, the agent can store the result together with facts about the thing, such as the hash of a file or the version of a package. On the next run it checks these facts and skips the step when all of them hold.
-It stores nothing for a step that receives a secret.
+It stores nothing for a step that receives a secret. After the first such step, it skips no step on that server any more.
 [Idempotency and verification](design/idempotency-and-verification.md) has the exact rules.
 
 ## What makes it fast
@@ -40,7 +40,7 @@ It stores nothing for a step that receives a secret.
 - One agent process serves a host for the whole run. No program is copied and started for each step.
 - `ruxel` connects to the hosts at the same time, and up to `--jobs` hosts work at the same time.
 - Hosts do not wait for each other after each step, only at the end of a stage.
-- A step whose stored result still holds needs only the check of its facts.
+- A step whose stored result still holds needs only the check of its facts. This does not apply to a server that has received a secret.
 - The agent stays on the server, so a later run does not copy it again.
 - Pkl is evaluated once, before the run.
 
@@ -62,5 +62,5 @@ You can also build a `ruxel` that refuses certain addresses. Write one address o
 ## Secrets
 
 `ruxel` reads a secret from its store when a step needs it, during `apply`, and sends it to the agent for that step.
-The output shows a short fingerprint and not the value.
+The output hides the value. For a changed file, it shows a short fingerprint.
 [Secrets in output and state](secret-provenance.md) states what is protected and what is not.

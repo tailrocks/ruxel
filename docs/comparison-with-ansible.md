@@ -11,13 +11,13 @@ This page helps you choose, and then shows how to move a playbook.
 | Language | YAML with Jinja templates. | [Pkl](https://pkl-lang.org), a typed configuration language. |
 | Checks before the run | `--syntax-check` reads the structure. `ansible-lint` finds many mistakes. A wrong variable name or type usually appears when the task runs. | The whole workflow is evaluated first. A wrong field name, type, or reference between steps stops the run before the first connection. |
 | Decisions during the run | `when`, `until`, `block` and `rescue`, and registered variables in almost every field. | Only `creates`, `onChangeOf`, `Capture`, and `retry`. |
-| Needed on the server | Python for most modules. | A Linux system and `root` over SSH. Ruxel copies one program to the server. |
+| Needed on the server | Python for most modules. | A Linux system, and `root` over SSH with SFTP. Ruxel copies one program to the server. |
 | Work on the server | Sends a module and starts it for each task. | Starts one agent for each host and run, and sends it all tasks. |
-| Repeated runs | Every module looks at the server again. | The same, and the agent skips a step when its stored result still holds. |
+| Repeated runs | Every module looks at the server again. | The same. The agent also skips a step when its stored result still holds, except on a server that has received a secret. |
 | Order of hosts | By default all hosts finish a task before the next task. Other strategies exist. | Each host goes through a stage at its own speed. All hosts finish a stage before the next stage. |
 | Check and diff | `--check` and `--diff`. Support depends on the module. | `ruxel check` and `ruxel diff`. [Support](reference/support.md) lists each step. |
-| Secrets | Ansible Vault, and lookup plugins for many stores. | fnox and 1Password. No encrypted files. |
-| Modules | Thousands, for Linux, Windows, network devices, and cloud services. | [About forty steps](reference/steps.md) for Linux, most of them for Debian and Ubuntu. |
+| Secrets | Ansible Vault, and lookup plugins for many stores. | fnox and 1Password. Ruxel has no encrypted files of its own. |
+| Modules | Thousands, for Linux, Windows, network devices, and cloud services. | [Fewer than fifty steps](reference/steps.md) for Linux, with package steps only for `apt`. |
 | Extensions | Your own modules and plugins, and collections from Ansible Galaxy. | Recipes in Pkl. A new kind of step needs a change to Ruxel. |
 | Escalation | `become` with `sudo` and other methods. | Log in as `root`. |
 | Maturity | First released in 2012, widely used, with stable releases and commercial support. | No stable release. The language can change at any time. |
@@ -60,23 +60,28 @@ This page helps you choose, and then shows how to move a playbook.
 | `register` | `Capture` and `stdout()` |
 | `until`, `retries`, `wait_for`, `uri` | `Capture` with `retry` |
 | `delegate_to` | `runOn` of `Capture` and `FetchSecret` |
-| `notify` and handlers | `onChangeOf`, `restartOnChangeOf`, `reloadOnChangeOf` |
+| `notify` and handlers | `restartOnChangeOf` and `reloadOnChangeOf` run at the end of the stage. `onChangeOf` runs the program at its place in the stage. |
 | `block` with `rescue` or `always` | Nothing |
 | `become_user` | `becomeUser` on `Capture` and the PostgreSQL steps |
-| `apt` | `debian.AptPackages`, `debian.AptPackageIndex`, `debian.AptSystemUpgrade` |
+| `apt` with `state: present` or `latest`, or `update_cache` | `debian.AptPackages`, `debian.AptPackageIndex` |
+| `apt` with `upgrade` | `debian.AptSystemUpgrade`. Refresh the lists in a separate workflow first. |
+| `apt` with `state: absent` | A `Command` with `apt-get` |
 | `apt_repository`, `apt_key` | `debian.AptRepository` |
 | `debconf` | `debian.DebconfEntry` |
 | `copy`, `template` | `File` |
-| `file` | `Directory`, `Symlink`, `Absent` |
+| `file` | `Directory`, `Symlink`, `Absent`. `Directory` sets no owner or group. |
 | `lineinfile`, `replace` | `EnsureLine`, `ReplaceLine` |
 | `command`, `shell`, `script` | `Command`, `Script` |
 | `get_url` | A `Script` that downloads the file and checks it |
-| `systemd` | `systemd.Service`, `systemd.SystemdTimer` |
+| `systemd`, `service` | `systemd.Service`, `systemd.SystemdTimer` |
 | `user`, `group` | `linux.User`, `linux.Group` |
-| `authorized_key` | `File` |
+| `authorized_key` | `File`, which replaces all keys of the account |
 | `sysctl`, `timezone`, `iptables` | `linux.Sysctl`, `linux.Timezone`, `linux.IptablesRule` |
 | `git` | `linux.GitCheckout`, `linux.GitBranch` |
 | `lvg`, `lvol`, `filesystem`, `mount` | `storage.VolumeGroup`, `storage.LogicalVolume`, `storage.Filesystem`, `storage.Mount` |
 | `postgresql_user`, `postgresql_db`, `postgresql_schema`, `postgresql_privs`, `postgresql_pg_hba` | `postgres.Role`, `postgres.Database`, `postgres.Schema`, `postgres.Privilege`, `postgres.renderPgHba` |
+| `cron` | `systemd.SystemdTimer`, or a `File` in `/etc/cron.d` |
+| `assert`, `stat` | A `Capture` that fails |
+| `blockinfile`, `unarchive`, `reboot` | Nothing. Use a `Script`, but do not reboot a server within a run. |
 | Ansible Vault | fnox or 1Password |
 | `--check`, `--diff`, `--tags`, `--limit` | `check`, `diff`, `--tags`, `--hosts` |
