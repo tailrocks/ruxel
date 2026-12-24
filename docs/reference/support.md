@@ -30,7 +30,7 @@ Try a workflow on a machine that you can delete before you use it.
 - `check` and `diff` look at the server as it is. They do not see what an earlier step would create, with a few exceptions such as a new group for a new user.
 - `diff` prints the complete old and new text of a file. The old text can hold a secret that was on the server before.
 - When you delete a step from a workflow, Ruxel does not undo it on the server.
-- After a step with a secret, the agent marks the server. From then on the output hides the names and results of later steps, and the agent skips no step because of a stored result. Both hold for later runs too. [Durable agent state](../secret-provenance.md#durable-agent-state) explains the mark.
+- After a step with a secret, the agent marks the server. From then on the output hides the names and results of later steps, and the agent skips no step because of a stored result. Both hold for later runs too. The mark is not limited to the server with the secret: every server that runs a later step of the same run gets it, and so does every server that runs a step in a run in which another host cannot be reached. [Durable agent state](../secret-provenance.md#durable-agent-state) explains the mark.
 
 ## Any Linux
 

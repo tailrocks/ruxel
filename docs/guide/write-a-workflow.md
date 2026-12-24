@@ -128,7 +128,7 @@ If a step fails before the end of the stage, the restart does not happen.
 
 - Write the text between `"""` lines, and put values in it with `\(…)`.
 - Read a file that is beside the workflow with `read("files/name").text`.
-- Put the name or the address of the server into the text with `\(module.currentHost.name)` or `\(module.currentHost.address)`. They work only inside the content of a file or a notice.
+- Put the name or the address of the server into the text with `\(module.currentHost.name)` or `\(module.currentHost.address)`. They work only inside the content of a `File`. To show a value of the server in a `Notice`, read it with a `Capture`.
 
 ```pkl
         content = """
@@ -195,7 +195,7 @@ Ruxel hides the reason when it cannot read a secret. Test the secret first with 
 
 ## Reuse steps
 
-A recipe is a class with fields and a list of steps.
+A recipe is a class of yours that extends `Recipe`. It has fields, and its function `steps()` returns the list of steps. This is the start of one:
 
 ```pkl
 /// An nginx server that answers on one port.

@@ -41,11 +41,11 @@ The commands use [`examples/files.pkl`](../../examples/files.pkl). Put the addre
    ruxel check examples/files.pkl --output human
    ```
 
-2. Read the steps that report a change. To see the text, run `diff`. Each result is JSON, and [jq](https://jqlang.org/) prints the server, the step, and the text with line breaks:
+2. Read the steps that report a change. To see the text, run `diff`. Each result is JSON, and [jq](https://jqlang.org/) prints the server, the step, and the text with line breaks. The `gsub` replaces control characters, because a file on the server can contain some that change your terminal:
 
    ```sh
    ruxel diff examples/files.pkl --log-file diff.jsonl
-   jq -r 'select(.result.diff) | "\(.host): \(.task)", .result.diff' diff.jsonl
+   jq -r 'select(.result.diff) | "\(.host): \(.task)", .result.diff | gsub("[^\\P{C}\\n\\t]"; "?")' diff.jsonl
    ```
 
    Ruxel refuses a log file that exists, so delete `diff.jsonl` before you repeat the command.
@@ -102,7 +102,7 @@ In a script, read the exit code:
 | 7 | At least one host could not be reached, or Ruxel refused the connection. |
 | 8 | At least one step failed. |
 
-`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It always returns 3 for a workflow with a secret in a file, and for one with a `Command` or `Script` that has no `creates`, no `onChangeOf`, and no `changes = "never"`.
+`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It returns 3 in almost every case for a workflow with a secret in a file, and always for one with a `Command` or `Script` that has no `creates`, no `onChangeOf`, and no `changes = "never"`.
 
 After a step with a secret, the output hides the names of hosts and steps, also in later runs. [Secrets in output and state](../secret-provenance.md#durable-agent-state) explains why.
 
@@ -137,7 +137,7 @@ If Ruxel prints `configuration evaluation failed`, run `ruxel config dump FILE` 
 ## Skip work that is already done
 
 The agent stores the results of some steps on the server in `/var/lib/ruxel`. On the next run it looks at the file, package, or service and skips the step when nothing has changed.
-`--no-cache` runs every step in full. After a step with a secret, or when a host of the run cannot be reached, Ruxel also runs every step in full.
+`--no-cache` runs every step in full. After a step with a secret on any host, or when a host cannot be reached, Ruxel also runs every later step of the run in full, on all hosts. [Rules for all steps](../reference/support.md#rules-for-all-steps) states what this means for later runs.
 
 ## Remove Ruxel from a server
 
