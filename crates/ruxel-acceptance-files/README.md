@@ -8,7 +8,7 @@ paths; it does not use a server. Run from the repository root after building bot
 cargo test --locked -p ruxel-acceptance-files
 cargo run --locked -p ruxel-acceptance-files -- \
   --ruxel target/debug/ruxel --agent target/debug/ruxel-agent \
-  --asset testdata/workloads/pr66/assets/template.pkl
+  --asset testdata/workloads/synthetic/assets/template.pkl
 ```
 
 The fixture checks fresh application, idempotence, drift repair, and check/diff

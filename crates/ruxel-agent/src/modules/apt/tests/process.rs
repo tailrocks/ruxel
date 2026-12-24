@@ -72,8 +72,7 @@ esac
 
 /// The runner forces a stable locale on its apt subprocesses: `maintenance`
 /// determines `changed` from the English summary strings, and apt-get
-/// prints translated prose under a non-C `LANG` or `LC_ALL` (review thread
-/// `PRRT_kwDOS3Fimc62Z486`).
+/// prints translated prose under a non-C `LANG` or `LC_ALL`.
 #[test]
 fn production_runner_forces_a_stable_locale_on_apt_subprocesses()
 -> Result<(), Box<dyn std::error::Error>> {

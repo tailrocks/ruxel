@@ -4,7 +4,7 @@
 amends "modulepath:/ruxel/Workflow.pkl"
 import "../inventory.pkl"
 
-local ready = new Notice { title = "Report readiness"; message = "Holla is ready" }
+local ready = new Notice { title = "Report readiness"; message = "Acme is ready" }
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   ready

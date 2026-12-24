@@ -5,10 +5,10 @@ amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Storage.pkl" as storage
 import "../inventory.pkl"
 
-local uuid = new Capture { title = "Read the nova volume UUID"; bash = "uuid=$(blkid -s UUID -o value /dev/ruxel_nova/data); printf 'UUID=%s' \"$uuid\"" }
+local uuid = new Capture { title = "Read the data volume UUID"; bash = "uuid=$(blkid -s UUID -o value /dev/ruxel_data/data); printf 'UUID=%s' \"$uuid\"" }
 
 name = "invalid/storage-mount-unlisted-capture.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
-  new storage.Mount { title = "Mount the nova volume"; src = uuid.stdout(); path = "/var/lib/postgresql" }
+  new storage.Mount { title = "Mount the data volume"; src = uuid.stdout(); path = "/var/lib/postgresql" }
 } } }

@@ -5,25 +5,25 @@ amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Postgres.pkl" as postgres
 import "../inventory.pkl"
 
-stages { new Stage { title = "Looker reads redshift"; hosts = inventory.workers; steps {
+stages { new Stage { title = "Reporting reads warehouse"; hosts = inventory.workers; steps {
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "table"
     privs = "SELECT"
     objs { "ledger" }
-    role = "looker"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "table"
     privs = "SELECT"
     objs { "ledger" }
     schema = "public"
-    role = "looker"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

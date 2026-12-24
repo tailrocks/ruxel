@@ -40,13 +40,13 @@ fn generated_values_are_registered_with_the_redaction_registry() -> Result<()> {
     lookups
         .ensure_generated(
             &[GeneratedRequest {
-                key: "PROCESSOR_DB_PASSWORD".into(),
+                key: "WORKER_DB_PASSWORD".into(),
                 format: "hex32".into(),
             }],
             &mut |key, format| reported.push(format!("{key} ({format})")),
         )
         .expect("generation");
-    assert_eq!(reported, ["PROCESSOR_DB_PASSWORD (hex32)"]);
+    assert_eq!(reported, ["WORKER_DB_PASSWORD (hex32)"]);
     let generated = store
         .value
         .lock()

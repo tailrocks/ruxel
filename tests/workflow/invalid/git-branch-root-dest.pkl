@@ -6,7 +6,7 @@ import "modulepath:/ruxel/Linux.pkl" as linux
 import "../inventory.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
-  new linux.GitBranch { title = "Check out the root"; repository = "git@git.example.test:holla/holla.git"; path = "/"; branch = "main" }
+  new linux.GitBranch { title = "Check out the root"; repository = "git@git.example.test:acme/acme.git"; path = "/"; branch = "main" }
 } } }
 
 name = "invalid/git-branch-root-dest.pkl"

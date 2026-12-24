@@ -11,7 +11,7 @@ use std::{
 };
 use tempfile::TempDir;
 
-const FIXTURE_HASH: &str = "aac7b4fa92a05850730419462cd0ec7b0093ed421b1c5adb483500d7e335d2d3";
+const FIXTURE_HASH: &str = "715b69b255f58f7727f8e4b2588b6f1cf2bf208a6c91ff0a3ccd194d0dd0f8f0";
 
 fn prepare() -> Result<TempDir> {
     let temp = tempfile::Builder::new()
