@@ -86,11 +86,10 @@ typealias MountSource = String(!contains("__ruxel_secret_8d41.") && !contains("\
 /// The step declares every physical volume: `vgcreate` runs unforced and
 /// never wipes signatures, so a disk that already carries a signature fails
 /// instead of being taken over. An existing group
-/// with exactly this set converges; anything else is a second state for the
-/// group and is refused. The group never grows behind the author's back:
-/// `allowExtend` stays `false` (the Lowering refuses `true`), so a disk
-/// added later is a new declaration in a later stage, never a silent
-/// `vgextend`.
+/// with exactly this set converges. The agent adds a listed disk that an
+/// existing group lacks with `vgextend`, and it ignores a disk of the group
+/// that is not listed. `allowExtend` stays `false` (the Lowering refuses
+/// `true`), and it does not prevent this `vgextend`.
 class VolumeGroup extends core.Step {
   hidden fixed kind = "volumeGroup"
   vg: VolumeName
@@ -98,8 +97,7 @@ class VolumeGroup extends core.Step {
   /// serials: the stage resolves them (a `readlink` capture) and asserts
   /// them before this step.
   devices: StaticList(!isEmpty)
-  /// Always `false`: a volume group step creates with the full set, never
-  /// extends.
+  /// Always `false`; no other value is accepted.
   allowExtend: Boolean = false
 }
 

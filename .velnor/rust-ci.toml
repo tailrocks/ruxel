@@ -75,6 +75,23 @@ packages = ["ruxel-config"]
 glob = "tests/workflow/**"
 packages = ["ruxel-config"]
 
+# tests/docs.rs evaluates the examples and follows the links of the pages.
+[[inputs]]
+glob = "examples/**"
+packages = ["ruxel-config"]
+
+[[inputs]]
+glob = "docs/**"
+packages = ["ruxel-config"]
+
+[[inputs]]
+glob = "README.md"
+packages = ["ruxel-config"]
+
+[[inputs]]
+glob = "CHANGELOG.md"
+packages = ["ruxel-config"]
+
 [[inputs]]
 glob = "testdata/workloads/synthetic/become-environment.pkl"
 packages = ["ruxel-config"]

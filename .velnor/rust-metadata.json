@@ -236,6 +236,16 @@
               "requires_features": false
             },
             {
+              "name": "docs",
+              "kinds": [
+                "test"
+              ],
+              "tests": true,
+              "doctest": false,
+              "source": "crates/ruxel-config/tests/docs.rs",
+              "requires_features": false
+            },
+            {
               "name": "dual_evaluator",
               "kinds": [
                 "test"
@@ -1744,5 +1754,5 @@
     "crates/ruxel-proto/Cargo.toml": "04471c19b824f6146033e56c216aad2c1002ce6b68db02a280512eaacfd6a5ff",
     "crates/ruxel/Cargo.toml": "958bcee539704880984357a6d2a5baccfa98c37f09f10fbc4e3fb0e6d4d57981"
   },
-  "layout": "4df1cb39ccadb3a09306edefd4669a552e8295af640307f321f4f6e2933c9046"
+  "layout": "d6f85b8e6dce2fc8ef3212d928344b9acff6c8691e232d556346177f0a9b4995"
 }

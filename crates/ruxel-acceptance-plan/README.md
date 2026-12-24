@@ -16,6 +16,5 @@ cargo run --locked -p ruxel-acceptance-plan -- \
 Optional `--root` selects the checkout. Linux and macOS are supported. A
 bounded-output process group is terminated on each outcome; descendants that
 create a separate process group or session are outside that cleanup boundary.
-Tests run with `cargo test --locked -p ruxel-acceptance-plan`. The candidate `acceptance-local` task runs both
-commands; aggregate execution remains blocked as documented in
-`docs/RUST-ACCEPTANCE-WIRING.md`.
+Tests run with `cargo test --locked -p ruxel-acceptance-plan`. `mise run acceptance-local` runs the
+tests and the runner.

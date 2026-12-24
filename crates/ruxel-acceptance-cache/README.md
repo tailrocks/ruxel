@@ -13,6 +13,4 @@ cargo run --locked -p ruxel-acceptance-cache -- \
 The tests cover ledger hit, bypass, drift, source changes and noLog; redaction
 through lookups, transforms, facts, commands, files, environment, templates,
 conditions, failures and handler failures; public output; and state leakage.
-The candidate `acceptance-local` task runs both commands. Aggregate execution
-remains blocked as documented in `docs/RUST-ACCEPTANCE-WIRING.md`; these checks
-do not establish full matrix parity.
+`mise run acceptance-local` runs both commands.

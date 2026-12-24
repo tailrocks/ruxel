@@ -13,6 +13,4 @@ cargo run --locked -p ruxel-acceptance-files -- \
 
 The fixture checks fresh application, idempotence, drift repair, and check/diff
 nonmutation. It also checks source and scope changes against a pinned template.
-These tests do not establish parity for the complete files-content workload or
-any privileged scenario. The candidate `acceptance-local` task runs both commands;
-aggregate execution remains blocked as documented in `docs/RUST-ACCEPTANCE-WIRING.md`.
+No case needs root. `mise run acceptance-local` runs both commands.

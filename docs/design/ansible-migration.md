@@ -17,7 +17,7 @@ unless the row says otherwise.
    BI tool or a data processor composes from `File`, `Command`, `Service` and a
    readiness read. Ruxel ships no class named after a product, and adds a
    block only when a second consumer needs the same typed fields (see
-   [blocks and non-goals](blocks-and-non-goals.md)).
+   [what is left out on purpose](../known-limits.md#left-out-on-purpose)).
 3. **A one-off operational playbook is not carried.** A playbook that retires
    one service or pins one image once is history. A migration moves only what
    a person would run again.
@@ -50,7 +50,7 @@ unless the row says otherwise.
 | `register` and a later read | `Capture`, read through `stdout()` in `File.content`. |
 | `delegate_to` | `Capture.runOn`, and `FetchSecret.runOn`. No other step delegates. |
 | `until`, `retries`, `delay` | `Capture.retry`. No other step retries. |
-| `wait_for`, `uri` readiness | A `Capture` with `retry`. `WaitFor` is designed, not built. |
+| `wait_for`, `uri` readiness | A `Capture` with `retry`. |
 | Handlers, `notify` | `onChangeOf` on a `Command`, and `restartOnChangeOf` or `reloadOnChangeOf` on a `Service`. |
 | `systemd` | `systemd.Service`, `systemd.SystemdTimer`. |
 | `user`, `group` | `linux.User`, `linux.Group`. |
@@ -58,7 +58,7 @@ unless the row says otherwise.
 | `sysctl`, `timezone`, `git`, `iptables` | `linux.Sysctl`, `linux.Timezone`, `linux.GitCheckout`, `linux.IptablesRule`. |
 | `lvg`, `lvol`, `filesystem`, `mount` | `storage.VolumeGroup`, `storage.LogicalVolume`, `storage.Filesystem`, `storage.Mount`. |
 | `postgresql_*` | `postgres.Role`, `Database`, `Schema`, `Privilege`, `PgHbaFile`. |
-| `get_url` | No general block. `FetchedScript` downloads and runs. See [engine gaps](engine-gaps.md). |
+| `get_url` | No general block. `FetchedScript` downloads and runs. See [files and downloads](../known-limits.md#files-and-downloads). |
 | Vault, lookups | `core.fnox(...)`, `core.onePassword(...)`. A secret is a `SecretText` and never a `String`. |
 | `--tags` | `tags` on a step or a recipe, and `ruxel apply --tags`. |
 | `--check`, `--diff` | `ruxel check`, `ruxel diff`. Read [idempotency and verification](idempotency-and-verification.md) for what they prove. |
