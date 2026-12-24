@@ -51,7 +51,7 @@ The acceptance suites use invented data only. Each crate `crates/ruxel-acceptanc
 1. Read the principles in [Workflow language](design/workflow-language.md) and the rules in [Pkl authoring and pklr](design/pkl-authoring-and-pklr.md).
 2. Change the class in `schema/ruxel/`, and its translation in `schema/ruxel/internal/Lowering.pkl`.
 3. Add a valid workflow to `tests/workflow/valid/` and an invalid one for each new rule to `tests/workflow/invalid/`.
-4. In each invalid workflow, write a part of the error message in a line that starts with `// expect: `. When pklr words the error differently, add its words in a second line that starts with `// expect-pklr: `.
+4. In each invalid workflow, write a part of the error message in a line that starts with `// expect: `. When pklr words the error differently, add its words in a second line that starts with `// expect-pklr: `. To check the words of the official `pkl` too, add a line that starts with `// expect-pkl: `.
 5. To compare a workflow under both evaluators, add it to `EXAMPLES` in `crates/ruxel-config/tests/dual_evaluator.rs`, and add each new file to `crates/ruxel-config/testdata/dual_evaluator_corpus_files.tsv`. A test fails when this list is not complete.
 6. Update [Steps](reference/steps.md) and [Support](reference/support.md). A test fails when a step or a field is missing there.
 
@@ -65,7 +65,7 @@ An operation that runs on your machine, such as `Pause` or `Assert`, needs no mo
 
 ## Change the documentation
 
-The tests in `crates/ruxel-config/tests/docs.rs` check the documentation. Each relative link must lead to a file, and a link to a heading of a Markdown page must lead to that heading. Each workflow in `examples/` must evaluate. An inventory or a recipe there is tested only through the workflows that import it. A workflow in the README or the guide must have the text of an example.
+The tests in `crates/ruxel-config/tests/docs.rs` check the documentation. Each relative link must lead to a file, and a link to a heading of a Markdown page must lead to that heading. Each workflow in `examples/` must evaluate. An inventory or a recipe there is tested only through the workflows that import it. A Pkl block in the README must be a complete example. A Pkl block in any other page must be lines of an example.
 
 ## Open a pull request
 

@@ -58,7 +58,7 @@ A file with exactly this content. Its directory must exist.
 | `mode` | `"0644"` | Permissions. A file with a secret needs `"0600"` or less. |
 | `owner` | none | Account name. Without it, an existing file keeps its owner. |
 | `group` | none | Group name. Without it, an existing file keeps its group. |
-| `validate` | empty | Command that must accept the new content before it replaces the file. `%s` stands for the path of the new content. |
+| `validate` | empty | Command that must accept the new content before it replaces the file, as a list of the program and its arguments. `%s` stands for the path of the new content. |
 
 `check` and `diff` do not run `validate`.
 
@@ -471,7 +471,7 @@ A PostgreSQL database.
 | Field | Default | Meaning |
 |---|---|---|
 | `name` | required | Name. |
-| `owner` | none | Role that owns it. |
+| `owner` | none | Role that owns it: a name, or `postgres.secretName(…)`. |
 | `loginUser` | none | PostgreSQL role that Ruxel logs in as. |
 | `loginDb` | none | Database that Ruxel connects to. Without it, `psql` uses the database with the name of the login role. |
 | `loginPort` | none | Port of the server. |
@@ -485,7 +485,7 @@ A schema in a database.
 |---|---|---|
 | `name` | required | Name. |
 | `loginDb` | required | Database that has the schema. |
-| `owner` | none | Role that owns it. |
+| `owner` | none | Role that owns it: a name, or `postgres.secretName(…)`. |
 | `loginUser` | none | PostgreSQL role that Ruxel logs in as. |
 | `loginPort` | none | Port of the server. |
 | `becomeUser` | none | Linux account that runs `psql`, usually `postgres`. |
@@ -501,7 +501,7 @@ Privileges of one role.
 | `privs` | required | One privilege such as `"CONNECT"`, or several. |
 | `objs` | empty | Names of the schemas. For tables, `ALL_IN_SCHEMA`. Leave it out for a database and for default privileges. |
 | `schema` | none | Schema of the tables or of the default privileges. |
-| `role` | required | Role that receives the privileges. |
+| `role` | required | Role that receives the privileges: a name, or `postgres.secretName(…)`. |
 | `targetRoles` | empty | Roles whose future tables get the default privileges. |
 | `loginUser` | none | PostgreSQL role that Ruxel logs in as. |
 | `loginPort` | none | Port of the server. |

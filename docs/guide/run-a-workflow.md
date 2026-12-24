@@ -45,7 +45,7 @@ The commands use [`examples/files.pkl`](../../examples/files.pkl). Put the addre
 
    ```sh
    ruxel diff examples/files.pkl --log-file diff.jsonl
-   jq -r 'select(.result.diff) | "\(.host): \(.task)", .result.diff | gsub("[^\\P{C}\\n\\t]"; "?")' diff.jsonl
+   jq -r 'select(.result.diff | strings) | "\(.host): \(.task)", .result.diff | gsub("[^\\P{C}\\n\\t]"; "?")' diff.jsonl
    ```
 
    Ruxel refuses a log file that exists, so delete `diff.jsonl` before you repeat the command.
@@ -61,7 +61,7 @@ The commands use [`examples/files.pkl`](../../examples/files.pkl). Put the addre
 Know these limits of `check` and `diff`:
 
 - They run the script of each `Capture`, as `apply` does, because later steps need its output. Ruxel cannot prevent a script that changes the server, so read the captures of a workflow before you run `check` on it.
-- They do not run a `Command` or a `Script`. A step without `creates` and `onChangeOf` is reported as a change.
+- They do not run a `Command`, a `Script`, or a `FetchedScript`. A step without `creates` and `onChangeOf` is reported as a change.
 - They do not read secrets. They compare an invented value, so a file with a secret is reported as a change in almost every case.
 - They cannot see the effect of an earlier step. When a package is not installed, its service does not exist yet.
 - They do not download package lists. On a new server without lists, a package step fails with `is not available`, and the run ends with exit code 8. Run `apt-get update` on the server once, or start with `apply`.
@@ -102,7 +102,7 @@ In a script, read the exit code:
 | 7 | At least one host could not be reached, or Ruxel refused the connection. |
 | 8 | At least one step failed. |
 
-`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It returns 3 in almost every case for a workflow with a secret in a file, and always for one with a `Command` or `Script` that has no `creates`, no `onChangeOf`, and no `changes = "never"`.
+`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It returns 3 in almost every case for a workflow with a secret in a file, and always for one with a `Command`, `Script`, or `FetchedScript` that has no `creates`, no `onChangeOf`, and no `changes = "never"`.
 
 After a step with a secret, the output hides the names of hosts and steps, also in later runs. [Secrets in output and state](../secret-provenance.md#durable-agent-state) explains why.
 
