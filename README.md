@@ -184,7 +184,7 @@ A step in the language is not a promise that it was tried on your system.
 
 ## Work on Ruxel
 
-[Contribute to Ruxel](CONTRIBUTING.md) explains the build, the tests, and how to change the language.
+[Contribute to Ruxel](docs/CONTRIBUTING.md) explains the build, the tests, and how to change the language.
 
 ## License
 

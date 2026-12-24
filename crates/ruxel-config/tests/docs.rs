@@ -28,7 +28,7 @@ fn collect(directory: &Path, extension: &str, files: &mut Vec<PathBuf>) -> Resul
 /// The pages of the root directory, every page below `docs` and the READMEs of the
 /// crates, examples and tests.
 fn pages() -> Result<Vec<PathBuf>> {
-    let mut files = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md"]
+    let mut files = ["README.md", "CHANGELOG.md"]
         .map(|name| root().join(name))
         .to_vec();
     for directory in ["docs", "crates", "examples", "tests"] {

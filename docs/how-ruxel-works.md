@@ -13,14 +13,14 @@ The agent is one file. It needs no Python, and [the portable build](building-lib
 ## A run
 
 1. `ruxel` evaluates the Pkl file and checks the result. A mistake ends the run here.
-2. It turns each step into operations of the engine. An `AptRepository` step, for example, becomes three operations: one for the directory, one for the key, and one for the source file.
+2. It turns each step into operations of the engine. An `AptRepository` step, for example, becomes one operation for the key and one for the source file. The first one of a stage also makes the directory for the keys.
 3. It asks `ssh -G` where the connection would go. It refuses a DNS name and a jump host, and then connects to exactly the address that it checked.
 4. It looks for the agent on the server under the hash of its content, and copies it when it is missing.
 5. It sends the operations of the first stage. Hosts work at the same time, and each host runs its own steps in order.
 6. At the end of the stage each host restarts or reloads the services that need it.
 7. The next stage starts when all hosts have finished.
 
-`plan` ends after the second point. `check` and `diff` go through all points, but the agent only compares.
+`plan` ends after the second point. `check` and `diff` go through all points, but the agent only compares. The exception is `Capture`: its script runs in `check` and `diff` too, because later steps need the output. A script that changes the server changes it there as well, so a `Capture` must only read.
 
 The messages between the programs are [Protocol Buffers](https://protobuf.dev). Both sides must have the same protocol version, so `ruxel` refuses an agent with another protocol version. Build both programs from the same commit.
 
@@ -39,10 +39,12 @@ It stores nothing for a step that receives a secret. After the first such step, 
 
 - One agent process serves a host for the whole run. No program is copied and started for each step.
 - `ruxel` connects to the hosts at the same time, and up to `--jobs` hosts work at the same time.
-- Hosts do not wait for each other after each step, only at the end of a stage.
+- Hosts do not wait for each other after each step, only at the end of a stage. The first step with a secret in a run is an exception: it waits for the steps that run on other hosts, and new steps wait for it.
 - A step whose stored result still holds needs only the check of its facts. This does not apply to a server that has received a secret.
 - The agent stays on the server, so a later run does not copy it again.
-- Pkl is evaluated once, before the run.
+- The workflow is evaluated once, before the run.
+
+The start is slower than it could be. `ruxel` logs in with `ssh` more than ten times on each host before the agent starts, to check the directories and the file of the agent. A server with a slow login makes each run longer.
 
 This page gives no numbers, because the project has no published measurement. In most runs the programs that a step starts, such as `apt-get`, take most of the time, and Ruxel does not make them faster.
 
@@ -50,7 +52,7 @@ This page gives no numbers, because the project has no published measurement. In
 
 Ruxel stops instead of guessing in these cases:
 
-- The host key is unknown or has changed.
+- The host key has changed, or it is unknown and you did not give `--accept-new-host-key`.
 - Two steps of a stage give one thing two different states.
 - A disk already has a signature, or a device already has another filesystem.
 - A path to delete is a system directory.

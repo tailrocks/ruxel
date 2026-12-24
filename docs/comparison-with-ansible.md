@@ -42,10 +42,10 @@ This page helps you choose, and then shows how to move a playbook.
 2. Write the inventory as a Pkl module. A group becomes a `Listing<Host>`.
 3. Write each play as a `Stage`, and each task as the step in the table below.
 4. Write each role as a `Recipe`. Its variables become typed fields.
-5. Run `ruxel config dump` until it reports no mistake.
+5. Run `ruxel config dump FILE` with the path of the workflow until it reports no mistake.
 6. Run `check` and then `apply` on a machine that you can delete.
-7. Run `apply` again. It must report no change.
-8. Run `check` on a server that Ansible configured. Each reported change is a difference between the playbook and the workflow.
+7. Run `apply` again. It must report no change. A `Command` or a `Script` needs `creates`, `onChangeOf`, or `changes` for this. [Run a workflow](guide/run-a-workflow.md) explains it.
+8. Run `check` on a server that Ansible configured, and look at each reported change. It can be a difference between the playbook and the workflow, or one of the [limits of `check`](guide/run-a-workflow.md), such as a file with a secret or a command without `creates`.
 
 ### What replaces what
 
@@ -58,8 +58,9 @@ This page helps you choose, and then shows how to move a playbook.
 | Variables, Jinja templates | Pkl values and `\(…)` in text |
 | `when`, `loop` with values that are known before the run | Pkl `when` and `for` |
 | `when` with a value from the server | `creates`, `onChangeOf`, or an `if` in a `Script` |
-| `register` | `Capture` and `stdout()` |
-| `until`, `retries`, `wait_for`, `uri` | `Capture` with `retry` |
+| `register` | `Capture` and `stdout()`, but only for the content of a `File`, the `src` of a `storage.Mount`, and the text of a `Notice` or a `postgres.PendingRestartNotice`. A later command or condition cannot use the output. Put both parts into one `Script`. |
+| `until`, `retries`, `wait_for`, and `uri` that only reads | `Capture` with `retry`. It runs in `check` and `diff` too. |
+| `uri` that changes something, such as `POST` | A `Script` with `creates` or `onChangeOf` |
 | `delegate_to` | `runOn` of `Capture` and `FetchSecret` |
 | `notify` and handlers | `restartOnChangeOf` and `reloadOnChangeOf` run at the end of the stage. `onChangeOf` runs the program at its place in the stage. |
 | `block` with `rescue` or `always` | Nothing |
@@ -85,4 +86,4 @@ This page helps you choose, and then shows how to move a playbook.
 | `assert`, `stat` | A `Capture` that fails |
 | `blockinfile`, `unarchive`, `reboot` | Nothing. Use a `Script`, but do not reboot a server within a run. |
 | Ansible Vault | fnox or 1Password |
-| `--check`, `--diff`, `--tags`, `--limit` | `check`, `diff`, `--tags`, `--hosts` |
+| `--check`, `--diff`, `--tags`, `--limit` | `check`, `diff`, `--tags`, `--hosts`. The tags `always` and `never` have no special meaning. |
