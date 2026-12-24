@@ -1,5 +1,5 @@
 # velnor-gen input. `velnor-gen generate` writes .github/workflows/ci.yml
-# (plus rust-cache-trim.yml) and .velnor/rust-metadata.json from this file;
+# and .velnor/rust-metadata.json from this file;
 # `velnor-gen check` (mise task check-generated-workflows, hk hook, CI job)
 # fails on drift. Full reference: generator/CONFIG.md in tailrocks/velnor-new.
 #
@@ -11,8 +11,8 @@
 # dual-evaluator via [[lint]] mise task, acceptance-local via the declared
 # .velnor/workflows.toml workflow (hosted ubuntu-26.04; [[lint]] cannot
 # select a runner), Alint and Jactionlint via [[lint]]. Dropped with no replacement: state-seal.yml
-# (old-engine state attestation, no velnor-gen equivalent) and
-# cache-prune.yml (superseded by generator-owned rust-cache-trim.yml).
+# (old-engine state attestation, no velnor-gen equivalent), and
+# cache-prune.yml (superseded by the generator's own cache trim).
 
 default_branch = "main"
 runner = "ubuntu-26.04-scale-set"
