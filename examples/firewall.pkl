@@ -1,5 +1,6 @@
 amends "modulepath:/ruxel/Workflow.pkl"
 
+import "modulepath:/ruxel/Debian.pkl" as debian
 import "modulepath:/ruxel/Linux.pkl" as linux
 import "inventory.pkl"
 
@@ -7,10 +8,12 @@ name = "firewall"
 
 stages {
   new Stage {
-    title = "Block private networks on the way out"
+    title = "Block two networks on the way out"
     hosts = inventory.all
     steps {
-      for (network in List("10.0.0.0/8", "172.16.0.0/12")) {
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "iptables" } }
+      for (network in List("198.51.100.0/24", "203.0.113.0/24")) {
         new linux.IptablesRule { chain = "OUTPUT"; destination = network; outInterface = "eth0"; jump = "DROP" }
       }
     }

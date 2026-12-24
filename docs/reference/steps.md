@@ -108,7 +108,7 @@ Replaces every match of a regular expression in a file.
 | `regexp` | required | Regular expression. |
 | `replace` | none | New text. Without it, the matches are deleted. |
 
-The step reports no change when the replaced text no longer matches or is the same as before. Choose an expression that does not match its own result.
+The step fails when a second pass over the result would change the file again. Choose an expression that does not match its own result, or a result that stays the same.
 
 ## Programs
 
@@ -309,6 +309,8 @@ It has no field for a source address or a port.
 
 Downloads the package lists. It never reports a change.
 
+A workflow cannot have this step before an `AptSystemUpgrade` on the same host, also not in another stage, because `check` could not predict the upgrade. Refresh the lists in a workflow of its own and run it first.
+
 ### `debian.AptPackages`
 
 Packages that must be installed.
@@ -321,7 +323,7 @@ Packages that must be installed.
 
 ### `debian.AptSystemUpgrade`
 
-Upgrades all installed packages.
+Upgrades all installed packages with the package lists that the server has.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -340,7 +342,7 @@ A signed package repository.
 | `signingKey` | required | Public key as ASCII text. |
 | `architectures` | empty | Architectures such as `"amd64"`. Without it, apt decides. |
 
-To install from it, write an `AptPackageIndex` step between the repository and the packages.
+To install from it, write the repository, an `AptPackageIndex`, and the `AptPackages` in this order in one stage. Ruxel refuses them in separate stages of one host.
 
 ### `debian.AptPreference`
 
@@ -453,7 +455,7 @@ A PostgreSQL role.
 |---|---|---|
 | `name` | required | Name, or `postgres.secretName(…)`. |
 | `password` | required | `postgres.secretPassword(…)`. Plain text is refused. |
-| `roleAttrFlags` | none | Attributes such as `"CREATEDB"`, separated by commas or spaces. |
+| `roleAttrFlags` | none | Attributes such as `"LOGIN CREATEDB"`, separated by commas or spaces. Without the field, a new role can log in. With the field, list `LOGIN` too. |
 | `loginUser` | none | PostgreSQL role that Ruxel logs in as. |
 | `loginDb` | none | Database that Ruxel connects to. Without it, `psql` uses the database with the name of the login role. |
 | `loginPort` | none | Port of the server. |

@@ -23,4 +23,16 @@ The addresses, names, and disks are invented. Change them before you run a workf
 | Your own reusable group of steps | [recipe.pkl](recipe.pkl) and [recipes/web-server.pkl](recipes/web-server.pkl) |
 
 [inventory.pkl](inventory.pkl) has the servers that the other files use.
-In [disks.pkl](disks.pkl), the first run of `check` on an empty server fails at the `Capture`, because the filesystem does not exist yet.
+
+## Before the first run
+
+On a new server, `check` can fail where `apply` works, because `check` does not install anything.
+[disks.pkl](disks.pkl) and [postgresql.pkl](postgresql.pkl) fail in this way: the LVM programs and PostgreSQL are not there yet. [firewall.pkl](firewall.pkl) fails when `iptables` is not installed.
+
+Some files need something that they do not make:
+
+- [firewall.pkl](firewall.pkl) assumes that the network interface is `eth0`. A wrong firewall rule can lock you out. Keep a second way into the server.
+- [postgresql.pkl](postgresql.pkl) is for Debian 13, which has PostgreSQL 17.
+- [secrets.pkl](secrets.pkl) runs `/usr/local/bin/example-register`, which is an invented program.
+- [package-repository.pkl](package-repository.pkl) needs the address and the key of a real repository.
+- [disks.pkl](disks.pkl) erases nothing, but it takes the two disks that you name.

@@ -16,6 +16,7 @@ stages {
     title = "Web server"
     hosts = inventory.web
     steps {
+      new debian.AptPackageIndex {}
       new debian.AptPackages { names { "nginx" } }
       site
       new Command { title = "Check the nginx configuration"; run { "nginx"; "-t" }; onChangeOf { site }; changes = "never" }

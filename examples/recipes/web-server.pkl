@@ -11,6 +11,7 @@ class WebServer extends Recipe {
   function steps(): Listing<Step> =
     let (site = siteFile())
     new Listing {
+      new debian.AptPackageIndex {}
       new debian.AptPackages { names { "nginx" } }
       site
       new systemd.Service { name = "nginx"; restartOnChangeOf { site } }

@@ -22,7 +22,7 @@ stages {
         group = "adm"
       }
       new Symlink { path = "/etc/example/current.conf"; target = "/etc/example/app.conf" }
-      new EnsureLine { path = "/etc/ssh/sshd_config"; regexp = "^#?PasswordAuthentication "; line = "PasswordAuthentication no" }
+      new EnsureLine { path = "/etc/hosts"; regexp = "\\sdatabase$"; line = "192.0.2.21 database" }
       new Absent { path = "/etc/example/old.conf" }
     }
   }
