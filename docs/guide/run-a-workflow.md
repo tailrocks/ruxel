@@ -102,7 +102,7 @@ In a script, read the exit code:
 | 7 | At least one host could not be reached, or Ruxel refused the connection. |
 | 8 | At least one step failed. |
 
-`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It returns 3 in almost every case for a workflow with a secret in a file, and always for one with a `Command` or `Script` that has no `creates`, no `onChangeOf`, and no `changes = "never"`.
+`ruxel check FILE --detailed-exitcode` returns 0 when the servers are as described and 3 when they are not. Use it to watch for changes that someone made by hand. It returns 3 in almost every case for a workflow with a secret in a file, and always for one with a `Command`, `Script`, or `FetchedScript` that has no `creates`, no `onChangeOf`, and no `changes = "never"`.
 
 After a step with a secret, the output hides the names of hosts and steps, also in later runs. [Secrets in output and state](../secret-provenance.md#durable-agent-state) explains why.
 
