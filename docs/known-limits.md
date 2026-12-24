@@ -54,7 +54,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 
 - Secrets come from [fnox](https://fnox.jdx.dev/) or 1Password on the machine where you run `ruxel`. No other store has a function in the language.
 - `check` and `diff` do not read the secret stores, so they cannot see that a secret has changed.
-- A step that receives a secret is never cached, so it runs on every `apply`. After it, no later step on that server is skipped because of a stored result.
+- A step that receives a secret is never cached, so it runs on every `apply`. After it, no later step of the run is skipped because of a stored result, on any host.
 - Do not depend on Ruxel to hide everything. [Secrets in output and state](secret-provenance.md) states what stays visible.
 
 ## Left out on purpose
