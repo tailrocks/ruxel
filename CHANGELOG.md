@@ -63,6 +63,10 @@ everything below.
 
 ### Fixed
 
+- When Ruxel cannot connect to a host, the output names the host and the reason,
+  such as an unknown host key or a missing agent file.
+- `VolumeGroup` fails when an existing group lacks a listed disk. It added the
+  disk before, although the step promises never to extend a group.
 - A service that is an instance of a template, such as `postgresql@16-main`, no
   longer reports a change on every run.
 - A `linux.Sysctl` step no longer starts a new file with a blank line.

@@ -108,16 +108,16 @@ After a step with a secret, the output hides the names of hosts and steps, also 
 
 ## Find out why a connection failed
 
-When a host cannot be reached, Ruxel prints `[censored]` as its name and `sensitive execution failed` as the reason, and it hides the details of the other hosts of this run too.
-Look for the reason by hand:
+When a host cannot be reached, Ruxel prints an `unreachable` event with the name of the host and the reason, such as `Host key verification failed` or a missing agent file.
+It hides the names and results of the other hosts of this run, because it cannot know whether the missing host has received a secret.
+
+When the reason does not tell you enough, look by hand:
 
 1. Run `ssh -o BatchMode=yes root@192.0.2.11 true`. It must end without a question and without an error. This finds a wrong address, an unknown host key, and a key that needs a passphrase.
 2. Run `ssh -G root@192.0.2.11 | grep -E '^(hostname|proxyjump|proxycommand) '`. It must print one line, and the host name in it must be an IP address.
 3. Run `sftp root@192.0.2.11` to see that the server accepts file transfers.
 4. Check that `--agent` or `RUXEL_AGENT_BIN` names an agent for the architecture of the server.
 5. Select one host with `--hosts` and run `check` again.
-
-A wrong path of the agent looks the same as a server that does not answer.
 
 ## Handle a failure
 

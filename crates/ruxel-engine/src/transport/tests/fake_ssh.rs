@@ -243,6 +243,9 @@ fn run() -> Result<u8> {
         assert_eq!(remote, &["sftp"]);
         fake_sftp::serve(&fixture)?;
         Ok(0)
+    } else if let Ok(reason) = fs::read_to_string(fixture.root.join("login-fail")) {
+        eprintln!("{reason}");
+        Ok(255)
     } else {
         fixture.remote(remote)
     }

@@ -78,7 +78,7 @@ Try a workflow on a machine that you can delete before you use it.
 
 | Step | `check` | Text in `diff` | Tests | Know before you use it |
 |---|---|---|---|---|
-| [`storage.VolumeGroup`](steps.md#storagevolumegroup) | Needs the LVM programs. For a new group, it does not look at the disks, so a wrong path fails only in `apply`. | no | stand-in | Adds a listed disk that is missing from an existing group. |
+| [`storage.VolumeGroup`](steps.md#storagevolumegroup) | Needs the LVM programs. For a new group, it does not look at the disks, so a wrong path fails only in `apply`. | no | stand-in | Fails when an existing group lacks a listed disk. |
 | [`storage.LogicalVolume`](steps.md#storagelogicalvolume) | The volume group must exist. | no | stand-in | Grows the volume when its group has free space. |
 | [`storage.Filesystem`](steps.md#storagefilesystem) | Exact. The device must exist. | no | files, program | With `resizefs`, an XFS filesystem that exists must be mounted. |
 | [`storage.Mount`](steps.md#storagemount) | Exact. | no | stand-in | Has no way to unmount or to remove the entry. |

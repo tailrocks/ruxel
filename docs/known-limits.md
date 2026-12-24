@@ -15,7 +15,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 
 - Ruxel refuses a jump host. `ProxyJump` and `ProxyCommand` in your SSH configuration stop the connection.
 - The address must be a literal IP address. An alias from your SSH configuration works when its `HostName` is an IP address. A DNS name does not work.
-- When a host cannot be reached, the output hides the reason. [Find out why a connection failed](guide/run-a-workflow.md#find-out-why-a-connection-failed) shows how to look for it.
+- When a host cannot be reached, the output hides the names and results of the other hosts of this run. [Find out why a connection failed](guide/run-a-workflow.md#find-out-why-a-connection-failed) explains it.
 - One host that cannot be reached also affects the others: the servers that run a step in this run are marked as if they had received a secret. Later runs hide their output and skip no step. To run without the host, select the others with `--hosts`.
 - SSH asks no questions, so a key with a passphrase must be in your SSH agent.
 - Log in as `root`. No step uses `sudo`. `Capture` and the PostgreSQL steps `Role`, `Database`, `Schema`, and `Privilege` have a field `becomeUser`, which goes from `root` to another account. No other step has it.
@@ -46,7 +46,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 ## Disks
 
 - `LogicalVolume` takes all free space of its volume group. It accepts no other size.
-- `VolumeGroup` adds a listed disk to a group that exists and lacks it, even with `allowExtend = false`. It never removes a disk.
+- `VolumeGroup` never extends a group. It fails when a group that exists lacks a listed disk. It never removes a disk.
 - `Filesystem` makes XFS only. It refuses a device that already has another filesystem.
 - Growth of a mounted XFS filesystem is tested only with a simulated kernel call, never on a real mounted disk. It needs 64-bit Perl on the server with the modules `Config`, `Fcntl`, `Math::BigInt`, and `POSIX`. While it runs, do not freeze or resize the filesystem from another program.
 
@@ -54,7 +54,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 
 - Secrets come from [fnox](https://fnox.jdx.dev/) or 1Password on the machine where you run `ruxel`. No other store has a function in the language.
 - `check` and `diff` do not read the secret stores, so they cannot see that a secret has changed.
-- A step that receives a secret is never cached, so it runs on every `apply`. After it, no later step on that server is skipped because of a stored result.
+- A step that receives a secret is never cached, so it runs on every `apply`. After it, no later step of the run is skipped because of a stored result, on any host.
 - Do not depend on Ruxel to hide everything. [Secrets in output and state](secret-provenance.md) states what stays visible.
 
 ## Left out on purpose
