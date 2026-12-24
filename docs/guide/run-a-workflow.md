@@ -62,6 +62,7 @@ Know these limits of `check` and `diff`:
 - They do not run a `Command` or a `Script`. A step without `creates` and `onChangeOf` is reported as a change.
 - They do not read secrets, so a file with a secret is reported as a change every time.
 - They cannot see the effect of an earlier step. When a package is not installed, its service does not exist yet.
+- They do not download package lists. On a new server without lists, a package step fails with `is not available`, and the run ends with exit code 8. Run `apt-get update` on the server once, or start with `apply`.
 - `diff` prints the complete old text and then the complete new text, not only the lines that differ.
 
 ## Select hosts and steps

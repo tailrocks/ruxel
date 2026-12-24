@@ -61,7 +61,7 @@ Try a workflow on a machine that you can delete before you use it.
 | Step | `check` | Text in `diff` | Tests | Know before you use it |
 |---|---|---|---|---|
 | [`debian.AptPackageIndex`](steps.md#debianaptpackageindex) | Does not download the lists. | no | none of its own | Never reports a change. |
-| [`debian.AptPackages`](steps.md#debianaptpackages) | Uses the package lists on the server, which can be old. | no | stand-in | Does not accept virtual packages. Never removes a package. |
+| [`debian.AptPackages`](steps.md#debianaptpackages) | Uses the package lists on the server, which can be old. Fails when the server has none. | no | stand-in | Does not accept virtual packages. Never removes a package. |
 | [`debian.AptSystemUpgrade`](steps.md#debianaptsystemupgrade) | Simulates the upgrade with the lists on the server, which can be old. | no | stand-in | Fails when any package is held. |
 | [`debian.AptPreference`](steps.md#debianaptpreference) | Exact. | yes | copy | Writes only its own file. |
 | [`debian.DebconfEntry`](steps.md#debiandebconfentry) | Exact when `debconf-get-selections` is installed. Otherwise, and for a secret, it reports a change every time. | no | stand-in | Set the answer before the step that installs the package. |
