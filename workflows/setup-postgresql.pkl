@@ -2,6 +2,7 @@
 // a mounted XFS data volume, access rules, roles, databases and grants.
 // The host address and the 1Password vault and item names are examples.
 // Run `init-data-drives.pkl` first: it creates the volume this file mounts.
+// The pg_parquet steps need `mise` with a Rust toolchain on the host.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Core.pkl" as core
 import "modulepath:/ruxel/Debian.pkl" as debian
@@ -52,7 +53,6 @@ local pgHba = postgres.renderPgHba(new Listing {
   new postgres.PgHbaRule { type = "host"; database = "scheduler_archive"; user = "scheduler"; address = "198.51.100.0/24"; method = "scram-sha-256" }
   new postgres.PgHbaRule { type = "host"; database = "scheduler_live"; user = "scheduler"; address = "198.51.100.0/24"; method = "scram-sha-256" }
   new postgres.PgHbaRule { type = "host"; database = "warehouse"; user = "reporting"; address = "198.51.100.0/24"; method = "scram-sha-256" }
-  new postgres.PgHbaRule { type = "host"; database = "dashboards"; user = "dashboards"; address = "198.51.100.0/24"; method = "scram-sha-256" }
   new postgres.PgHbaRule { type = "host"; database = "all"; user = "all"; address = "0.0.0.0/0"; method = "reject" }
 }, "/etc/postgresql/19/main/pg_hba.conf")
 
@@ -129,8 +129,8 @@ stages {
       "libz-dev"
     }
   }
-  // Stock packages install before the repository is written: an install that
-  // follows a repository in the same play cannot be planned by check and diff.
+  // Stock packages install first. The index refresh after the repository lets
+  // check and diff plan the packages that come from it.
   new debian.AptRepository {
     name = "pgdg"
     url = "https://apt.postgresql.org/pub/repos/apt"

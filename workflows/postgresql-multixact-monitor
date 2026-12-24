@@ -5,9 +5,9 @@ readonly DATA_DIRECTORY="/var/lib/postgresql/19/main"
 readonly MULTIXACT_MEMBER_DIRECTORY="${DATA_DIRECTORY}/pg_multixact/members"
 readonly MULTIXACT_OFFSET_DIRECTORY="${DATA_DIRECTORY}/pg_multixact/offsets"
 readonly DATABASE_AGE_WARN=300000000
-readonly DATABASE_AGE_CRIT=54330000
+readonly DATABASE_AGE_CRIT=400000000
 readonly RELATION_AGE_WARN=200000000
-readonly RELATION_AGE_CRIT=54330000
+readonly RELATION_AGE_CRIT=400000000
 readonly TRANSACTION_AGE_WARN=3600
 readonly TRANSACTION_AGE_CRIT=86400
 readonly IDLE_TRANSACTION_WARN=300
@@ -82,16 +82,16 @@ if ! transaction_row="$("${PSQL[@]}" -d postgres -c '
     WHERE backend_type = '\''client backend'\''
       AND datname LIKE '\''staging_%'\''
 ')"; then
-    log_alert daemon.crit "cannot read application transaction ages"
+    log_alert daemon.crit "cannot read staging transaction ages"
 else
     IFS='|' read -r oldest_transaction old_transaction_count idle_transaction_count <<< "$transaction_row"
     if (( oldest_transaction >= TRANSACTION_AGE_CRIT )); then
-        log_alert daemon.crit "application transaction age=${oldest_transaction}s (critical threshold=${TRANSACTION_AGE_CRIT}s, old_count=${old_transaction_count})"
+        log_alert daemon.crit "staging transaction age=${oldest_transaction}s (critical threshold=${TRANSACTION_AGE_CRIT}s, old_count=${old_transaction_count})"
     elif (( oldest_transaction >= TRANSACTION_AGE_WARN )); then
-        log_alert daemon.warning "application transaction age=${oldest_transaction}s (warning threshold=${TRANSACTION_AGE_WARN}s, old_count=${old_transaction_count})"
+        log_alert daemon.warning "staging transaction age=${oldest_transaction}s (warning threshold=${TRANSACTION_AGE_WARN}s, old_count=${old_transaction_count})"
     fi
     if (( idle_transaction_count > 0 )); then
-        log_alert daemon.warning "application idle-in-transaction sessions=${idle_transaction_count} (threshold=${IDLE_TRANSACTION_WARN}s)"
+        log_alert daemon.warning "staging idle-in-transaction sessions=${idle_transaction_count} (threshold=${IDLE_TRANSACTION_WARN}s)"
     fi
 fi
 

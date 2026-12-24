@@ -1,5 +1,5 @@
 //! The executability probe of `tools/verify-pkl-artifact`
-//! (thread `PRRT_kwDOS3Fimc62gU0W`): a checksum proves the bytes, not
+//!: a checksum proves the bytes, not
 //! that the binary can start, so a candidate that hashes to the
 //! committed checksum but cannot execute — a mode bit lost in a manual
 //! cache restore, a cache directory mounted noexec — must be passed

@@ -1,5 +1,5 @@
 [Unit]
-Description=Check PostgreSQL MultiXact and stale application sessions
+Description=Check PostgreSQL MultiXact and stale staging sessions
 After=postgresql@19-main.service
 Requires=postgresql@19-main.service
 

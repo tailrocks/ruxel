@@ -8,7 +8,7 @@ import "../inventory.pkl"
 
 local appUsername = core.onePassword("Example", "billing@db1 PostgreSQL", "username", new core.OnePasswordOptions {})
 
-stages { new Stage { title = "Chain databases belong to their roles"; hosts = inventory.workers; steps {
+stages { new Stage { title = "Application databases belong to their roles"; hosts = inventory.workers; steps {
   new postgres.Database {
     name = "warehouse"
     owner = "app_admin"
