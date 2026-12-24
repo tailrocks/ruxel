@@ -8,24 +8,24 @@ local first = new Command { title = "First view"; run { "echo"; "first" } }
 local second = new Command { title = "Second view"; run { "echo"; "second" } }
 
 local fetchA = new FetchedScript {
-  title = "Fetch the holla installer"
-  url = "https://get.example.test/holla/install.sh"
-  dest = "/opt/holla-install.sh"
-  creates = "/opt/holla/.installed"
+  title = "Fetch the acme installer"
+  url = "https://get.example.test/acme/install.sh"
+  dest = "/opt/acme-install.sh"
+  creates = "/opt/acme/.installed"
   onChangeOf { first second }
 }
 
 local fetchB = new FetchedScript {
-  title = "Fetch the holla installer"
-  url = "https://get.example.test/holla/install.sh"
-  dest = "/opt/holla-install.sh"
-  creates = "/opt/holla/.installed"
+  title = "Fetch the acme installer"
+  url = "https://get.example.test/acme/install.sh"
+  dest = "/opt/acme-install.sh"
+  creates = "/opt/acme/.installed"
   onChangeOf { second first }
 }
 
 name = "valid/fetched-script-watch-order.pkl"
 
-stages { new Stage { title = "Holla install"; hosts = inventory.workers; steps {
+stages { new Stage { title = "Acme install"; hosts = inventory.workers; steps {
   first
   second
   fetchA

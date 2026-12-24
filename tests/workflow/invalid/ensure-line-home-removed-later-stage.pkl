@@ -8,10 +8,10 @@ import "../inventory.pkl"
 
 stages {
   new Stage { title = "Remove"; hosts = inventory.workers; steps {
-    new linux.User { title = "Remove holla"; user = "holla"; state = "absent"; uid = 1500; home = "/home/holla"; removeHome = true }
+    new linux.User { title = "Remove acme"; user = "acme"; state = "absent"; uid = 1500; home = "/home/acme"; removeHome = true }
   } }
   new Stage { title = "Configure"; hosts = inventory.workers; steps {
-    new EnsureLine { title = "Set the holla config line"; path = "/home/holla/.config"; line = "key = value" }
+    new EnsureLine { title = "Set the acme config line"; path = "/home/acme/.config"; line = "key = value" }
   } }
 }
 

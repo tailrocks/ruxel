@@ -43,7 +43,7 @@ pub(super) fn stage(root: &Path, stage: &Path, docker: &Docker) -> Result<()> {
     docker.copy(&shim, "/opt/ruxel-fixture/systemctl")?;
     docker.exec(&["/bin/chmod", "755", "/opt/ruxel-fixture/systemctl"], 0)?;
     for (name, hash) in ASSETS {
-        let source = root.join("testdata/workloads/pr66/assets").join(name);
+        let source = root.join("testdata/workloads/synthetic/assets").join(name);
         let file = fs::OpenOptions::new()
             .read(true)
             .custom_flags(i32::try_from(rustix::fs::OFlags::NOFOLLOW.bits())?)

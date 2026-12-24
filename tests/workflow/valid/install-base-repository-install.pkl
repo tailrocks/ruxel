@@ -2,7 +2,7 @@
 // repository refreshes the index through the ordinary index step ordered
 // after it, and the install ordered after the refresh plans against the
 // candidates the refresh publishes. The suite is static text the way the
-// postgresql-nova play writes it: trixie for the Debian 13 host. An
+// setup-postgresql workflow writes it: trixie for the Debian 13 host. An
 // install with no refresh between the repository and itself is still
 // refused (`invalid/apt-repository-before-install.pkl`); a second
 // repository after the refresh is still refused

@@ -43,14 +43,14 @@ fn secret_file_content_becomes_a_lookup_and_is_never_logged() -> Result {
     let config = valid("secret-file.pkl")?;
     let task = tasks(&config)
         .into_iter()
-        .find(|task| task["name"] == "Write /etc/lightdash/lightdash.env")
+        .find(|task| task["name"] == "Write /etc/dashboards/dashboards.env")
         .ok_or("no secret file task")?;
     assert_eq!(task["noLog"], serde_json::json!(true));
     assert_eq!(task["operation"]["mode"], "0600");
     let lookup = serde_json::json!({
         "kind": "lookup",
         "provider": "fnox",
-        "key": "LIGHTDASH_SECRET",
+        "key": "DASHBOARDS_SECRET",
         "argv": [],
     });
     assert_eq!(
@@ -59,7 +59,7 @@ fn secret_file_content_becomes_a_lookup_and_is_never_logged() -> Result {
             "kind": "call",
             "function": "concat",
             "args": [
-                {"kind": "literal", "value": "LIGHTDASH_SECRET="},
+                {"kind": "literal", "value": "DASHBOARDS_SECRET="},
                 lookup,
                 {"kind": "literal", "value": "\n"},
             ],
@@ -195,7 +195,7 @@ fn short_secret_file_modes_lower() -> Result {
     let config = valid("secret-file-short-mode.pkl")?;
     let task = tasks(&config)
         .into_iter()
-        .find(|task| task["operation"]["dest"] == "/etc/lightdash/short.env")
+        .find(|task| task["operation"]["dest"] == "/etc/dashboards/short.env")
         .ok_or("no short-mode task")?;
     assert_eq!(task["operation"]["mode"], "0600");
     assert_eq!(task["noLog"], serde_json::json!(true));
@@ -237,7 +237,7 @@ fn a_generated_key_lowers_with_its_format() -> Result {
     let config = valid("secret-generated.pkl")?;
     let task = tasks(&config)
         .into_iter()
-        .find(|task| task["operation"]["dest"] == "/etc/processor/processor.env")
+        .find(|task| task["operation"]["dest"] == "/etc/worker/worker.env")
         .ok_or("no generated-secret task")?;
     assert_eq!(task["noLog"], serde_json::json!(true));
     assert_eq!(task["operation"]["mode"], "0600");
@@ -246,7 +246,7 @@ fn a_generated_key_lowers_with_its_format() -> Result {
         serde_json::json!({
             "kind": "lookup",
             "provider": "fnox-generated",
-            "key": "PROCESSOR_DB_PASSWORD",
+            "key": "WORKER_DB_PASSWORD",
             "format": "hex32",
             "argv": [],
         })

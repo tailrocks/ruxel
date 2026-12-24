@@ -74,7 +74,7 @@ fn predict(env: &Env, dest: &Path) -> Result<()> {
 pub fn run(cli: &Path, agent: &Path, asset: &Path) -> Result<()> {
     let bytes = fs::read(asset)?;
     ensure!(digest(&bytes) == PIN, "template asset pin mismatch");
-    let env = Env::new(cli, agent, "testdata/workloads/pr66")?;
+    let env = Env::new(cli, agent, "testdata/workloads/synthetic")?;
     let source = env
         .module
         .parent()

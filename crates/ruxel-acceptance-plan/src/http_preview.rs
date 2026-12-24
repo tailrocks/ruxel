@@ -105,7 +105,7 @@ pub fn run(root: &Path, cli: &Path, agent: &Path, http: &Path) -> Result<()> {
     let verified = pins::verified(root)?;
     let source = std::str::from_utf8(
         verified
-            .get(Path::new("testdata/workloads/pr66/system-surface.pkl"))
+            .get(Path::new("testdata/workloads/synthetic/system-surface.pkl"))
             .context("missing pinned system fixture")?,
     )?;
     let temp = tempfile::tempdir()?;

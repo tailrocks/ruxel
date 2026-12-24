@@ -17,20 +17,20 @@ pub(super) struct Env {
 }
 impl Env {
     pub(super) fn new(name: &str, repo: &Path, cli: &Path, agent: &Path) -> Result<Self> {
-        let data = fs::read(repo.join(format!("testdata/workloads/pr66/{name}.pkl")))?;
+        let data = fs::read(repo.join(format!("testdata/workloads/synthetic/{name}.pkl")))?;
         ensure!(
             !crate::pins::pin(name).is_empty()
                 && crate::pins::digest(&data) == crate::pins::pin(name),
             "fixture pin mismatch"
         );
         let mut builder = tempfile::Builder::new();
-        builder.prefix("ruxel-pr66-manifest-");
+        builder.prefix("ruxel-acceptance-manifest-");
         ensure!(
             !crate::contract::host_fixture(name),
             "privileged fixtures require host Docker orchestration"
         );
         let root = builder.tempdir()?;
-        fs::create_dir_all(root.path().join("testdata/workloads/pr66"))?;
+        fs::create_dir_all(root.path().join("testdata/workloads/synthetic"))?;
         let payload = root.path().join("payload");
         fs::create_dir(&payload)?;
         let value = payload.to_str().context("non-UTF8 temp path")?;
@@ -42,7 +42,7 @@ impl Env {
         );
         let module = root
             .path()
-            .join(format!("testdata/workloads/pr66/{name}.pkl"));
+            .join(format!("testdata/workloads/synthetic/{name}.pkl"));
         fs::write(
             &module,
             std::str::from_utf8(&data)?.replace("__RUN_ROOT__", value),

@@ -8,7 +8,7 @@ import "../inventory.pkl"
 
 stages {
   new Stage { title = "Checkout"; hosts = inventory.workers; steps {
-    new linux.GitBranch { title = "Follow the sysctl branch"; repository = "git@git.example.test:holla/holla.git"; path = "/etc/sysctl.d/90-ruxel.conf"; branch = "main" }
+    new linux.GitBranch { title = "Follow the sysctl branch"; repository = "git@git.example.test:acme/acme.git"; path = "/etc/sysctl.d/90-ruxel.conf"; branch = "main" }
   } }
   new Stage { title = "Tune"; hosts = inventory.workers; steps {
     new linux.Sysctl { title = "Tune swappiness"; name = "vm.swappiness"; value = "10" }

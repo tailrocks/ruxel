@@ -2,7 +2,7 @@ use super::{Result, root};
 
 #[test]
 fn migrated_workloads_and_template_remain_evaluable() -> Result {
-    let directory = root().join("testdata/workloads/pr66");
+    let directory = root().join("testdata/workloads/synthetic");
     let mut failures = Vec::new();
     for name in [
         "become-environment",

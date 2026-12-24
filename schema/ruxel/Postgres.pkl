@@ -6,8 +6,8 @@
 ///
 ///     import "modulepath:/ruxel/Postgres.pkl" as postgres
 ///     new postgres.Role {
-///       name = "chainargos"
-///       password = postgres.secretPassword(core.fnox("CHAINARGOS_PASSWORD"))
+///       name = "app_admin"
+///       password = postgres.secretPassword(core.fnox("APP_ADMIN_PASSWORD"))
 ///     }
 module Postgres
 
@@ -134,7 +134,7 @@ class Role extends core.Step {
   /// connects to the database libpq defaults to — the login role — which
   /// fails before the first query when no database of that name exists.
   loginDb: Static? = null
-  /// The port the agent connects to, such as 40000. Unset connects to the
+  /// The port the agent connects to, such as 5433. Unset connects to the
   /// engine default.
   loginPort: Port? = null
   /// The OS account the agent becomes to run this operation, such as
@@ -159,7 +159,7 @@ class Database extends core.Step {
   /// connects to the database libpq defaults to — the login role — which
   /// fails before the first query when no database of that name exists.
   loginDb: Static? = null
-  /// The port the agent connects to, such as 40000. Unset connects to the
+  /// The port the agent connects to, such as 5433. Unset connects to the
   /// engine default.
   loginPort: Port? = null
   /// The OS account the agent becomes to run this operation, such as
@@ -182,7 +182,7 @@ class Schema extends core.Step {
   owner: Name? = null
   /// The user the agent connects as. Unset connects the default way.
   loginUser: Static? = null
-  /// The port the agent connects to, such as 40000. Unset connects to the
+  /// The port the agent connects to, such as 5433. Unset connects to the
   /// engine default.
   loginPort: Port? = null
   /// The OS account the agent becomes to run this operation, such as
@@ -228,7 +228,7 @@ class Privilege extends core.Step {
   targetRoles: StaticList = new {}
   /// The user the agent connects as. Unset connects the default way.
   loginUser: Static? = null
-  /// The port the agent connects to, such as 40000. Unset connects to the
+  /// The port the agent connects to, such as 5433. Unset connects to the
   /// engine default.
   loginPort: Port? = null
   /// The OS account the agent becomes to run this operation, such as
@@ -388,7 +388,7 @@ function renderPgHba(_rules: Listing<PgHbaRule>, _path: FilePath): PgHbaFile =
 
 /// The warning a restart report carries into the run. It reads one capture's
 /// output — the `pending_restart` names — and warns when it is not empty.
-/// It never reports a change: it informs, like the playbook's debug task.
+/// It never reports a change: it informs, like a debug task.
 /// PostgreSQL is never restarted on it: a smart shutdown waits for every
 /// client to disconnect, and `pending_restart` counts drift predating the
 /// run, so an automatic restart would turn unrelated history into an outage.
@@ -401,7 +401,7 @@ function renderPgHba(_rules: Listing<PgHbaRule>, _path: FilePath): PgHbaFile =
 ///
 ///     local report = new Capture {
 ///       title = "Report settings that still require a restart"
-///       bash = "psql -p 40000 -U postgres -tAXc \"SELECT string_agg(name, ', ') FROM pg_settings WHERE pending_restart\""
+///       bash = "psql -p 5433 -U postgres -tAXc \"SELECT string_agg(name, ', ') FROM pg_settings WHERE pending_restart\""
 ///     }
 ///     // …in the stage's steps…
 ///     report

@@ -16,14 +16,14 @@ fn a_key_referenced_with_two_formats_is_a_configuration_error() {
         let config = json!({
             "plays": [{"tasks": [
                 {"operation": {"kind": "copy", "content": {"kind": "concat", "args": [
-                    {"kind": "lookup", "provider": "fnox-generated", "key": "PROCESSOR_DB_PASSWORD", "format": formats[0]},
-                    {"kind": "lookup", "provider": "fnox-generated", "key": "PROCESSOR_DB_PASSWORD", "format": formats[1]}
+                    {"kind": "lookup", "provider": "fnox-generated", "key": "WORKER_DB_PASSWORD", "format": formats[0]},
+                    {"kind": "lookup", "provider": "fnox-generated", "key": "WORKER_DB_PASSWORD", "format": formats[1]}
                 ]}}}
             ]}]
         });
         let error = generated_requests(&config).expect_err("one key, one format");
         assert!(
-            error.contains("PROCESSOR_DB_PASSWORD"),
+            error.contains("WORKER_DB_PASSWORD"),
             "names the key: {error}"
         );
         assert!(error.contains("alnum32"), "names both formats: {error}");
@@ -40,14 +40,14 @@ fn a_conflicting_format_creates_nothing() {
     let error = resolver
         .ensure_generated(
             &[
-                request("PROCESSOR_DB_PASSWORD", "hex32"),
-                request("PROCESSOR_DB_PASSWORD", "alnum32"),
+                request("WORKER_DB_PASSWORD", "hex32"),
+                request("WORKER_DB_PASSWORD", "alnum32"),
             ],
             &mut |_, _, _| {},
         )
         .expect_err("one key, one format");
     assert!(
-        error.contains("PROCESSOR_DB_PASSWORD")
+        error.contains("WORKER_DB_PASSWORD")
             && error.contains("alnum32")
             && error.contains("hex32"),
         "names the key and both formats: {error}"

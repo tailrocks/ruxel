@@ -8,9 +8,9 @@ import "../inventory.pkl"
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   new postgres.Database {
     name = ""
-    owner = "chainargos"
+    owner = "app_admin"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

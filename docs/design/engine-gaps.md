@@ -62,7 +62,7 @@ behavior:
   first run and none on the second.
 
 The change that closed the gap is `8f2487b99`, "Reconcile apt packages through
-exact selectors only" (#69, 2026-11-10). The `hold` field of `debian.AptPackages` came later (#93) and keeps a
+exact selectors only". The `hold` field of `debian.AptPackages` came later and keeps a
 pinned package at its version.
 
 `Debian.pkl` documents `debian.AptPackageIndex` as never reporting a change,

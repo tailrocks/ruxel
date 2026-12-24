@@ -116,7 +116,7 @@ fn rejects_redacted_fields_and_loop_items() -> Result<()> {
 #[test]
 fn rejects_bad_owners_and_unsafe_paths() -> Result<()> {
     let mut f = Fixture::new()?;
-    f.observations[0]["owner"] = json!("missing-user-pr66-fixture");
+    f.observations[0]["owner"] = json!("missing-user-fixture");
     assert!(f.check().is_err());
     let f = Fixture::new()?;
     fs::remove_file(f.temp.path().join("file"))?;

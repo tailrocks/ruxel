@@ -7,7 +7,7 @@ import "modulepath:/ruxel/Linux.pkl" as linux
 import "../inventory.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
-  new linux.GitBranch { title = "Follow the holla release branch"; repository = "ssh://git@git.example.test:0/holla/holla.git"; path = "/opt/holla"; branch = "main" }
+  new linux.GitBranch { title = "Follow the acme release branch"; repository = "ssh://git@git.example.test:0/acme/acme.git"; path = "/opt/acme"; branch = "main" }
 } } }
 
 name = "invalid/git-branch-ssh-port-zero.pkl"

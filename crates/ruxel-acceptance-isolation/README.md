@@ -1,6 +1,6 @@
 # Local isolation acceptance
 
-Safe Rust replacements for the four PR66 host-isolation, handshake-isolation,
+Safe Rust replacements for the four host-isolation, handshake-isolation,
 post-handshake-isolation, and partial-recap acceptance drivers. This standalone
 crate runs the supplied real CLI and agent through local pipes only. It creates
 synthetic local inventories and never invokes an SSH or network transport.

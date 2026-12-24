@@ -6,66 +6,66 @@ amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Postgres.pkl" as postgres
 import "../inventory.pkl"
 
-stages { new Stage { title = "Looker reads redshift"; hosts = inventory.workers; steps {
+stages { new Stage { title = "Reporting reads warehouse"; hosts = inventory.workers; steps {
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "database"
     privs = "CONNECT"
-    role = "looker"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
     becomeUser = "postgres"
   }
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "schema"
     privs = "USAGE"
-    objs { "public"; "wallet_tags" }
-    role = "looker"
+    objs { "public"; "report_tags" }
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
     becomeUser = "postgres"
   }
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "table"
     privs = "select"
     objs { "ALL_IN_SCHEMA" }
     schema = "public"
-    role = "looker"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
     becomeUser = "postgres"
   }
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "table"
     privs = "SELECT"
     objs { "ALL_IN_SCHEMA" }
-    schema = "wallet_tags"
-    role = "looker"
+    schema = "report_tags"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
     becomeUser = "postgres"
   }
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "default_privs"
     privs = "SELECT"
     schema = "public"
-    role = "looker"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
     becomeUser = "postgres"
   }
   new postgres.Privilege {
-    loginDb = "redshift"
+    loginDb = "warehouse"
     type = "default_privs"
     privs = new Listing { "SELECT" }
-    schema = "wallet_tags"
-    role = "looker"
+    schema = "report_tags"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
     becomeUser = "postgres"
   }
 } } }

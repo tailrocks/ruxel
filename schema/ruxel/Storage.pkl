@@ -5,7 +5,7 @@
 /// Workflow files import it beside `Core.pkl`, qualifying every class:
 ///
 ///     import "modulepath:/ruxel/Storage.pkl" as storage
-///     new storage.VolumeGroup { vg = "ruxel_nova"; devices { "/dev/disk/by-id/…" } }
+///     new storage.VolumeGroup { vg = "ruxel_data"; devices { "/dev/disk/by-id/…" } }
 ///
 /// The steps follow the order the play they model runs in: the disks are
 /// resolved and asserted first (a `Capture` running `readlink`, G7), then
@@ -85,7 +85,7 @@ typealias MountSource = String(!contains("__ruxel_secret_8d41.") && !contains("\
 ///
 /// The step declares every physical volume: `vgcreate` runs unforced and
 /// never wipes signatures, so a disk that already carries a signature fails
-/// instead of being taken over, matching the playbook. An existing group
+/// instead of being taken over. An existing group
 /// with exactly this set converges; anything else is a second state for the
 /// group and is refused. The group never grows behind the author's back:
 /// `allowExtend` stays `false` (the Lowering refuses `true`), so a disk
@@ -108,7 +108,7 @@ class VolumeGroup extends core.Step {
 /// The only size the language spells is `+100%FREE`: the play this step
 /// models fills the group, and a second apply with free space left extends
 /// the volume (and, with `resizefs`, its filesystem) instead of reporting
-/// no change where the playbook would grow.
+/// no change although the volume would grow.
 class LogicalVolume extends core.Step {
   hidden fixed kind = "logicalVolume"
   vg: VolumeName
@@ -125,7 +125,7 @@ class LogicalVolume extends core.Step {
 /// already carries another filesystem is refused instead of overwritten
 /// (the agent's closed surface has no force flag). With `resizefs`, a
 /// second apply grows the filesystem to the device instead of reporting
-/// no change where the playbook would grow. The mount of this filesystem
+/// no change although the volume would grow. The mount of this filesystem
 /// is a `Mount` of its own, in the mount play.
 class Filesystem extends core.Step {
   hidden fixed kind = "filesystem"
