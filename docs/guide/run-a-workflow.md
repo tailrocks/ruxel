@@ -33,16 +33,18 @@ Nothing keeps running on the server after the run.
 | `diff` | Yes | As `check` | The same, and the old and new text for steps that write text. |
 | `apply` | Yes | Yes | What changed. |
 
+The commands use [`examples/files.pkl`](../../examples/files.pkl). Put the addresses of your servers into [`examples/inventory.pkl`](../../examples/inventory.pkl) first, or name your own workflow instead.
+
 1. Run `check`:
 
    ```sh
-   ruxel check web.pkl --output human
+   ruxel check examples/files.pkl --output human
    ```
 
 2. Read the steps that report a change. To see the text, run `diff`. Each result is JSON, and [jq](https://jqlang.org/) prints the server, the step, and the text with line breaks:
 
    ```sh
-   ruxel diff web.pkl --log-file diff.jsonl
+   ruxel diff examples/files.pkl --log-file diff.jsonl
    jq -r 'select(.result.diff) | "\(.host): \(.task)", .result.diff' diff.jsonl
    ```
 
@@ -51,7 +53,7 @@ Nothing keeps running on the server after the run.
 3. Run `apply`:
 
    ```sh
-   ruxel apply web.pkl --output human
+   ruxel apply examples/files.pkl --output human
    ```
 
 4. Run `apply` again. It must report no change. A step that changes something each time needs `creates`, `onChangeOf`, or `changes = "never"`.
@@ -60,7 +62,7 @@ Know these limits of `check` and `diff`:
 
 - They run the script of each `Capture`, as `apply` does, because later steps need its output. Ruxel cannot prevent a script that changes the server, so read the captures of a workflow before you run `check` on it.
 - They do not run a `Command` or a `Script`. A step without `creates` and `onChangeOf` is reported as a change.
-- They do not read secrets, so a file with a secret is reported as a change every time.
+- They do not read secrets. They compare an invented value, so a file with a secret is reported as a change in almost every case.
 - They cannot see the effect of an earlier step. When a package is not installed, its service does not exist yet.
 - They do not download package lists. On a new server without lists, a package step fails with `is not available`, and the run ends with exit code 8. Run `apt-get update` on the server once, or start with `apply`.
 - `diff` prints the complete old text and then the complete new text, not only the lines that differ.
