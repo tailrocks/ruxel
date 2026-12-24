@@ -6,6 +6,8 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 
 - Package steps use `apt`. No step exists for `dnf`, `pacman`, `apk`, or other package managers.
 - Service steps use systemd.
+- No step removes a package. Use a `Command` with `apt-get`.
+- `Directory` has no field for the owner or the group.
 - The repository builds a portable agent for x86-64 Linux only. For an ARM server, build `ruxel-agent` on an ARM Linux machine.
 - The only published download is a preview from August 2026. It is older than the Pkl language and cannot run a current workflow.
 
@@ -13,6 +15,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 
 - Ruxel refuses a jump host. `ProxyJump` and `ProxyCommand` in your SSH configuration stop the connection.
 - The address must be a literal IP address. An alias from your SSH configuration works when its `HostName` is an IP address. A DNS name does not work.
+- When a host cannot be reached, the output hides the reason. [Find out why a connection failed](guide/run-a-workflow.md#find-out-why-a-connection-failed) shows how to look for it.
 - SSH asks no questions, so a key with a passphrase must be in your SSH agent.
 - Log in as `root`. No step uses `sudo`. `Capture` and the PostgreSQL steps `Role`, `Database`, `Schema`, and `Privilege` have a field `becomeUser`, which goes from `root` to another account. No other step has it.
 
@@ -23,6 +26,8 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 - No step reboots a server and waits for it.
 - When a step fails, the later steps of the stage do not run on that host. The language has no cleanup step that runs after a failure. If one step writes a secret to a file and a later step deletes the file, a failure between them leaves the file on the server.
 - Only a `Capture` can retry. To wait until a program is ready, use a `Capture` with `retry`.
+- A condition on `currentHost` in Pkl is always false and gives no error. [Give each server its own value](guide/write-a-workflow.md#give-each-server-its-own-value) shows what works.
+- An error of a type or a field can lack the line and the step.
 - `plan`, `check`, `diff`, and `apply` print only a general message when a file has a mistake, because a Pkl message can contain values from the file. Run `ruxel config dump FILE` to read the message.
 
 ## Files and downloads

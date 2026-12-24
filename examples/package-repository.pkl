@@ -1,0 +1,24 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "inventory.pkl"
+
+name = "package-repository"
+
+stages {
+  new Stage {
+    title = "A package from another repository"
+    hosts = inventory.web
+    steps {
+      new debian.AptRepository {
+        name = "example"
+        url = "https://packages.example.com/debian"
+        suite = "stable"
+        components { "main" }
+        signingKey = read("files/example-repository.asc").text
+      }
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "example-agent" } }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "inventory.pkl"
+
+name = "packages"
+
+stages {
+  new Stage {
+    title = "Packages"
+    hosts = inventory.all
+    steps {
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "curl"; "git"; "htop" } }
+      // A held package keeps its version. AptSystemUpgrade then refuses to run on this server.
+      new debian.AptPackages { title = "Keep Docker at its version"; names { "docker.io" }; hold = true }
+    }
+  }
+}

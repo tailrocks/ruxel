@@ -17,6 +17,7 @@ const EMBEDDED: &str = "schema/ruxel/";
 const MAY_NAME_EMBEDDED: &[&str] = &[
     "crates/ruxel-config/src/schema.rs",
     "crates/ruxel-config/src/schema/tests.rs",
+    "crates/ruxel-config/tests/docs.rs",
     "crates/ruxel-config/tests/eval.rs",
     "crates/ruxel-config/tests/single_schema.rs",
     "crates/ruxel-acceptance-plan/src/coverage/mod.rs",

@@ -1,0 +1,37 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "modulepath:/ruxel/Storage.pkl" as storage
+import "inventory.pkl"
+
+name = "disks"
+
+local uuid = new Capture {
+  title = "Read the UUID of the filesystem"
+  bash = """
+    uuid=$(blkid -s UUID -o value /dev/data/files)
+    printf 'UUID=%s' "$uuid"
+    """
+}
+
+stages {
+  new Stage {
+    title = "Volume and filesystem"
+    hosts { inventory.database }
+    steps {
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "lvm2"; "xfsprogs" } }
+      new storage.VolumeGroup { vg = "data"; devices { "/dev/disk/by-id/example-disk-1"; "/dev/disk/by-id/example-disk-2" } }
+      new storage.LogicalVolume { vg = "data"; lv = "files" }
+      new storage.Filesystem { dev = "/dev/data/files" }
+    }
+  }
+  new Stage {
+    title = "Mount"
+    hosts { inventory.database }
+    steps {
+      uuid
+      new storage.Mount { src = uuid.stdout(); path = "/srv/data"; opts = "noatime" }
+    }
+  }
+}

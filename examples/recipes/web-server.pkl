@@ -1,0 +1,24 @@
+extends "modulepath:/ruxel/Core.pkl"
+
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "modulepath:/ruxel/Systemd.pkl" as systemd
+
+/// An nginx server that answers on one port.
+class WebServer extends Recipe {
+  port: Int(isBetween(1, 65535))
+  root: String = "/var/www/html"
+
+  function steps(): Listing<Step> =
+    let (site = siteFile())
+    new Listing {
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "nginx" } }
+      site
+      new systemd.Service { name = "nginx"; restartOnChangeOf { site } }
+    }
+
+  function siteFile(): File = new File {
+    path = "/etc/nginx/conf.d/site.conf"
+    content = "server {\n  listen \(port);\n  root \(root);\n}\n"
+  }
+}
