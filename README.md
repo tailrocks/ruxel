@@ -23,7 +23,7 @@ Use something else when one of these is true:
 - You need a stable tool for production today. [Ansible](https://docs.ansible.com/) is mature and has thousands of modules.
 - Your servers use `dnf`, `pacman`, or `apk`, or they run Windows. Ruxel has no steps for these systems.
 - You reach your servers through a jump host. Ruxel refuses proxied connections.
-- You log in as a normal user and become `root` with `sudo`. Ruxel does not do that for most steps.
+- You log in as a normal user and become `root` with `sudo`. Ruxel does not use `sudo`.
 
 The page on [known limits](docs/known-limits.md) has the complete list.
 
