@@ -236,6 +236,16 @@
               "requires_features": false
             },
             {
+              "name": "docs",
+              "kinds": [
+                "test"
+              ],
+              "tests": true,
+              "doctest": false,
+              "source": "crates/ruxel-config/tests/docs.rs",
+              "requires_features": false
+            },
+            {
               "name": "dual_evaluator",
               "kinds": [
                 "test"

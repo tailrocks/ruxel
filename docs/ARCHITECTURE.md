@@ -1,9 +1,8 @@
 # Architecture
 
 Ruxel evaluates typed Pkl into a configuration, validates it, and runs tasks
-through a Rust controller and agent. The implementation is under active
-migration; this document describes the current interfaces, not a claim of
-complete platform coverage.
+through a Rust controller and agent. [Known limits](known-limits.md) lists what
+is not there.
 
 ## Components
 
@@ -23,7 +22,7 @@ complete platform coverage.
 - `schema/ruxel/` holds every served module: the workflow language
   (`Core.pkl`, which `Workflow.pkl` extends and recipes and inventories
   extend directly; the layer modules `Linux.pkl`, `Systemd.pkl`,
-  `Debian.pkl` and `Postgres.pkl` for system-specific steps; and `internal/Lowering.pkl`) and
+  `Debian.pkl`, `Storage.pkl` and `Postgres.pkl` for system-specific steps; and `internal/Lowering.pkl`) and
   the engine schema (`engine/Engine.pkl`), which declares inventory, task,
   operation,
   expression, and lookup types. They are compiled into the binary, which
@@ -106,5 +105,4 @@ captures to this public repository.
 - [Workflow language](design/workflow-language.md)
 - [Idempotency and verification](design/idempotency-and-verification.md)
 - [Pkl authoring and pklr](design/pkl-authoring-and-pklr.md)
-- [Blocks and non-goals](design/blocks-and-non-goals.md)
 - [Execution model](design/execution-model.md)

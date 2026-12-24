@@ -40,6 +40,4 @@ failure, output overflow, or timeout. Descendants that deliberately create new
 process groups or sessions remain outside that cleanup boundary. Fixture journals
 are limited to 1 MiB, and HelloAck frames to 4 MiB.
 
-The candidate `acceptance-local` task runs both tests and runner. Aggregate
-execution remains blocked as documented in `docs/RUST-ACCEPTANCE-WIRING.md`.
-Former driver sources remain until coordinated removal.
+`mise run acceptance-local` runs the tests and the runner.

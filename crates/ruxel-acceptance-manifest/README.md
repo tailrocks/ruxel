@@ -46,11 +46,8 @@ same-item deduplication and output redaction in check and diff, including a
 wrong-field negative control. It does not contact 1Password or establish full
 performance-snapshots acceptance.
 
-The actual CLI and local agent run with disposable temporary payloads only. This
-is not evidence for privileged workloads or full matrix parity. The candidate
-`acceptance-local` task runs both commands; aggregate execution remains blocked
-as documented in `docs/RUST-ACCEPTANCE-WIRING.md`. Former driver sources remain
-until coordinated removal.
+The actual CLI and local agent run with disposable temporary payloads only. No
+case needs root. `mise run acceptance-local` runs both commands.
 
 PostgreSQL and privilege escalation run only through host-side Docker
 orchestration. Each selected scenario creates a fresh container from a complete

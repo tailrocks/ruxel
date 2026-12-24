@@ -1,0 +1,19 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+name = "hello"
+
+local server = new Host { name = "server"; address = "192.0.2.10" }
+
+stages {
+  new Stage {
+    title = "Say hello"
+    hosts { server }
+    steps {
+      new Directory { path = "/tmp/ruxel-hello" }
+      new File {
+        path = "/tmp/ruxel-hello/hello.txt"
+        content = "Hello from Ruxel\n"
+      }
+    }
+  }
+}
