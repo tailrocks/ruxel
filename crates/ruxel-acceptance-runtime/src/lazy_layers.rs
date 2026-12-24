@@ -5,7 +5,9 @@ use std::{path::Path, time::Duration};
 pub fn run(root: &Path, cli: &Path, agent: &Path) -> Result<()> {
     let temp = tempfile::tempdir()?;
     for fixture in ["play", "block"] {
-        let module = root.join(format!("testdata/workloads/pr66/lazy-layers/{fixture}.pkl"));
+        let module = root.join(format!(
+            "testdata/workloads/synthetic/lazy-layers/{fixture}.pkl"
+        ));
         for mode in ["apply", "check", "diff"] {
             let events = process::run(
                 cli,

@@ -8,7 +8,7 @@ use std::{
     process::{Command, Stdio},
     time::Duration,
 };
-const PIN: &str = "ebd7581bc19350532bcbef4644cde2323932ec779058b8eae6c1cb5c27ff0bb4";
+const PIN: &str = "a1db5c7f58d0e237cd9b68a57b41286d24a31c8acc3bcdec1cbb0883ee74d76c";
 const OWNERS: &str = "owner = \"root\"; group = \"root\"; ";
 
 fn variant(source: &[u8], contract: &Value, payload: &str) -> Result<String> {
@@ -57,10 +57,10 @@ impl Fixture {
             .tempdir()?;
         let payload = root.path().join("payload");
         fs::create_dir(&payload)?;
-        fs::create_dir_all(root.path().join("testdata/workloads/pr66"))?;
-        let source = fs::read(repo.join("testdata/workloads/pr66/restart-actions.pkl"))?;
+        fs::create_dir_all(root.path().join("testdata/workloads/synthetic"))?;
+        let source = fs::read(repo.join("testdata/workloads/synthetic/restart-actions.pkl"))?;
         let manifest: Value = serde_json::from_slice(&fs::read(
-            repo.join("testdata/workloads/pr66/expectations.json"),
+            repo.join("testdata/workloads/synthetic/expectations.json"),
         )?)?;
         let text = variant(
             &source,
@@ -69,7 +69,7 @@ impl Fixture {
         )?;
         let module = root
             .path()
-            .join("testdata/workloads/pr66/restart-actions-rootless.pkl");
+            .join("testdata/workloads/synthetic/restart-actions-rootless.pkl");
         fs::write(&module, text)?;
         Ok(Self {
             root,

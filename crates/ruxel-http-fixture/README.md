@@ -1,7 +1,7 @@
 # Disposable loopback HTTP payload fixture
 
 A standard-library-only safe Rust replacement for the payload-serving command
-in `testdata/workloads/pr66/system-surface.pkl`. It always binds IPv4 loopback;
+in `testdata/workloads/synthetic/system-surface.pkl`. It always binds IPv4 loopback;
 there is no option to bind a remote interface. GET and HEAD serve exactly
 `/payload-source.txt` from the supplied directory, including binary or empty
 content. The file is read on every request, so later source changes are visible.

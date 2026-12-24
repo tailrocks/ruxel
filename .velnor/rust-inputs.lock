@@ -55,6 +55,6 @@ schema/ruxel/Systemd.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/Workflow.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/engine/Engine.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
 schema/ruxel/internal/Lowering.pkl	ruxel-config	crates/ruxel-config/Cargo.toml
-testdata/workloads/pr66/expectations.json	ruxel-acceptance-manifest	crates/ruxel-acceptance-manifest/Cargo.toml
-testdata/workloads/pr66/restart-actions.pkl	ruxel-acceptance-manifest	crates/ruxel-acceptance-manifest/Cargo.toml
-testdata/workloads/pr66/restart-actions.pkl	ruxel-acceptance-restart-rootless	crates/ruxel-acceptance-restart-rootless/Cargo.toml
+testdata/workloads/synthetic/expectations.json	ruxel-acceptance-manifest	crates/ruxel-acceptance-manifest/Cargo.toml
+testdata/workloads/synthetic/restart-actions.pkl	ruxel-acceptance-manifest	crates/ruxel-acceptance-manifest/Cargo.toml
+testdata/workloads/synthetic/restart-actions.pkl	ruxel-acceptance-restart-rootless	crates/ruxel-acceptance-restart-rootless/Cargo.toml

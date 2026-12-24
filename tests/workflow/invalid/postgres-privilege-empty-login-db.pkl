@@ -10,9 +10,9 @@ stages { new Stage { title = "t"; hosts = inventory.workers; steps {
     loginDb = ""
     type = "database"
     privs = "CONNECT"
-    role = "looker"
+    role = "reporting"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

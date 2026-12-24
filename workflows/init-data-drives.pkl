@@ -1,0 +1,42 @@
+// Example: join three disks into one volume group and format it with XFS.
+// Set the three by-id paths to your own disks. A disk that already carries a
+// signature is refused, never overwritten. `setup-postgresql.pkl` mounts the
+// volume, and a second run of this file succeeds whether it is mounted or not.
+amends "modulepath:/ruxel/Workflow.pkl"
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "modulepath:/ruxel/Storage.pkl" as storage
+
+local disk1 = "/dev/disk/by-id/nvme-EXAMPLE_DISK_SERIAL0001"
+local disk2 = "/dev/disk/by-id/nvme-EXAMPLE_DISK_SERIAL0002"
+local disk3 = "/dev/disk/by-id/nvme-EXAMPLE_DISK_SERIAL0003"
+
+local database = new Host { name = "db1"; address = "192.0.2.10" }
+
+local resolve = new Capture {
+  title = "Resolve the data disks"
+  bash = "readlink -e \(disk1) \(disk2) \(disk3)"
+}
+
+stages { new Stage { title = "Data drives"; hosts = new Listing { database }; steps {
+  new debian.AptPackages {
+    title = "Install the storage tools"
+    names { "lvm2"; "xfsprogs" }
+  }
+  resolve
+  new storage.VolumeGroup {
+    title = "Create the data volume group"
+    vg = "data"
+    devices { disk1; disk2; disk3 }
+  }
+  new storage.LogicalVolume {
+    title = "Create the data logical volume"
+    vg = "data"
+    lv = "data"
+  }
+  new storage.Filesystem {
+    title = "Format the data volume"
+    dev = "/dev/data/data"
+  }
+} } }
+
+name = "init-data-drives"

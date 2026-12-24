@@ -7,7 +7,7 @@ import "modulepath:/ruxel/Linux.pkl" as linux
 import "../inventory.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
-  new linux.GitBranch { title = "Follow the qualified ref"; repository = "git@git.example.test:holla/holla.git"; path = "/opt/holla"; branch = "refs/heads/main" }
+  new linux.GitBranch { title = "Follow the qualified ref"; repository = "git@git.example.test:acme/acme.git"; path = "/opt/acme"; branch = "refs/heads/main" }
 } } }
 
 name = "invalid/git-branch-qualified-ref.pkl"

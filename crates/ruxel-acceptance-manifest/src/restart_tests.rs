@@ -4,9 +4,9 @@ use std::{fs, os::unix::fs::symlink};
 
 #[test]
 fn fixture_and_contract_must_match_exactly() -> anyhow::Result<()> {
-    let fixture = include_bytes!("../../../testdata/workloads/pr66/restart-actions.pkl");
+    let fixture = include_bytes!("../../../testdata/workloads/synthetic/restart-actions.pkl");
     let manifest: Value = serde_json::from_str(include_str!(
-        "../../../testdata/workloads/pr66/expectations.json"
+        "../../../testdata/workloads/synthetic/expectations.json"
     ))?;
     let mut case = manifest["scenarios"]["restart-actions"].clone();
     validate_inputs(fixture, &case)?;

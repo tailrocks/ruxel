@@ -32,7 +32,7 @@ pub fn run(root: &Path, cli: &Path, agent: &Path) -> Result<()> {
     }
     let payload = base.join("payload");
     fs::create_dir(&payload)?;
-    let fixtures = base.join("testdata/workloads/pr66");
+    let fixtures = base.join("testdata/workloads/synthetic");
     let mut failures = 0;
     for name in SCENARIOS {
         let run = || -> Result<()> {

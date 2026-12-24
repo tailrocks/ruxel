@@ -23,7 +23,7 @@ fn collect(root: &Path, dir: &Path, files: &mut BTreeMap<PathBuf, Vec<u8>>) -> R
 }
 pub fn verified(root: &Path) -> Result<BTreeMap<PathBuf, Vec<u8>>> {
     let mut files = BTreeMap::new();
-    collect(root, &root.join("testdata/workloads/pr66"), &mut files)?;
+    collect(root, &root.join("testdata/workloads/synthetic"), &mut files)?;
     let expected: BTreeMap<PathBuf, &str> = PINS
         .lines()
         .map(|line| {
@@ -67,20 +67,25 @@ mod tests {
             fs::write(target, bytes)?;
         }
         assert!(verified(tmp.path()).is_ok());
-        let victim = tmp.path().join("testdata/workloads/pr66/multihost.pkl");
+        let victim = tmp
+            .path()
+            .join("testdata/workloads/synthetic/multihost.pkl");
         fs::write(&victim, "tampered")?;
         assert!(verified(tmp.path()).is_err());
         fs::write(
             &victim,
-            &originals[Path::new("testdata/workloads/pr66/multihost.pkl")],
+            &originals[Path::new("testdata/workloads/synthetic/multihost.pkl")],
         )?;
         fs::remove_file(&victim)?;
         assert!(verified(tmp.path()).is_err());
         fs::write(
             &victim,
-            &originals[Path::new("testdata/workloads/pr66/multihost.pkl")],
+            &originals[Path::new("testdata/workloads/synthetic/multihost.pkl")],
         )?;
-        fs::write(tmp.path().join("testdata/workloads/pr66/extra"), "extra")?;
+        fs::write(
+            tmp.path().join("testdata/workloads/synthetic/extra"),
+            "extra",
+        )?;
         assert!(verified(tmp.path()).is_err());
         Ok(())
     }

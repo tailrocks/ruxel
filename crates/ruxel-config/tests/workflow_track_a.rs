@@ -47,29 +47,24 @@ fn fetched_script_downloads_then_runs_guarded() -> Result {
             .position(|task| task["name"] == name)
             .ok_or_else(|| format!("no task {name:?}"))
     };
-    let download = position("Download /opt/holla-install.sh")?;
-    let probe = position("Check whether /opt/holla/.installed exists")?;
-    let run = position("Fetch and run the holla installer")?;
+    let download = position("Download /opt/acme-install.sh")?;
+    let probe = position("Check whether /opt/acme/.installed exists")?;
+    let run = position("Fetch and run the acme installer")?;
     let watcher = position("Show the installed version")?;
     assert_eq!(probe, download + 1, "the download converges first");
     assert_eq!(run, probe + 1, "then the guarded run");
     assert_eq!(
         all[download]["operation"],
-        serde_json::json!({"kind": "get_url", "dest": "/opt/holla-install.sh", "url": "https://get.example.test/holla/install.sh"}),
+        serde_json::json!({"kind": "get_url", "dest": "/opt/acme-install.sh", "url": "https://get.example.test/acme/install.sh"}),
         "the download converges the destination: {download:#?}",
     );
     assert_eq!(
         all[run]["operation"]["argv"],
-        serde_json::json!([
-            "/bin/bash",
-            "/opt/holla-install.sh",
-            "--prefix",
-            "/opt/holla",
-        ]),
+        serde_json::json!(["/bin/bash", "/opt/acme-install.sh", "--prefix", "/opt/acme",]),
         "the run executes the download: {run:#?}",
     );
     assert_eq!(
-        all[run]["operation"]["creates"], "/opt/holla/.installed",
+        all[run]["operation"]["creates"], "/opt/acme/.installed",
         "the run carries its guard: {run:#?}",
     );
     let register = all[run]["register"]
@@ -105,16 +100,16 @@ fn line_entries_lower_to_their_operations() -> Result {
     assert_eq!(lines.len(), 3, "two entries and a replacement: {lines:#?}");
     let port = lines
         .iter()
-        .find(|task| task["name"] == "Set the holla port")
+        .find(|task| task["name"] == "Set the acme port")
         .ok_or("no port entry")?;
     assert_eq!(
         port["operation"],
-        serde_json::json!({"kind": "lineinfile", "path": "/etc/holla/holla.conf", "line": "port = 8080", "state": "present"}),
+        serde_json::json!({"kind": "lineinfile", "path": "/etc/acme/acme.conf", "line": "port = 8080", "state": "present"}),
         "the literal entry carries no match: {port:#?}",
     );
     let host = lines
         .iter()
-        .find(|task| task["name"] == "Set the holla host")
+        .find(|task| task["name"] == "Set the acme host")
         .ok_or("no host entry")?;
     assert_eq!(host["operation"]["line"], "host = 0.0.0.0");
     assert_eq!(host["operation"]["regexp"], "host\\s*=.*");
@@ -124,7 +119,7 @@ fn line_entries_lower_to_their_operations() -> Result {
         .ok_or("no debug replacement")?;
     assert_eq!(
         debug["operation"],
-        serde_json::json!({"kind": "replace", "path": "/etc/holla/holla.conf", "regexp": "^debug = true$", "replace": "debug = false"}),
+        serde_json::json!({"kind": "replace", "path": "/etc/acme/acme.conf", "regexp": "^debug = true$", "replace": "debug = false"}),
     );
     Ok(())
 }
@@ -156,9 +151,9 @@ fn notices_print_without_reporting_change() -> Result {
     );
     let ready = notices
         .iter()
-        .find(|task| task["name"] == "Holla is ready")
+        .find(|task| task["name"] == "Acme is ready")
         .ok_or("no ready notice")?;
-    assert_eq!(ready["operation"]["msg"], "Holla is ready");
+    assert_eq!(ready["operation"]["msg"], "Acme is ready");
     assert!(
         ready.get("when").is_none_or(serde_json::Value::is_null),
         "a static notice always prints: {ready:#}"

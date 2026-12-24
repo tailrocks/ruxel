@@ -5,7 +5,7 @@ use anyhow::{Result, ensure};
 use serde_json::Value;
 use std::{fs, os::unix::fs::MetadataExt, path::Path};
 #[cfg(test)]
-const PIN: &str = "ebd7581bc19350532bcbef4644cde2323932ec779058b8eae6c1cb5c27ff0bb4";
+const PIN: &str = "a1db5c7f58d0e237cd9b68a57b41286d24a31c8acc3bcdec1cbb0883ee74d76c";
 
 #[cfg(test)]
 fn validate_inputs(fixture: &[u8], case: &Value) -> Result<()> {

@@ -1,7 +1,7 @@
 // A long column of short names stays admitted: PostgreSQL truncates
 // identifiers, not columns, so each comma-separated member is checked
-// alone. The aggregate database list below is 72 characters; its longest
-// member is 15.
+// alone. The aggregate database list below is 71 characters; its longest
+// member is 10.
 amends "modulepath:/ruxel/Workflow.pkl"
 import "modulepath:/ruxel/Core.pkl" as core
 import "modulepath:/ruxel/Systemd.pkl" as systemd
@@ -9,7 +9,7 @@ import "modulepath:/ruxel/Postgres.pkl" as postgres
 import "../inventory.pkl"
 
 local pgHba = postgres.renderPgHba(new Listing {
-  new postgres.PgHbaRule { type = "host"; database = "redshift,bitcoin,ethereum,tron,base,bsc,wallet-screening,looker,metabase"; user = "chainargos"; address = "0.0.0.0/0"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "warehouse,billing,catalog,orders,sandbox,inventory,audit-log,dashboards"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
 }, "/etc/postgresql/19/main/pg_hba.conf")
 
 stages { new Stage { title = "PostgreSQL reads its configuration without a restart"; hosts = inventory.workers; steps {

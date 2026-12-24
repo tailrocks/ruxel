@@ -8,7 +8,7 @@ import "../inventory.pkl"
 
 local report = new core.Capture {
   title = "Report settings that still require a restart"
-  bash = "psql -p 40000 -U postgres -tAXc \"SELECT 1\""
+  bash = "psql -p 5433 -U postgres -tAXc \"SELECT 1\""
 }
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {

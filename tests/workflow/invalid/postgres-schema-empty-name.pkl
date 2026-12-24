@@ -8,10 +8,10 @@ import "../inventory.pkl"
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   new postgres.Schema {
     name = ""
-    loginDb = "redshift"
-    owner = "chainargos"
+    loginDb = "warehouse"
+    owner = "app_admin"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

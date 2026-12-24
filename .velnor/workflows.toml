@@ -9,7 +9,7 @@
 # Gate note: this workflow has its own jobs outside ci.yml, so the
 # Required gate does not wait for it. The branch ruleset (protect-main)
 # requires the "Acceptance local" check context alongside Required, so
-# merging keeps the pre-#120 blocking behavior.
+# this workflow blocks merging too.
 
 [[workflow]]
 file = "acceptance-local"
