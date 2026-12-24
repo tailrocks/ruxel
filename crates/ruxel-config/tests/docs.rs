@@ -1,6 +1,6 @@
-//! Keeps the documentation true: each example evaluates, an example that a
-//! page quotes has the text of its file, and each relative link leads to a
-//! file and a heading that exist.
+//! Keeps the documentation true: each example evaluates, a workflow that the
+//! README quotes has the text of its file, and each relative inline link leads
+//! to a file and a heading that exist.
 
 use std::path::{Path, PathBuf};
 
@@ -23,10 +23,13 @@ fn collect(directory: &Path, extension: &str, files: &mut Vec<PathBuf>) -> Resul
     Ok(())
 }
 
-/// The README, the changelog and every page below `docs`.
+/// The README, the changelog, every page below `docs` and the READMEs of the
+/// crates and tests.
 fn pages() -> Result<Vec<PathBuf>> {
     let mut files = vec![root().join("README.md"), root().join("CHANGELOG.md")];
-    collect(&root().join("docs"), "md", &mut files)?;
+    for directory in ["docs", "crates", "tests"] {
+        collect(&root().join(directory), "md", &mut files)?;
+    }
     Ok(files)
 }
 
@@ -116,10 +119,8 @@ fn relative_links_lead_to_a_file_and_a_heading() -> Result {
 
 #[test]
 fn examples_are_admitted_with_plays() -> Result {
-    let options = ruxel_config::EvalOptions {
-        root_dir: Some(root().join("examples")),
-        ..ruxel_config::EvalOptions::default()
-    };
+    // The defaults of the command line, so that an example works as written.
+    let options = ruxel_config::EvalOptions::default();
     for path in examples()? {
         let config = ruxel_config::eval_config(&path, &options)
             .map_err(|error| format!("{}: {error}", path.display()))?;

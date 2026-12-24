@@ -5,7 +5,7 @@
 /// Workflow files import it beside `Core.pkl`, qualifying every class:
 ///
 ///     import "modulepath:/ruxel/Storage.pkl" as storage
-///     new storage.VolumeGroup { vg = "ruxel_nova"; devices { "/dev/disk/by-id/…" } }
+///     new storage.VolumeGroup { vg = "data"; devices { "/dev/disk/by-id/…" } }
 ///
 /// The steps follow the order the play they model runs in: the disks are
 /// resolved and asserted first (a `Capture` running `readlink`, G7), then
@@ -86,11 +86,10 @@ typealias MountSource = String(!contains("__ruxel_secret_8d41.") && !contains("\
 /// The step declares every physical volume: `vgcreate` runs unforced and
 /// never wipes signatures, so a disk that already carries a signature fails
 /// instead of being taken over, matching the playbook. An existing group
-/// with exactly this set converges; anything else is a second state for the
-/// group and is refused. The group never grows behind the author's back:
-/// `allowExtend` stays `false` (the Lowering refuses `true`), so a disk
-/// added later is a new declaration in a later stage, never a silent
-/// `vgextend`.
+/// with exactly this set converges. The agent adds a listed disk that an
+/// existing group lacks with `vgextend`, and it ignores a disk of the group
+/// that is not listed. `allowExtend` stays `false` (the Lowering refuses
+/// `true`), and it does not prevent this `vgextend`.
 class VolumeGroup extends core.Step {
   hidden fixed kind = "volumeGroup"
   vg: VolumeName
@@ -98,8 +97,7 @@ class VolumeGroup extends core.Step {
   /// serials: the stage resolves them (a `readlink` capture) and asserts
   /// them before this step.
   devices: StaticList(!isEmpty)
-  /// Always `false`: a volume group step creates with the full set, never
-  /// extends.
+  /// Always `false`; no other value is accepted.
   allowExtend: Boolean = false
 }
 
