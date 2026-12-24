@@ -1,4 +1,4 @@
-// expect: 'Create the nova volume group' (step 1) and 'Recreate the nova volume group' (step 2) both manage the volume group ruxel_nova with different settings; a stage declares one state for each thing, so put the second state in a later stage
+// expect: 'Create the data volume group' (step 1) and 'Recreate the data volume group' (step 2) both manage the volume group ruxel_data with different settings; a stage declares one state for each thing, so put the second state in a later stage
 // One volume group per name: a second declaration for the same group with
 // another device set is another state for it, so the two conflict. An
 // exact repeat is the same step and merges.
@@ -9,6 +9,6 @@ import "../inventory.pkl"
 name = "invalid/storage-volume-group-conflict.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
-  new storage.VolumeGroup { title = "Create the nova volume group"; vg = "ruxel_nova"; devices { "/dev/disk/by-id/ruxel-nova-disk-1" } }
-  new storage.VolumeGroup { title = "Recreate the nova volume group"; vg = "ruxel_nova"; devices { "/dev/disk/by-id/ruxel-nova-disk-1"; "/dev/disk/by-id/ruxel-nova-disk-2" } }
+  new storage.VolumeGroup { title = "Create the data volume group"; vg = "ruxel_data"; devices { "/dev/disk/by-id/ruxel-data-disk-1" } }
+  new storage.VolumeGroup { title = "Recreate the data volume group"; vg = "ruxel_data"; devices { "/dev/disk/by-id/ruxel-data-disk-1"; "/dev/disk/by-id/ruxel-data-disk-2" } }
 } } }

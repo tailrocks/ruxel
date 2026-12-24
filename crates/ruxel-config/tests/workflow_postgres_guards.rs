@@ -56,7 +56,7 @@ fn grants_carry_their_login_user_port_and_become_user() -> Result {
             "{}",
             task["name"]
         );
-        assert_eq!(task["operation"]["login_port"], 40000, "{}", task["name"]);
+        assert_eq!(task["operation"]["login_port"], 5433, "{}", task["name"]);
         assert_eq!(task["becomeUser"], "postgres", "{}", task["name"]);
     }
     Ok(())
@@ -215,7 +215,7 @@ fn roles_and_databases_carry_their_login_database() -> Result {
     let database_config = valid("postgres-database-schema.pkl")?;
     let database = tasks(&database_config)
         .into_iter()
-        .find(|task| task["operation"]["name"] == "redshift")
+        .find(|task| task["operation"]["name"] == "warehouse")
         .ok_or("no database task")?;
     assert_eq!(database["operation"]["login_db"], "postgres");
     Ok(())

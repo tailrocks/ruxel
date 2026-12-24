@@ -79,5 +79,4 @@ everything below.
 
 ### Removed
 
-- The reader for Ansible playbooks and inventories. The Git tag
-  `ansible-parity-final` keeps the last version that had it.
+- The reader for Ansible playbooks and inventories.

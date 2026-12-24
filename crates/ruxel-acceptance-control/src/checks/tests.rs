@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn changed_workload_is_rejected_before_cli_launch() -> Result<()> {
     let temp = tempfile::tempdir()?;
-    let directory = temp.path().join("testdata/workloads/pr66");
+    let directory = temp.path().join("testdata/workloads/synthetic");
     fs::create_dir_all(&directory)?;
     fs::write(directory.join("check-semantics.pkl"), "unreviewed fixture")?;
     let error = check_semantics(

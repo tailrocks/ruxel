@@ -7,11 +7,11 @@ import "../inventory.pkl"
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   new postgres.Role {
-    name = "chainargos"
-    password = postgres.secretPassword(core.fnox("CHAINARGOS_PASSWORD"))
+    name = "app_admin"
+    password = postgres.secretPassword(core.fnox("APP_ADMIN_PASSWORD"))
     roleAttrFlags = "SUPERUSER, FLY"
     loginUser = "postgres"
-    loginPort = 40000
+    loginPort = 5433
   }
 } } }
 

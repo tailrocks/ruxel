@@ -14,16 +14,16 @@
 //! `tools/verify-pkl-artifact` stays a checked per-file contract, as do
 //! the corpus-file presence checks below.
 //!
-//! PR #91 thread `PRRT_kwDOS3Fimc62bLfg`: no pkl musl slot may pin a
+//! No pkl musl slot may pin a
 //! glibc asset, and linux-arm64-musl carries no slot at all while
 //! apple/pkl 0.33.0 ships no alpine aarch64 build.
-//! Thread `PRRT_kwDOS3Fimc62bkhv`: the dual-evaluator check must rerun
+//! The dual-evaluator check must rerun
 //! when `.cargo/config.toml` changes, because cargo configuration
 //! directly affects its `cargo test` invocation.
-//! Thread `PRRT_kwDOS3Fimc62bkh9`: the ruxel-config test lane must rerun
+//! The ruxel-config test lane must rerun
 //! when `tools/verify-pkl-artifact` changes, because the lane's
 //! `verify_pkl_artifact` suite executes that script.
-//! Thread `PRRT_kwDOS3Fimc62ioGG`: every workflow the dual-evaluator
+//! Every workflow the dual-evaluator
 //! corpus names must be covered by the `dual-evaluator` check. The
 //! corpus lives in a feature-gated target the pkl-less lanes skip, so an
 //! omission there cannot catch itself: this file is an ordinary target
@@ -135,7 +135,7 @@ fn dual_evaluator_lint(config: &DocumentMut) -> Result {
 #[path = "verify_pkl_artifact_wiring/dual_evaluator_corpus.rs"]
 mod dual_evaluator_corpus;
 
-/// `PRRT_kwDOS3Fimc62bLfg`: a musl slot must pin the alpine asset — the
+/// A musl slot must pin the alpine asset — the
 /// glibc binary cannot start on a musl host, and a checksum that passes
 /// for it is no verdict. And linux-arm64-musl must carry no slot at
 /// all: apple/pkl 0.33.0 ships no alpine aarch64 asset
@@ -172,7 +172,7 @@ fn removing_the_supported_linux_x64_musl_slot_fails_the_contract() -> Result {
     Ok(())
 }
 
-/// `PRRT_kwDOS3Fimc62bkhv`: a PR that changes only `.cargo/config.toml`
+/// A PR that changes only `.cargo/config.toml`
 /// must run the dual-evaluator check — `[env]` there can point
 /// `RUXEL_PKL` at a binary of its own, so cargo configuration directly
 /// affects the mandatory suite's `cargo test` invocation.
@@ -186,7 +186,7 @@ fn the_dual_evaluator_check_reruns_when_the_cargo_config_changes() -> Result {
     dual_evaluator_lint(&config)
 }
 
-/// `PRRT_kwDOS3Fimc62bkh9`: a PR that changes only the verifier script
+/// A PR that changes only the verifier script
 /// must run the ruxel-config test lane, whose `verify_pkl_artifact`
 /// suite executes that script — the whitespace-path and
 /// unsupported-platform cases validate exactly the script changes an

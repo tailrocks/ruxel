@@ -1,0 +1,43 @@
+// The data disk play in the catalogue language: the packages the storage
+// steps need (`lvm2`, `xfsprogs`) are composed as ordinary package steps,
+// the three by-id disks are resolved by a readlink capture, and the volume
+// group, the logical volume of `+100%FREE` and the XFS filesystem follow in
+// that order. The group is created unforced and never extended; the
+// filesystem is formatted once.
+amends "modulepath:/ruxel/Workflow.pkl"
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "modulepath:/ruxel/Storage.pkl" as storage
+import "../inventory.pkl"
+
+local disk1 = "/dev/disk/by-id/nvme-EXAMPLE_DISK_SERIAL0001"
+local disk2 = "/dev/disk/by-id/nvme-EXAMPLE_DISK_SERIAL0002"
+local disk3 = "/dev/disk/by-id/nvme-EXAMPLE_DISK_SERIAL0003"
+
+local resolve = new Capture {
+  title = "Resolve the data disks"
+  bash = "readlink -e \(disk1) \(disk2) \(disk3)"
+}
+
+stages { new Stage { title = "Data drives"; hosts = inventory.workers; steps {
+  new debian.AptPackages {
+    title = "Install the storage tools"
+    names { "lvm2"; "xfsprogs" }
+  }
+  resolve
+  new storage.VolumeGroup {
+    title = "Create the data volume group"
+    vg = "data"
+    devices { disk1; disk2; disk3 }
+  }
+  new storage.LogicalVolume {
+    title = "Create the data logical volume"
+    vg = "data"
+    lv = "data"
+  }
+  new storage.Filesystem {
+    title = "Format the data volume"
+    dev = "/dev/data/data"
+  }
+} } }
+
+name = "valid/init-data-drives.pkl"

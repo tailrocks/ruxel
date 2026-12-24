@@ -9,7 +9,7 @@ local terminfo = new Capture { title = "Read the controller terminfo"; runOn = i
 
 name = "valid/notice-repeat-capture.pkl"
 
-stages { new Stage { title = "Holla"; hosts = inventory.workers; steps {
+stages { new Stage { title = "Acme"; hosts = inventory.workers; steps {
   terminfo
   new Notice { title = "Report the terminal twice"; message = "Controller terminfo:\n\(terminfo.stdout())\nAgain:\n\(terminfo.stdout())" }
 } } }

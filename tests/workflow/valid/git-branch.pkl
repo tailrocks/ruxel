@@ -8,7 +8,7 @@ import "../inventory.pkl"
 
 name = "valid/git-branch.pkl"
 
-stages { new Stage { title = "Holla checkout"; hosts = inventory.workers; steps {
-  new linux.GitBranch { title = "Follow the holla release branch"; repository = "git@git.example.test:holla/holla.git"; path = "/opt/holla"; branch = "release/1.2"; acceptHostKey = true }
-  new linux.GitBranch { title = "Follow the docs main branch"; repository = "ssh://git@git.example.test/holla/docs.git"; path = "/opt/holla-docs"; branch = "main" }
+stages { new Stage { title = "Acme checkout"; hosts = inventory.workers; steps {
+  new linux.GitBranch { title = "Follow the acme release branch"; repository = "git@git.example.test:acme/acme.git"; path = "/opt/acme"; branch = "release/1.2"; acceptHostKey = true }
+  new linux.GitBranch { title = "Follow the docs main branch"; repository = "ssh://git@git.example.test/acme/docs.git"; path = "/opt/acme-docs"; branch = "main" }
 } } }

@@ -4,8 +4,8 @@
 amends "modulepath:/ruxel/Workflow.pkl"
 import "../inventory.pkl"
 
-local first = new Capture { title = "Read the first report"; bash = "cat /run/holla/first" }
-local second = new Capture { title = "Read the second report"; bash = "cat /run/holla/second" }
+local first = new Capture { title = "Read the first report"; bash = "cat /run/acme/first" }
+local second = new Capture { title = "Read the second report"; bash = "cat /run/acme/second" }
 
 stages { new Stage { title = "t"; hosts = inventory.workers; steps {
   first

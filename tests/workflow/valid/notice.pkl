@@ -1,4 +1,4 @@
-// The Holla play in the catalogue language: the controller's terminal
+// The Acme play in the catalogue language: the controller's terminal
 // description is read by a Capture delegated to the controller host (G1),
 // the steps run in explicit author order (G2), a capture-backed notice
 // renders the report and a static one always prints, and the 1001-priority
@@ -12,10 +12,10 @@ local terminfo = new Capture { title = "Read the controller terminfo"; runOn = i
 
 name = "valid/notice.pkl"
 
-stages { new Stage { title = "Holla"; hosts = inventory.workers; steps {
+stages { new Stage { title = "Acme"; hosts = inventory.workers; steps {
   terminfo
   new Notice { title = "Report the terminal"; message = "Controller terminfo:\n\(terminfo.stdout())" }
-  new Notice { title = "Holla is ready"; message = "Holla is ready" }
-  new debian.AptPackages { title = "Install holla"; names { "holla" } }
-  new debian.AptPreference { title = "Pin holla"; package = "holla"; pin = "version 1.2.3"; priority = 1001 }
+  new Notice { title = "Acme is ready"; message = "Acme is ready" }
+  new debian.AptPackages { title = "Install acme"; names { "acme" } }
+  new debian.AptPreference { title = "Pin acme"; package = "acme"; pin = "version 1.2.3"; priority = 1001 }
 } } }

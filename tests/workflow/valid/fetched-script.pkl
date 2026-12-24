@@ -6,17 +6,17 @@ amends "modulepath:/ruxel/Workflow.pkl"
 import "../inventory.pkl"
 
 local install = new FetchedScript {
-  title = "Fetch and run the holla installer"
-  url = "https://get.example.test/holla/install.sh"
-  dest = "/opt/holla-install.sh"
-  args { "--prefix"; "/opt/holla" }
-  creates = "/opt/holla/.installed"
+  title = "Fetch and run the acme installer"
+  url = "https://get.example.test/acme/install.sh"
+  dest = "/opt/acme-install.sh"
+  args { "--prefix"; "/opt/acme" }
+  creates = "/opt/acme/.installed"
   onChangeOf {}
 }
 
 name = "valid/fetched-script.pkl"
 
-stages { new Stage { title = "Holla install"; hosts = inventory.workers; steps {
+stages { new Stage { title = "Acme install"; hosts = inventory.workers; steps {
   install
-  new Command { title = "Show the installed version"; run { "/opt/holla/bin/holla"; "--version" }; onChangeOf { install } }
+  new Command { title = "Show the installed version"; run { "/opt/acme/bin/acme"; "--version" }; onChangeOf { install } }
 } } }

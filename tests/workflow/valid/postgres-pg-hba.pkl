@@ -6,12 +6,12 @@ import "modulepath:/ruxel/Systemd.pkl" as systemd
 import "modulepath:/ruxel/Postgres.pkl" as postgres
 import "../inventory.pkl"
 
-local processorUsername = core.onePassword("ChainArgos", "ChainArgos bitcoin@postgresql-nova PostgreSQL", "username", new core.OnePasswordOptions {})
+local appUsername = core.onePassword("Example", "billing@db1 PostgreSQL", "username", new core.OnePasswordOptions {})
 
 local pgHba = postgres.renderPgHba(new Listing {
   new postgres.PgHbaRule { type = "local"; database = "all"; user = "postgres"; method = "peer" }
-  new postgres.PgHbaRule { type = "host"; database = "redshift"; user = "chainargos"; address = "0.0.0.0/0"; method = "scram-sha-256" }
-  new postgres.PgHbaRule { type = "host"; database = "bitcoin"; user = postgres.secretName(processorUsername); address = "0.0.0.0/0"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "warehouse"; user = "app_admin"; address = "198.51.100.0/24"; method = "scram-sha-256" }
+  new postgres.PgHbaRule { type = "host"; database = "billing"; user = postgres.secretName(appUsername); address = "198.51.100.0/24"; method = "scram-sha-256" }
   new postgres.PgHbaRule { type = "host"; database = "all"; user = "all"; address = "0.0.0.0/0"; method = "reject" }
 }, "/etc/postgresql/18/main/pg_hba.conf")
 

@@ -33,7 +33,8 @@ impl Guest {
             .contains(&scenario),
             "unsupported host fixture"
         );
-        let data = regular_bytes(&root.join(format!("testdata/workloads/pr66/{scenario}.pkl")))?;
+        let data =
+            regular_bytes(&root.join(format!("testdata/workloads/synthetic/{scenario}.pkl")))?;
         ensure!(
             crate::pins::digest(&data) == crate::pins::pin(scenario),
             "fixture pin mismatch"
