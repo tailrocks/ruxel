@@ -1,7 +1,7 @@
 //! Keeps the documentation true: each example evaluates, a workflow that a
-//! page quotes has the text of its file, the reference lists every step and
-//! field of the schema, and each relative link leads to a file and a heading
-//! that exist.
+//! page quotes has the text of an example, the reference lists every step and
+//! field of the schema, and each relative inline link leads to a file and a
+//! heading that exist.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -25,11 +25,13 @@ fn collect(directory: &Path, extension: &str, files: &mut Vec<PathBuf>) -> Resul
     Ok(())
 }
 
-/// The README, the changelog and every page below `docs` and `examples`.
+/// The README, the changelog, every page below `docs` and the READMEs of the
+/// crates, examples and tests.
 fn pages() -> Result<Vec<PathBuf>> {
     let mut files = vec![root().join("README.md"), root().join("CHANGELOG.md")];
-    collect(&root().join("docs"), "md", &mut files)?;
-    collect(&root().join("examples"), "md", &mut files)?;
+    for directory in ["docs", "crates", "examples", "tests"] {
+        collect(&root().join(directory), "md", &mut files)?;
+    }
     Ok(files)
 }
 
@@ -119,10 +121,8 @@ fn relative_links_lead_to_a_file_and_a_heading() -> Result {
 
 #[test]
 fn examples_are_admitted_with_plays() -> Result {
-    let options = ruxel_config::EvalOptions {
-        root_dir: Some(root().join("examples")),
-        ..ruxel_config::EvalOptions::default()
-    };
+    // The defaults of the command line, so that an example works as written.
+    let options = ruxel_config::EvalOptions::default();
     for path in examples()? {
         // An inventory or a recipe is a library, and a workflow imports it.
         if !std::fs::read_to_string(&path)?.contains("amends \"modulepath:/ruxel/Workflow.pkl\"") {
@@ -145,7 +145,7 @@ fn quoted(page: &str) -> Vec<&str> {
 }
 
 /// A reader copies the text of the README, so it shows a whole example. The
-/// guide explains one part at a time, so it shows whole lines of an example.
+/// other pages explain one part at a time, so they show lines of an example.
 #[test]
 fn quoted_workflows_have_the_text_of_an_example() -> Result {
     let examples = examples()?
@@ -161,9 +161,7 @@ fn quoted_workflows_have_the_text_of_an_example() -> Result {
             "README.md quotes a workflow that is no file in examples/:\n{code}"
         );
     }
-    let mut guide = Vec::new();
-    collect(&root().join("docs/guide"), "md", &mut guide)?;
-    for page in guide {
+    for page in pages()? {
         for code in quoted(&std::fs::read_to_string(&page)?) {
             assert!(
                 examples

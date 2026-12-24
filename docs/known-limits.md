@@ -14,7 +14,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 - Ruxel refuses a jump host. `ProxyJump` and `ProxyCommand` in your SSH configuration stop the connection.
 - The address must be a literal IP address. An alias from your SSH configuration works when its `HostName` is an IP address. A DNS name does not work.
 - SSH asks no questions, so a key with a passphrase must be in your SSH agent.
-- Log in as `root`. No step uses `sudo`. `Capture` and the PostgreSQL steps have a field `becomeUser`, which goes from `root` to another account. No other step has it.
+- Log in as `root`. No step uses `sudo`. `Capture` and the PostgreSQL steps `Role`, `Database`, `Schema`, and `Privilege` have a field `becomeUser`, which goes from `root` to another account. No other step has it.
 
 ## Running
 
@@ -40,7 +40,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 ## Disks
 
 - `LogicalVolume` takes all free space of its volume group. It accepts no other size.
-- `VolumeGroup` does not add a disk to a group that exists.
+- `VolumeGroup` adds a listed disk to a group that exists and lacks it, even with `allowExtend = false`. It never removes a disk.
 - `Filesystem` makes XFS only. It refuses a device that already has another filesystem.
 - Growth of a mounted XFS filesystem is tested only with a simulated kernel call, never on a real mounted disk. It needs 64-bit Perl on the server with the modules `Config`, `Fcntl`, `Math::BigInt`, and `POSIX`. While it runs, do not freeze or resize the filesystem from another program.
 

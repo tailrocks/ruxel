@@ -6,8 +6,8 @@
 ///
 ///     import "modulepath:/ruxel/Postgres.pkl" as postgres
 ///     new postgres.Role {
-///       name = "chainargos"
-///       password = postgres.secretPassword(core.fnox("CHAINARGOS_PASSWORD"))
+///       name = "app"
+///       password = postgres.secretPassword(core.fnox("APP_DATABASE_PASSWORD"))
 ///     }
 module Postgres
 

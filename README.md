@@ -86,7 +86,8 @@ target/release/ruxel check examples/hello.pkl \
   --agent target/x86_64-unknown-linux-musl/release/ruxel-agent --output human
 ```
 
-The host key of the server must be in your `known_hosts` file. Ruxel refuses an unknown host key.
+Before the first run, log in once with `ssh root@ADDRESS`, compare the host key, and accept it. Ruxel refuses an unknown host key unless you give `--accept-new-host-key`.
+When `check` reports what you expect, run the same command with `apply`.
 
 ## Get the programs
 
@@ -115,7 +116,8 @@ The programs are `target/release/ruxel` and `target/release/ruxel-agent`.
 ### The agent for a server
 
 Ruxel copies the agent to each server, so the agent must match the system of the server and not the system of your machine.
-The repository has a build for x86-64 Linux that needs no shared libraries. It uses [mise](https://mise.jdx.dev/) and a running Docker:
+The repository has a build for x86-64 Linux that needs no shared libraries. It needs [mise](https://mise.jdx.dev/) 2026.11.1 or later, a running Docker, and `pkg-config`. On macOS it also needs the Xcode Command Line Tools.
+Run these commands in the repository:
 
 ```sh
 mise run install
@@ -136,7 +138,10 @@ The result is `target/x86_64-unknown-linux-musl/release/ruxel-agent`.
 | `ruxel config dump FILE` | Prints the evaluated configuration, or the complete error message when the file has a mistake. |
 | `ruxel schema export DIR` | Writes the Pkl modules of this build for your editor and the `pkl` program. |
 
-`check` and `diff` change nothing with one exception: a `Capture` step runs its script in both, because later steps need the output. Write captures that only read.
+In `check` and `diff` no step makes its change. Two things still happen on the server:
+
+- Ruxel stores its agent and a few files of its own in `/var/lib/ruxel`.
+- A `Capture` step runs its script, because later steps need the output. Write captures that only read.
 
 [Command line](docs/reference/command-line.md) lists all options.
 

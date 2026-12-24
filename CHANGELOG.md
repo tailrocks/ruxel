@@ -32,7 +32,7 @@ everything below.
   or password of a PostgreSQL role. `fnoxGenerated` creates a missing secret during `apply`,
   and `FetchSecret` stores a file of a host in fnox.
 - Output hides secret values, their base64, hexadecimal, and URL-encoded forms,
-  and each line of a secret with several lines.
+  and each line of 6 bytes or more of a secret with several lines.
 - The commands `plan`, `check`, `diff`, `apply`, `config dump`, and
   `schema export`.
 - `--module-path` serves your own Pkl libraries, and `--root-dir` widens the

@@ -29,8 +29,8 @@ Nothing keeps running on the server after the run.
 | Command | Connects | Changes the server | Shows |
 |---|---|---|---|
 | `plan` | No | No | How many operations are selected. Names of hosts and tasks are hidden. |
-| `check` | Yes | No | Which steps would change something. |
-| `diff` | Yes | No | The same, and the old and new text for steps that write text. |
+| `check` | Yes | No, except its own files in `/var/lib/ruxel` | Which steps would change something. |
+| `diff` | Yes | As `check` | The same, and the old and new text for steps that write text. |
 | `apply` | Yes | Yes | What changed. |
 
 1. Run `check`:
