@@ -486,7 +486,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1518,15 +1518,15 @@ dependencies = [
 
 [[package]]
 name = "rustix"
-version = "1.1.6"
+version = "1.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
+checksum = "78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51"
 dependencies = [
  "bitflags",
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1536,7 +1536,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2fc84bf7e9aa16c4f2c758f27412dc9841341e16aa682d9c7ac308fe3ee12056"
 dependencies = [
  "once_cell",
- "rustix 1.1.6",
+ "rustix 1.1.7",
 ]
 
 [[package]]
@@ -1575,7 +1575,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "tempfile",
 ]
@@ -1585,7 +1585,7 @@ name = "ruxel-acceptance-control"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "sha2",
  "tempfile",
@@ -1596,7 +1596,7 @@ name = "ruxel-acceptance-copy"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "tempfile",
 ]
@@ -1607,7 +1607,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "sha2",
  "tempfile",
@@ -1618,7 +1618,7 @@ name = "ruxel-acceptance-isolation"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "tempfile",
 ]
@@ -1628,7 +1628,7 @@ name = "ruxel-acceptance-manifest"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "ruxel-config",
  "ruxel-engine",
  "ruxel-proto",
@@ -1644,7 +1644,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "regex",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "sha2",
  "tempfile",
@@ -1655,7 +1655,7 @@ name = "ruxel-acceptance-pty"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "tempfile",
 ]
@@ -1665,7 +1665,7 @@ name = "ruxel-acceptance-restart-rootless"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "sha2",
  "tempfile",
@@ -1676,7 +1676,7 @@ name = "ruxel-acceptance-runtime"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "serde_json",
  "tempfile",
 ]
@@ -1699,7 +1699,7 @@ dependencies = [
  "pbkdf2",
  "regex-lite",
  "rsblkid",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "rustix-linux-procfs",
  "ruxel-proto",
  "serde",
@@ -1714,7 +1714,7 @@ dependencies = [
  "blake3",
  "libc",
  "pklr",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "ruxel-guard",
  "serde",
  "serde_json",
@@ -1744,7 +1744,7 @@ dependencies = [
  "openssh-sftp-client",
  "percent-encoding",
  "prost",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "ruxel-config",
  "ruxel-guard",
  "ruxel-proto",
@@ -1761,7 +1761,7 @@ dependencies = [
  "exacl",
  "getrandom",
  "ipnet",
- "rustix 1.1.6",
+ "rustix 1.1.7",
  "thiserror 2.0.24",
 ]
 
@@ -1980,8 +1980,8 @@ dependencies = [
  "fastrand",
  "getrandom",
  "once_cell",
- "rustix 1.1.6",
- "windows-sys 0.59.0",
+ "rustix 1.1.7",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
