@@ -215,8 +215,8 @@ fn every_corpus_file_the_dual_evaluator_reads_is_declared() -> Result {
         }
     }
     // A harness source is a file the check reads too: a missing module
-    // breaks the mandatory check for a PR that changes only it
-    //, so presence is still pinned here.
+    // breaks the mandatory check for a PR that changes only it,
+    // so presence is still pinned here.
     for source in harness_sources()? {
         if !repo().join(&source).is_file() {
             return Err(format!(

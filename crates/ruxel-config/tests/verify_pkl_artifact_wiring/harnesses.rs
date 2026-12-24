@@ -9,8 +9,8 @@ use super::mask::code;
 use super::scan::declared_at;
 
 /// The dual-evaluator harness targets, derived from the `[[test]]`
-/// entries Cargo gates behind the `dual-evaluator` feature
-///: the feature gate is what hides those
+/// entries Cargo gates behind the `dual-evaluator` feature:
+/// the feature gate is what hides those
 /// targets from the pkl-less lanes, so it is also what names them — a
 /// third dual-evaluator target cannot run without Cargo declaring it,
 /// and a gated target that carries no `EXAMPLES` corpus this parse
@@ -66,8 +66,8 @@ pub(super) fn harnesses() -> Result<Vec<(String, String)>> {
     Ok(harnesses)
 }
 
-/// The Rust sources under one directory, at any depth
-///: a `mod foo;` backed by `foo/mod.rs`
+/// The Rust sources under one directory, at any depth:
+/// a `mod foo;` backed by `foo/mod.rs`
 /// nests, and every nested harness source is a harness source. The
 /// files join the frontier rather than the finished list: only the
 /// frontier is read for a `#[path = "..."]` of its own, and a module
