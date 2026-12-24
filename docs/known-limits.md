@@ -15,7 +15,7 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 
 - Ruxel refuses a jump host. `ProxyJump` and `ProxyCommand` in your SSH configuration stop the connection.
 - The address must be a literal IP address. An alias from your SSH configuration works when its `HostName` is an IP address. A DNS name does not work.
-- When a host cannot be reached, the output hides the reason. [Find out why a connection failed](guide/run-a-workflow.md#find-out-why-a-connection-failed) shows how to look for it.
+- When a host cannot be reached, the output hides the names and results of the other hosts of this run. [Find out why a connection failed](guide/run-a-workflow.md#find-out-why-a-connection-failed) explains it.
 - SSH asks no questions, so a key with a passphrase must be in your SSH agent.
 - Log in as `root`. No step uses `sudo`. `Capture` and the PostgreSQL steps `Role`, `Database`, `Schema`, and `Privilege` have a field `becomeUser`, which goes from `root` to another account. No other step has it.
 

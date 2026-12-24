@@ -410,7 +410,7 @@ An LVM volume group.
 |---|---|---|
 | `vg` | required | Name. |
 | `devices` | required | Disks, as paths. A disk that is missing from an existing group is added to it. |
-| `allowExtend` | `false` | Must stay `false`. It does not prevent the addition of a listed disk. |
+| `allowExtend` | `false` | Must stay `false`. The step never extends a group that exists. |
 
 A disk that already has a signature makes the step fail.
 
