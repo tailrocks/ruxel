@@ -17,20 +17,25 @@ A workflow amends `modulepath:/ruxel/Workflow.pkl`, sets `name`, and lists
 ```pkl
 amends "modulepath:/ruxel/Workflow.pkl"
 
-import "modulepath:/ruxel/Debian.pkl" as debian
-import "modulepath:/ruxel/Systemd.pkl" as systemd
+import "modulepath:/ruxel/Linux.pkl" as linux
 import "inventory.pkl"
 
-name = "example-web"
+name = "users"
 
 stages {
   new Stage {
-    title = "Web server"
-    hosts { inventory.hostA }
+    title = "Accounts"
+    hosts = inventory.all
     steps {
-      new debian.AptPackages { names { "nginx" } }
-      new File { path = "/etc/motd"; content = "host-a\n" }
-      new systemd.Service { name = "nginx" }
+      new linux.Group { name = "deploy"; gid = 2000 }
+      new linux.User {
+        user = "deploy"
+        uid = 2000
+        group = "deploy"
+        groups = new Listing { "adm" }
+        shell = "/bin/bash"
+        home = "/home/deploy"
+      }
     }
   }
 }

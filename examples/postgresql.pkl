@@ -1,0 +1,43 @@
+amends "modulepath:/ruxel/Workflow.pkl"
+
+import "modulepath:/ruxel/Core.pkl" as core
+import "modulepath:/ruxel/Debian.pkl" as debian
+import "modulepath:/ruxel/Postgres.pkl" as postgres
+import "modulepath:/ruxel/Systemd.pkl" as systemd
+import "inventory.pkl"
+
+// Debian 13 has PostgreSQL 17. For another version, change the package, the paths, and the service.
+name = "postgresql"
+
+local access = postgres.renderPgHba(new Listing {
+  new postgres.PgHbaRule { type = "local"; database = "all"; user = "postgres"; method = "peer" }
+  new postgres.PgHbaRule { type = "host"; database = "app"; user = "app"; address = "192.0.2.0/24"; method = "scram-sha-256" }
+}, "/etc/postgresql/17/main/pg_hba.conf")
+
+local listen = new File {
+  path = "/etc/postgresql/17/main/conf.d/listen.conf"
+  content = "listen_addresses = '*'\n"
+}
+
+stages {
+  new Stage {
+    title = "PostgreSQL"
+    hosts { inventory.database }
+    steps {
+      new debian.AptPackageIndex {}
+      new debian.AptPackages { names { "postgresql-17" } }
+      access
+      listen
+      new systemd.Service { name = "postgresql@17-main"; restartOnChangeOf { access; listen } }
+      new postgres.Role {
+        name = "app"
+        password = postgres.secretPassword(core.fnox("APP_DATABASE_PASSWORD"))
+        loginDb = "postgres"
+        becomeUser = "postgres"
+      }
+      new postgres.Database { name = "app"; owner = "app"; loginDb = "postgres"; becomeUser = "postgres" }
+      new postgres.Schema { name = "reports"; owner = "app"; loginDb = "app"; becomeUser = "postgres" }
+      new postgres.Privilege { type = "database"; privs = "CONNECT"; role = "app"; loginDb = "app"; becomeUser = "postgres" }
+    }
+  }
+}
