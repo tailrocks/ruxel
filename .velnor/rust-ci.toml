@@ -93,6 +93,14 @@ glob = "CHANGELOG.md"
 packages = ["ruxel-config"]
 
 [[inputs]]
+glob = "CONTRIBUTING.md"
+packages = ["ruxel-config"]
+
+[[inputs]]
+glob = "crates/*/README.md"
+packages = ["ruxel-config"]
+
+[[inputs]]
 glob = "testdata/workloads/pr66/become-environment.pkl"
 packages = ["ruxel-config"]
 

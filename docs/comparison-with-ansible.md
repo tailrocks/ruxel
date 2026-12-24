@@ -1,0 +1,82 @@
+# Comparison with Ansible
+
+Ansible and Ruxel both configure servers over SSH from your machine, and both describe the wanted state.
+Ansible is mature and does far more. Ruxel is a research project with a small, typed language.
+This page helps you choose, and then shows how to move a playbook.
+
+## Differences
+
+| | Ansible | Ruxel |
+|---|---|---|
+| Language | YAML with Jinja templates. | [Pkl](https://pkl-lang.org), a typed configuration language. |
+| Checks before the run | `--syntax-check` reads the structure. `ansible-lint` finds many mistakes. A wrong variable name or type usually appears when the task runs. | The whole workflow is evaluated first. A wrong field name, type, or reference between steps stops the run before the first connection. |
+| Decisions during the run | `when`, `until`, `block` and `rescue`, and registered variables in almost every field. | Only `creates`, `onChangeOf`, `Capture`, and `retry`. |
+| Needed on the server | Python for most modules. | A Linux system and `root` over SSH. Ruxel copies one program to the server. |
+| Work on the server | Sends a module and starts it for each task. | Starts one agent for each host and run, and sends it all tasks. |
+| Repeated runs | Every module looks at the server again. | The same, and the agent skips a step when its stored result still holds. |
+| Order of hosts | By default all hosts finish a task before the next task. Other strategies exist. | Each host goes through a stage at its own speed. All hosts finish a stage before the next stage. |
+| Check and diff | `--check` and `--diff`. Support depends on the module. | `ruxel check` and `ruxel diff`. [Support](reference/support.md) lists each step. |
+| Secrets | Ansible Vault, and lookup plugins for many stores. | fnox and 1Password. No encrypted files. |
+| Modules | Thousands, for Linux, Windows, network devices, and cloud services. | [About forty steps](reference/steps.md) for Linux, most of them for Debian and Ubuntu. |
+| Extensions | Your own modules and plugins, and collections from Ansible Galaxy. | Recipes in Pkl. A new kind of step needs a change to Ruxel. |
+| Escalation | `become` with `sudo` and other methods. | Log in as `root`. |
+| Maturity | First released in 2012, widely used, with stable releases and commercial support. | No stable release. The language can change at any time. |
+
+## Choose Ansible when
+
+- You manage production servers.
+- You manage Windows, network devices, cloud services, or a Linux distribution without `apt`.
+- You log in without `root` or through a jump host.
+- You need a module, a plugin, or a role that already exists.
+- You need decisions on the server that a Bash script does not express well.
+
+## Consider Ruxel when
+
+- You want to find mistakes in the configuration before anything connects.
+- Your servers run Debian or Ubuntu with systemd.
+- You can accept breaking changes and test on machines that you can delete.
+
+## Move a playbook
+
+1. Sort your playbooks. Move those that you run again and again. Leave out those that did one job once.
+2. Write the inventory as a Pkl module. A group becomes a `Listing<Host>`.
+3. Write each play as a `Stage`, and each task as the step in the table below.
+4. Write each role as a `Recipe`. Its variables become typed fields.
+5. Run `ruxel config dump` until it reports no mistake.
+6. Run `check` and then `apply` on a machine that you can delete.
+7. Run `apply` again. It must report no change.
+8. Run `check` on a server that Ansible configured. Each reported change is a difference between the playbook and the workflow.
+
+### What replaces what
+
+| Ansible | Ruxel |
+|---|---|
+| Inventory, groups, `group_vars` | A Pkl module with `Host` values, lists, and properties |
+| Play | `Stage` |
+| Role, `include_tasks` | `Recipe` |
+| Variables, Jinja templates | Pkl values and `\(…)` in text |
+| `when`, `loop` with values that are known before the run | Pkl `when` and `for` |
+| `when` with a value from the server | `creates`, `onChangeOf`, or an `if` in a `Script` |
+| `register` | `Capture` and `stdout()` |
+| `until`, `retries`, `wait_for`, `uri` | `Capture` with `retry` |
+| `delegate_to` | `runOn` of `Capture` and `FetchSecret` |
+| `notify` and handlers | `onChangeOf`, `restartOnChangeOf`, `reloadOnChangeOf` |
+| `block` with `rescue` or `always` | Nothing |
+| `become_user` | `becomeUser` on `Capture` and the PostgreSQL steps |
+| `apt` | `debian.AptPackages`, `debian.AptPackageIndex`, `debian.AptSystemUpgrade` |
+| `apt_repository`, `apt_key` | `debian.AptRepository` |
+| `debconf` | `debian.DebconfEntry` |
+| `copy`, `template` | `File` |
+| `file` | `Directory`, `Symlink`, `Absent` |
+| `lineinfile`, `replace` | `EnsureLine`, `ReplaceLine` |
+| `command`, `shell`, `script` | `Command`, `Script` |
+| `get_url` | A `Script` that downloads the file and checks it |
+| `systemd` | `systemd.Service`, `systemd.SystemdTimer` |
+| `user`, `group` | `linux.User`, `linux.Group` |
+| `authorized_key` | `File` |
+| `sysctl`, `timezone`, `iptables` | `linux.Sysctl`, `linux.Timezone`, `linux.IptablesRule` |
+| `git` | `linux.GitCheckout`, `linux.GitBranch` |
+| `lvg`, `lvol`, `filesystem`, `mount` | `storage.VolumeGroup`, `storage.LogicalVolume`, `storage.Filesystem`, `storage.Mount` |
+| `postgresql_user`, `postgresql_db`, `postgresql_schema`, `postgresql_privs`, `postgresql_pg_hba` | `postgres.Role`, `postgres.Database`, `postgres.Schema`, `postgres.Privilege`, `postgres.renderPgHba` |
+| Ansible Vault | fnox or 1Password |
+| `--check`, `--diff`, `--tags`, `--limit` | `check`, `diff`, `--tags`, `--hosts` |
