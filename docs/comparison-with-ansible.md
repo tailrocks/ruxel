@@ -52,6 +52,7 @@ This page helps you choose, and then shows how to move a playbook.
 | Ansible | Ruxel |
 |---|---|
 | Inventory, groups, `group_vars` | A Pkl module with `Host` values, lists, and properties |
+| `host_vars` | One stage for each server, made with a `for` generator. [Give each server its own value](guide/write-a-workflow.md#give-each-server-its-own-value) shows it. |
 | Play | `Stage` |
 | Role, `include_tasks` | `Recipe` |
 | Variables, Jinja templates | Pkl values and `\(…)` in text |

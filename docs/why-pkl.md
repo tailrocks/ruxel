@@ -67,7 +67,8 @@ A Ruxel recipe is a class. Its fields have types, defaults, and documentation, a
 
 - You learn another language. Pkl is less known than YAML, and fewer tools read it.
 - Pkl runs before the first connection, so it cannot decide with a value from a server. [`Capture`](reference/steps.md#capture) covers some of these cases.
-- An error can name a line in the modules of Ruxel and not in your file.
+- An error can name a line in the modules of Ruxel, or no line at all.
+- The name and the address of the server on which a step runs are not known to Pkl. [Give each server its own value](guide/write-a-workflow.md#give-each-server-its-own-value) shows the way around this.
 
 ## Limits of Pkl in Ruxel
 
