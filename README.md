@@ -77,7 +77,15 @@ With `--local`, Ruxel starts the agent as a local process. It makes no SSH conne
      --state-dir /tmp/ruxel-state --output human
    ```
 
-3. Run the command from step 2 again. The summary now reports no change, because the directory and the file are already as described.
+   The last line is the summary of the host. It reports two changes:
+
+   ```text
+   server: {"planned":0,"ok":2,"changed":2,"failed":0,"skipped":0,"rescued":0,"ignored":0}
+   ```
+
+3. Run the command from step 2 again. The summary now says `"changed":0`, because the directory and the file are already as described.
+
+To remove the example, delete `/tmp/ruxel-hello` and `/tmp/ruxel-state`.
 
 To use a real server, put its IP address in `address`, build [the agent for Linux](#the-agent-for-a-server), and leave out `--local` and `--state-dir`:
 

@@ -21,6 +21,7 @@ name = "packages"
 
 The steps for files and programs, such as `File` and `Command`, need no import.
 The modules `Linux.pkl`, `Debian.pkl`, `Systemd.pkl`, `Storage.pkl`, and `Postgres.pkl` have the other steps.
+`Core.pkl` has the functions for secrets.
 They are inside the `ruxel` program, so you do not download them.
 
 ## List your servers
@@ -42,6 +43,7 @@ A group of servers is a `Listing<Host>`. When a server uses another SSH port, ad
 
 ## Add stages and steps
 
+Stages stand in a `stages { … }` block, as in [`examples/packages.pkl`](../../examples/packages.pkl).
 A stage runs its steps on its hosts, in the order in which you write them.
 The next stage starts when the stage has finished on all its hosts.
 
@@ -67,6 +69,30 @@ Use a Pkl `for` generator. Pkl builds the list before Ruxel connects.
         new linux.IptablesRule { chain = "OUTPUT"; destination = network; outInterface = "eth0"; jump = "DROP" }
       }
 ```
+
+## Give each server its own value
+
+Write one stage for each server with a `for` generator:
+
+```pkl
+local class Site {
+  host: Host
+  role: String
+}
+
+local sites = new Listing<Site> {
+  new { host = inventory.web1; role = "primary" }
+  new { host = inventory.web2; role = "secondary" }
+}
+
+stages {
+  for (site in sites) {
+    new Stage {
+      title = "Role of \(site.host.name)"
+      hosts { site.host }
+```
+
+Do not compare `module.currentHost.name` in an `if` or a `when`. Ruxel fills in the name after Pkl has finished, so the comparison is always false and you get no error.
 
 ## Make a step depend on something
 
@@ -102,7 +128,7 @@ If a step fails before the end of the stage, the restart does not happen.
 
 - Write the text between `"""` lines, and put values in it with `\(…)`.
 - Read a file that is beside the workflow with `read("files/name").text`.
-- Use `module.currentHost.name` and `module.currentHost.address` for the server on which the step runs.
+- Put the name or the address of the server into the text with `\(module.currentHost.name)` or `\(module.currentHost.address)`. They work only inside the content of a file or a notice.
 
 ```pkl
         content = """
@@ -140,6 +166,12 @@ The output can stand in the content of a `File`, in the source of a `Mount`, and
 Keep secrets in [fnox](https://fnox.jdx.dev/) or 1Password. The workflow has only the name of the secret.
 Ruxel reads the value during `apply`, with the `fnox` or `op` program on your machine.
 
+The functions are in the module `Core.pkl`, which needs an import:
+
+```pkl
+import "modulepath:/ruxel/Core.pkl" as core
+```
+
 ```pkl
       new File {
         path = "/etc/example-api.env"
@@ -150,6 +182,9 @@ Ruxel reads the value during `apply`, with the `fnox` or `op` program on your ma
 
 A secret can stand in the content of a `File`, in the `environment` of a program, in a debconf answer, and in the name or password of a PostgreSQL role.
 A file with a secret must have the mode `0600` or less.
+
+`fnox` looks for `fnox.toml` in the directory in which you run `ruxel` and in the directories above it, not beside the workflow.
+Ruxel hides the reason when it cannot read a secret. Test the secret first with `fnox get EXAMPLE_API_TOKEN` or `op read` in the same directory.
 
 | Function | Value |
 |---|---|
@@ -180,6 +215,7 @@ The complete files are [`examples/recipes/web-server.pkl`](../../examples/recipe
 ## Check the file
 
 Run `ruxel config dump FILE`. It evaluates the file, connects to nothing, and prints the result or the mistake.
+The result uses the words of the engine: a stage is a play, and a step becomes one or more tasks.
 The result contains the values that you wrote in the file. It contains the names of secrets and not their values.
 
 For your editor, write the modules to a directory and add it to the module path of your Pkl plugin:

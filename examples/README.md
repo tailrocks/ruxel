@@ -20,6 +20,7 @@ The addresses, names, and disks are invented. Change them before you run a workf
 | PostgreSQL: access rules, a role, a database, and privileges | [postgresql.pkl](postgresql.pkl) |
 | Secrets in a file and in the environment of a program | [secrets.pkl](secrets.pkl) |
 | A Git repository at one commit | [git.pkl](git.pkl) |
+| A different value for each server | [per-server.pkl](per-server.pkl) |
 | Your own reusable group of steps | [recipe.pkl](recipe.pkl) and [recipes/web-server.pkl](recipes/web-server.pkl) |
 
 [inventory.pkl](inventory.pkl) has the servers that the other files use.

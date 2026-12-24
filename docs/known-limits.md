@@ -26,6 +26,8 @@ This page lists what Ruxel cannot do today. It covers the workflow language and 
 - No step reboots a server and waits for it.
 - When a step fails, the later steps of the stage do not run on that host. The language has no cleanup step that runs after a failure. If one step writes a secret to a file and a later step deletes the file, a failure between them leaves the file on the server.
 - Only a `Capture` can retry. To wait until a program is ready, use a `Capture` with `retry`.
+- A condition on `currentHost` in Pkl is always false and gives no error. [Give each server its own value](guide/write-a-workflow.md#give-each-server-its-own-value) shows what works.
+- An error of a type or a field can lack the line and the step.
 - `plan`, `check`, `diff`, and `apply` print only a general message when a file has a mistake, because a Pkl message can contain values from the file. Run `ruxel config dump FILE` to read the message.
 
 ## Files and downloads
