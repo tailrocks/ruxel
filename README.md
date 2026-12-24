@@ -170,13 +170,11 @@ To look something up:
 - [Secrets in output and state](docs/secret-provenance.md)
 - [Changelog](CHANGELOG.md)
 
-To understand the design:
+To decide and to understand:
 
-- [Moving from Ansible](docs/design/ansible-migration.md)
-- [Architecture](docs/ARCHITECTURE.md) and [execution model](docs/design/execution-model.md)
-- [Workflow language](docs/design/workflow-language.md)
-- [Idempotency and verification](docs/design/idempotency-and-verification.md)
-- [Pkl rules for this project](docs/design/pkl-authoring-and-pklr.md)
+- [Comparison with Ansible](docs/comparison-with-ansible.md), and how to move a playbook
+- [Why Pkl](docs/why-pkl.md)
+- [How Ruxel works](docs/how-ruxel-works.md): the two programs, repeated runs, speed, and what Ruxel refuses
 
 ## State of the project
 
@@ -186,16 +184,7 @@ A step in the language is not a promise that it was tried on your system.
 
 ## Work on Ruxel
 
-```sh
-mise run install
-mise run build
-mise run check
-```
-
-`mise run check` runs the formatter, the lints, all tests, and the acceptance suite `mise run acceptance-local`.
-The suite starts real agents on temporary files on your machine.
-Install the Git hooks with `mise exec -- hk install --mise`.
-Never put real host names, addresses, or secrets in this repository. It is public.
+[Contribute to Ruxel](docs/CONTRIBUTING.md) explains the build, the tests, and how to change the language.
 
 ## License
 

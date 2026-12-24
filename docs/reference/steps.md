@@ -501,7 +501,7 @@ Privileges of one role.
 | `privs` | required | One privilege such as `"CONNECT"`, or several. |
 | `objs` | empty | Names of the schemas. For tables, `ALL_IN_SCHEMA`. Leave it out for a database and for default privileges. |
 | `schema` | none | Schema of the tables or of the default privileges. |
-| `role` | required | Role that receives the privileges. |
+| `role` | required | Role that receives the privileges: a name, or `postgres.secretName(…)`. |
 | `targetRoles` | empty | Roles whose future tables get the default privileges. |
 | `loginUser` | none | PostgreSQL role that Ruxel logs in as. |
 | `loginPort` | none | Port of the server. |
