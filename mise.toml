@@ -15,7 +15,7 @@ rust = { version = "1.100.1", profile = "minimal", components = [
   "x86_64-unknown-linux-musl",
 ], mr_boxington = true }
 cargo-binstall = "1.31.0"
-"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.151"
+"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.154"
 "github:bnjbvr/cargo-machete" = "v0.10.1"
 # cargo-deny publishes no x86_64-apple-darwin asset, so on Intel macOS the
 # aqua prebuilt cannot resolve; that platform builds cargo-deny from crates.io
@@ -41,9 +41,9 @@ shellcheck = "0.12.0"
 # `asset_pattern`) keeps selection arch-aware: without it, lock resolution
 # picks one asset for every Linux platform and put the x86_64 build into the
 # linux-arm64 lock slot on fresh ARM setup.
-"cargo:https://github.com/tailrocks/velnor-new" = { version = "rev:a9c2264ef598f31626bd4043dd04e09bcbe15a2a", crate = "velnor-gen", os = ["macos"] }
+"cargo:https://github.com/tailrocks/velnor-new" = { version = "rev:869b7e345d2c03557d9bd945ef1dc6333e11d837", crate = "velnor-gen", os = ["macos"] }
 
-"github:tailrocks/velnor-new" = { version = "tools-v0.1.126", os = ["linux"], matching = "velnor-gen" }
+"github:tailrocks/velnor-new" = { version = "tools-v0.1.142", os = ["linux"], matching = "velnor-gen" }
 
 [settings]
 cargo.binstall = true
