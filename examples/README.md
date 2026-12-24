@@ -1,6 +1,6 @@
 # Examples
 
-Each file is a complete workflow. A test evaluates all of them on every change.
+Each file in the table is a complete workflow, except `recipes/web-server.pkl`, which is a part that `recipe.pkl` uses. A test evaluates all workflows on every change.
 The test does not run them on a server. [Support](../docs/reference/support.md) states how each step is tested.
 
 The addresses, names, and disks are invented. Change them before you run a workflow, and start with `ruxel check`.

@@ -33,16 +33,18 @@ Nothing keeps running on the server after the run.
 | `diff` | Yes | As `check` | The same, and the old and new text for steps that write text. |
 | `apply` | Yes | Yes | What changed. |
 
+The commands use [`examples/files.pkl`](../../examples/files.pkl). Put the addresses of your servers into [`examples/inventory.pkl`](../../examples/inventory.pkl) first, or name your own workflow instead.
+
 1. Run `check`:
 
    ```sh
-   ruxel check web.pkl --output human
+   ruxel check examples/files.pkl --output human
    ```
 
 2. Read the steps that report a change. To see the text, run `diff`. Each result is JSON, and [jq](https://jqlang.org/) prints the server, the step, and the text with line breaks:
 
    ```sh
-   ruxel diff web.pkl --log-file diff.jsonl
+   ruxel diff examples/files.pkl --log-file diff.jsonl
    jq -r 'select(.result.diff) | "\(.host): \(.task)", .result.diff' diff.jsonl
    ```
 
@@ -51,7 +53,7 @@ Nothing keeps running on the server after the run.
 3. Run `apply`:
 
    ```sh
-   ruxel apply web.pkl --output human
+   ruxel apply examples/files.pkl --output human
    ```
 
 4. Run `apply` again. It must report no change. A step that changes something each time needs `creates`, `onChangeOf`, or `changes = "never"`.

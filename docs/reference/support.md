@@ -71,7 +71,7 @@ Try a workflow on a machine that you can delete before you use it.
 
 | Step | `check` | Text in `diff` | Tests | Know before you use it |
 |---|---|---|---|---|
-| [`systemd.Service`](steps.md#systemdservice) | Exact. Reports a change for a unit that is not installed yet. | no | stand-in | Does not reload systemd after a unit file changes. |
+| [`systemd.Service`](steps.md#systemdservice) | Exact. A unit that is not installed yet counts as stopped and disabled, so it is a change only when the step wants it running or enabled. | no | stand-in | Does not reload systemd after a unit file changes. |
 | [`systemd.SystemdTimer`](steps.md#systemdsystemdtimer) | Exact. | yes | copy, stand-in | Does not make the service. |
 
 ## LVM and XFS
@@ -87,8 +87,8 @@ Try a workflow on a machine that you can delete before you use it.
 
 | Step | `check` | Text in `diff` | Tests | Know before you use it |
 |---|---|---|---|---|
-| [`postgres.Role`](steps.md#postgresrole) | Reports a change every time for an existing role, because it does not read the password. | no | stand-in, container | Never removes a role. |
-| [`postgres.Database`](steps.md#postgresdatabase) | Exact. With a secret name, it reports a change every time. | no | stand-in, container | Never removes a database. |
+| [`postgres.Role`](steps.md#postgresrole) | Reports a change every time for an existing role, because `check` does not read the secret with the password and compares an invented one. | no | stand-in, container | Never removes a role. |
+| [`postgres.Database`](steps.md#postgresdatabase) | Exact. With a secret owner, it reports a change every time. | no | stand-in, container | Never removes a database. |
 | [`postgres.Schema`](steps.md#postgresschema) | The database must exist. | no | stand-in, container | Never removes a schema. |
 | [`postgres.Privilege`](steps.md#postgresprivilege) | The database and the objects must exist. | no | stand-in, container | Never takes a privilege away. |
 | [`postgres.PgHbaFile`](steps.md#postgrespghbafile) | Exact. With a secret name, it reports a change every time. | yes | copy | Replaces the complete file. Does not reload PostgreSQL. |
