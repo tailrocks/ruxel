@@ -1056,7 +1056,7 @@ dependencies = [
  "awaitable-error",
  "openssh-sftp-protocol-error",
  "ssh_format_error",
- "thiserror 2.0.24",
+ "thiserror 2.0.32",
  "tokio",
 ]
 
@@ -1082,7 +1082,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42b54df62ccfd9a7708a83a9d60c46293837e478f9f4c0829360dcfa60ede8d2"
 dependencies = [
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.32",
  "vec-strings",
 ]
 
@@ -1187,7 +1187,7 @@ dependencies = [
  "serde_json",
  "sha1",
  "sha2",
- "thiserror 2.0.24",
+ "thiserror 2.0.32",
  "url",
 ]
 
@@ -1718,7 +1718,7 @@ dependencies = [
  "ruxel-guard",
  "serde",
  "serde_json",
- "thiserror 2.0.24",
+ "thiserror 2.0.32",
  "toml",
  "toml_edit",
 ]
@@ -1762,7 +1762,7 @@ dependencies = [
  "getrandom",
  "ipnet",
  "rustix 1.1.7",
- "thiserror 2.0.24",
+ "thiserror 2.0.32",
 ]
 
 [[package]]
@@ -2001,11 +2001,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.24"
+version = "2.0.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
+checksum = "9e8694ddce8283bcba300341399ee0ec1700ca7765170f9b03f85e5ec829a35c"
 dependencies = [
- "thiserror-impl 2.0.24",
+ "thiserror-impl 2.0.32",
 ]
 
 [[package]]
@@ -2021,13 +2021,14 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.24"
+version = "2.0.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
+checksum = "dfb610aeb9fc84e5366be6490386efb0ea1525a3a194ddb143c6b2bfe6478a79"
 dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+ "unicode-ident",
 ]
 
 [[package]]
